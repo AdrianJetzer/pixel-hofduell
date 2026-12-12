@@ -106,7 +106,8 @@ function wetterPlan(seed) {
   }
   return plan;
 }
-const verdunstung = (w) => Math.max(4, Math.round((w.max - 8) * 1.7 * R.wetter[w.typ].sonne));
+// An Regentagen trocknet nichts aus.
+const verdunstung = (w) => w.mm ? 0 : Math.max(4, Math.round((w.max - 8) * 1.7 * R.wetter[w.typ].sonne));
 // Am Morgen beginnt die Vorhersage mit heute, am Abend mit morgen.
 function vorhersage(z) {
   const ab = z.phase === "morgen" ? z.tag : z.tag + 1, liste = [];
