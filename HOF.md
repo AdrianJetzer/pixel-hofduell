@@ -15,6 +15,7 @@ Nächstes Projekt nach dem Aquarium. Dieser Ordner enthält nur Entwürfe, das P
 - **Regen:** Wenn es regnet, muss man nicht giessen. Regen allein schadet nie.
 - **Kälte:** Kalte Nächte bremsen das Wachstum, Frost schadet. Ein Gewächshaus pro Feld schützt davor.
 - **Fixkosten:** zum Starten ausgeschaltet.
+- **Grafik:** Der Pixel-Art-Stil in `hof-spielen.html` ist abgenommen.
 - **Spielmodi** mit Limit, zum Beispiel 20 Minuten oder 1 Dollar.
 - **Reihenfolge:** zuerst die Regeln im Entwurf, dann schöne Pixel Art, dann Webseite und Kotlin-Backend mit MCP.
 
