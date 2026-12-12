@@ -36,6 +36,7 @@
   .reihe > div { background: #255c8e; border-radius: 10px; padding: 8px 4px; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; }
   .reihe svg { width: 46px; height: 46px; display: block; margin: 2px auto; }
   .wetter .matt { color: #d3e6f6; }
+  .kalt { background: #d8efff; color: #174a73; border-radius: 4px; padding: 0 5px; }
   .karte.fremd { background: #ebe6da; border-style: dashed; min-height: 0; }
   #log { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13px; max-height: 480px; overflow: auto; }
   #log li { padding: 4px 0; border-top: 1px solid #eee9dc; }
@@ -68,6 +69,8 @@ const R = {
   feldpreis: [30, 40, 60, 90, 130, 180],
   giessen: { preis: 1, wasser: 50 },
   wasserProMm: 3,
+  kalteNacht: 8, // darunter wächst in dieser Nacht nichts
+  gewaechshaus: 25, // pro Feld, schützt vor kalten Nächten
   // sonne: wie stark das Wetter den Boden austrocknet. temp: Abweichung vom Mittel in Grad.
   wetter: {
     "sonnig": { chance: 0.34, sonne: 1, temp: 3, mm: [0, 0] },
@@ -116,7 +119,7 @@ function vorhersage(z) {
 }
 function neuesSpiel(seed) {
   const z = { seed, tag: 1, phase: "morgen", geld: R.startgeld, felder: [], log: [], plan: wetterPlan(seed), heute: null, ende: null };
-  for (let i = 0; i < R.feldpreis.length; i++) z.felder.push({ gekauft: false, sorte: null, alter: 0, wasser: 50, gesundheit: 100, gegossen: false });
+  for (let i = 0; i < R.feldpreis.length; i++) z.felder.push({ gekauft: false, sorte: null, alter: 0, wasser: 50, gesundheit: 100, gegossen: false, gewaechshaus: false });
   sagen(z, "Tag 1", "tag"); return z;
 }
 function sagen(z, text, art = "") { z.log.push({ text, art }); }
@@ -126,6 +129,7 @@ const besitz = (z) => z.felder.filter((f) => f.gekauft).length;
 const naechsterPreis = (z) => R.feldpreis[besitz(z)] ?? Infinity;
 function zahlen(z, n) { if (z.ende || z.geld < n) return false; z.geld -= n; return true; }
 function feldKaufen(z, i) { const f = z.felder[i], p = naechsterPreis(z); if (f.gekauft || !zahlen(z, p)) return; f.gekauft = true; sagen(z, `Feld ${i + 1} gekauft, −${p} Fr.`); }
+function gewaechshausKaufen(z, i) { const f = z.felder[i]; if (!f.gekauft || f.gewaechshaus || !zahlen(z, R.gewaechshaus)) return; f.gewaechshaus = true; sagen(z, `Feld ${i + 1}: Gewächshaus gebaut, −${R.gewaechshaus} Fr.`); }
 function saeen(z, i, s) { const f = z.felder[i]; if (!f.gekauft || f.sorte || !zahlen(z, R.sorten[s].saat)) return; Object.assign(f, { sorte: s, alter: 0, gesundheit: 100 }); sagen(z, `Feld ${i + 1}: ${s} gesät, −${R.sorten[s].saat} Fr.`); }
 function giessen(z, i) { const f = z.felder[i]; if (!f.gekauft || f.wasser >= 100 || !zahlen(z, R.giessen.preis)) return; f.wasser = Math.min(100, f.wasser + R.giessen.wasser); f.gegossen = true; sagen(z, `Feld ${i + 1}: gegossen, −${R.giessen.preis} Fr.`); }
 function ernten(z, i) { const f = z.felder[i]; if (z.ende || !reif(f)) return; const w = wert(f); z.geld += w; sagen(z, `Feld ${i + 1}: ${f.sorte} geerntet und verkauft, +${w} Fr.`, "gut"); f.sorte = null; f.alter = 0; f.gesundheit = 100; }
@@ -151,9 +155,12 @@ function tagVergeht(z) {
 }
 function nachtVergeht(z) {
   if (z.ende || z.phase !== "abend") return;
+  const nacht = z.plan[z.tag - 1].echt.min, kalt = nacht < R.kalteNacht;
+  if (kalt) sagen(z, `Kalte Nacht, ${nacht} °C`);
   z.felder.forEach((f, i) => {
     if (!f.sorte) return;
     if (f.wasser < 20) { schaden(z, f, i, 15, "zu trocken, wächst nicht"); return; }
+    if (kalt && !f.gewaechshaus && !reif(f)) { sagen(z, `Feld ${i + 1}: zu kalt, ${f.sorte} nicht gewachsen`, "schlecht"); return; }
     f.alter++;
     if (f.gesundheit < 100) f.gesundheit = Math.min(100, f.gesundheit + 3);
     const t = R.sorten[f.sorte].tage;
@@ -187,10 +194,11 @@ const SYMBOL = {
 };
 const symbol = (typ) => `<svg viewBox="0 0 64 64" role="img" aria-label="${typ}">${SYMBOL[typ]}</svg>`;
 function wetterApp() {
-  const [erst, ...rest] = vorhersage(z), morgen = z.phase === "morgen", regen = (v) => v.mm ? `${v.mm} mm` : "0 mm";
-  if (!erst) { $("wetter").innerHTML = "<div>Keine weiteren Tage.</div>"; return; }
-  $("wetter").innerHTML = `<div class="gross">${symbol(erst.typ)}<div><div class="matt">${morgen ? "Heute" : "Morgen"}, ${erst.typ}</div><div class="grad">${erst.max}°</div><div>Nacht ${erst.min}° &nbsp; Regen ${regen(erst)}</div></div></div>
-    <div class="reihe">${rest.map((v, i) => `<div><div class="matt">${morgen && i === 0 ? "Morgen" : "Tag " + v.tag}</div>${symbol(v.typ)}<div><b>${v.max}°</b> <span class="matt">${v.min}°</span></div><div class="matt">${regen(v)}</div></div>`).join("")}</div>`;
+  const [erst, ...rest] = vorhersage(z), morgen = z.phase === "morgen", regen = (v) => `${v.mm} mm`, nacht = (n) => `<span class="${n < R.kalteNacht ? "kalt" : "matt"}">${n}°</span>`;
+  const gleich = morgen ? "" : `<div>Heute Nacht ${nacht(z.plan[z.tag - 1].vorhersagen[0].min)}</div>`;
+  if (!erst) { $("wetter").innerHTML = `<div>${gleich}Keine weiteren Tage.</div>`; return; }
+  $("wetter").innerHTML = `<div class="gross">${symbol(erst.typ)}<div>${gleich}<div class="matt">${morgen ? "Heute" : "Morgen"}, ${erst.typ}</div><div class="grad">${erst.max}°</div><div>Nacht ${nacht(erst.min)} &nbsp; Regen ${regen(erst)}</div></div></div>
+    <div class="reihe">${rest.map((v, i) => `<div><div class="matt">${morgen && i === 0 ? "Morgen" : "Tag " + v.tag}</div>${symbol(v.typ)}<div><b>${v.max}°</b> ${nacht(v.min)}</div><div class="matt">${regen(v)}</div></div>`).join("")}</div>`;
 }
 function zeigen() {
   wetterApp();
@@ -198,12 +206,13 @@ function zeigen() {
   $("tag").textContent = `${z.tag} / ${R.tage}, ${morgen ? "Morgen" : "Abend"}`;
   $("geld").textContent = `${z.geld} Fr.`;
   $("weiter").textContent = morgen ? "Tag vergehen lassen" : "Nacht vergehen lassen"; $("weiter").disabled = !!z.ende; $("sprung").disabled = !!z.ende;
-  $("seed").textContent = `Partie ${z.seed}. Pro Tag kostet der Hof ${R.fixkosten} Fr.`;
+  $("seed").textContent = `Partie ${z.seed}. Pro Tag kostet der Hof ${R.fixkosten} Fr. In Nächten unter ${R.kalteNacht} °C wächst ohne Gewächshaus nichts.`;
   $("ende").hidden = !z.ende; $("ende").textContent = z.ende === "pleite" ? `Pleite an Tag ${z.tag}.` : `Geschafft! 100 Tage, am Schluss ${z.geld} Fr. in der Kasse.`;
   $("felder").replaceChildren(...z.felder.map((f, i) => {
     const k = el("section", undefined, "karte"), tun = el("div", undefined, "tun");
     if (!f.gekauft) { k.classList.add("fremd"); tun.append(knopf(`Feld kaufen (${naechsterPreis(z)} Fr.)`, () => feldKaufen(z, i), z.geld < naechsterPreis(z))); k.append(el("h2", `Feld ${i + 1}`), el("div", "Gehört dir noch nicht", "klein"), tun); return k; }
     k.append(el("h2", `Feld ${i + 1}: ${f.sorte ?? "leer"}`));
+    if (f.gewaechshaus) k.append(el("div", "Mit Gewächshaus", "klein"));
     k.append(balken("Wasser", f.wasser, f.wasser, f.wasser < 20 ? "#c4452d" : "#3b82b8"));
     if (f.sorte) {
       const s = R.sorten[f.sorte];
@@ -212,6 +221,7 @@ function zeigen() {
       if (reif(f)) tun.append(knopf(`Ernten und verkaufen (+${wert(f)} Fr.)`, () => ernten(z, i)));
     } else for (const [n, s] of Object.entries(R.sorten)) tun.append(knopf(`${n} säen (${s.saat} Fr., ${s.tage} Tage, bis ${s.erloes} Fr.)`, () => saeen(z, i, n), z.geld < s.saat));
     tun.append(knopf(`Giessen (${R.giessen.preis} Fr., +${R.giessen.wasser} Wasser)`, () => giessen(z, i), z.geld < R.giessen.preis || f.wasser >= 100));
+    if (!f.gewaechshaus) tun.append(knopf(`Gewächshaus bauen (${R.gewaechshaus} Fr.)`, () => gewaechshausKaufen(z, i), z.geld < R.gewaechshaus));
     k.append(tun); return k;
   }));
   $("log").replaceChildren(...z.log.slice(-60).reverse().map((l) => el("li", l.text, l.art)));
