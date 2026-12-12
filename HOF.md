@@ -11,16 +11,16 @@ Nächstes Projekt nach dem Aquarium. Dieser Ordner enthält nur Entwürfe, das P
 
 - **Ziel:** Ein Modell führt über MCP einen Hof und muss mit Geld umgehen. Man kann auf einer Webseite zuschauen.
 - **Schwierigkeit:** Der Hof soll komplex und eine echte Knacknuss werden. Modelle sollen mehrmals scheitern, bevor sie es schaffen.
-- **Dauer:** fix 100 Tage, keine Jahreszeiten. Jeder Tag hat Morgen und Abend, dazwischen kann man nichts tun.
+- **Dauer:** fix 100 Tage, keine Jahreszeiten.
+- **Arbeitstag:** am Stück von 06:00 bis 18:00, genau 12 Stunden, ohne Pause. Jede Arbeit rückt die Uhr vor, und in jeder Stunde trocknet die Sonne den Boden aus oder es regnet. Man kann also auch tagsüber noch retten. Die frühere Teilung in Morgen und Abend ist verworfen, sie war unverständlich.
 - **Grundlagen zuerst:** Felder kaufen, Salat, Kartoffeln und Tomaten säen, giessen, ernten, verkaufen. Am Anfang gehört einem kein Feld.
 - **Wetterbericht** mit Symbol, Tag- und Nachttemperatur und Regenmenge. Er kann sich irren.
 - **Regen:** Wenn es regnet, muss man nicht giessen. Regen allein schadet nie.
 - **Kälte:** Kalte Nächte bremsen das Wachstum, Frost schadet. Ein Gewächshaus pro Feld schützt davor.
 - **Müder Boden (Schicht 1):** Jede Ernte senkt auf diesem Feld den Ertrag derselben Sorte um 30 Prozentpunkte (höchstens 60). Die Ernte einer anderen Sorte gibt 15 zurück, ein leerer Tag 2. Darum reicht Abwechseln zu zweit nicht, erst die Dreier-Fruchtfolge hält den Boden frisch.
-- **Markt und Lager (Schicht 2):** Geerntet wird in Kisten ins Lager, 10 pro gesundem Feld, und von dort verkauft. Die Nachfrage schwankt von selbst zwischen 60 und 140 %. Jede verkaufte Kiste drückt den Preis ihrer Sorte um 2 Prozentpunkte, jede Nacht erholt er sich um 6. Im Lager hält Salat 3 Tage, Tomaten 7, Kartoffeln 30.
-- **Arbeitszeit und Maschinen (Schicht 3):** 8 Stunden am Morgen, 4 am Abend, Rest verfällt. Von Hand kosten Säen und Ernten je 6 Stunden pro Feld, Giessen 3, ein Gewächshaus 4, ein Marktgang 1. Traktor in drei Stufen (klein, gross, Monster) und Bewässerung in zwei (Schlauch, Sprinkler) verkürzen das. Man kauft sie Stufe um Stufe, Überspringen geht nicht. Der Monstertraktor ist absichtlich eine Falle: Er lohnt sich auf 6 Feldern nicht.
-- **Uhrzeit:** Der Morgen geht von 5 bis 13 Uhr, der Abend von 18 bis 22 Uhr. Jede Arbeit rückt die Uhr um ihre Stunden vor, und die Sonne wandert sichtbar mit.
-- **Immer Morgen und Abend:** Der Knopf „Bis morgen früh“ ist weg, er hat mehr verwirrt als geholfen.
+- **Markt und Lager (Schicht 2):** Geerntet wird in Kisten ins Lager, 10 pro gesundem Feld, und von dort verkauft. Die Nachfrage schwankt von selbst zwischen 60 und 140 %. Jede verkaufte Kiste drückt den Preis ihrer Sorte um 1,5 Prozentpunkte, jede Nacht erholt er sich um 6. Im Lager hält Salat 3 Tage, Tomaten 7, Kartoffeln 30.
+- **Arbeitszeit und Maschinen (Schicht 3):** Von Hand kosten Säen und Ernten je 6 Stunden pro Feld, Giessen 3, ein Gewächshaus 3, ein Marktgang 1. Traktor in drei Stufen (klein, gross, Monster) und Bewässerung in zwei (Schlauch, Sprinkler) verkürzen das. Man kauft sie Stufe um Stufe, Überspringen geht nicht. Der Monstertraktor ist absichtlich eine Falle: Er lohnt sich auf 6 Feldern nicht.
+- **Sonne:** Sie wandert sichtbar mit der Uhr. Mit „3 Std. warten“ kann man abwarten, ob der Regen kommt, „Tag beenden“ lässt den Rest des Tages und die Nacht vergehen.
 - **Fixkosten:** zum Starten ausgeschaltet.
 - **Grafik:** Der Pixel-Art-Stil in `hof-spielen.html` ist abgenommen.
 - **Spielmodi** mit Limit, zum Beispiel 20 Minuten oder 1 Dollar.

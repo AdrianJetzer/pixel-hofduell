@@ -100,7 +100,7 @@
     <div><div class="klein">Tag</div><strong id="tag"></strong></div>
     <div><div class="klein">Geld</div><strong id="geld"></strong></div>
     <div class="tagesuhr"><div class="klein" id="zeitrest"></div><strong id="zeit"></strong><span class="uhr" id="uhr" aria-hidden="true"><i></i><b></b></span></div>
-    <div class="rechts"><button class="weiter" id="weiter"></button></div>
+    <div class="rechts"><button id="warten"></button><button class="weiter" id="weiter"></button></div>
   </div>
   <div id="ende" hidden></div>
   <section class="wetter" id="wetter" aria-label="Wetter-App"></section>
@@ -127,15 +127,16 @@ const R = {
   // Müder Boden, in Prozent Ertragsverlust pro Sorte: Jede Ernte ermüdet ihn für diese Sorte und erholt ihn für die anderen. Auch leere Tage erholen.
   boden: { ernte: 30, andere: 15, leererTag: 2, hoechstens: 60 },
   // Markt, in Prozent des normalen Preises: Die Nachfrage schwankt von selbst. Jede verkaufte Kiste drückt den Preis dieser Sorte, jede Nacht erholt er sich etwas.
-  markt: { schwankung: 14, zurueck: 0.9, tiefstens: 60, hoechstens: 140, proKiste: 2, erholung: 6, druckHoechstens: 60 },
+  markt: { schwankung: 14, zurueck: 0.9, tiefstens: 60, hoechstens: 140, proKiste: 1.5, erholung: 6, druckHoechstens: 60 },
   kisten: 10, // pro Feld, bei voller Gesundheit und frischem Boden
-  // Arbeitszeit in Stunden. Was am Morgen übrig bleibt, verfällt.
-  stunden: { morgen: 8, abend: 4 },
-  beginn: { morgen: 5, abend: 18 }, // Uhrzeit; dazwischen liegen der heisse Nachmittag und die Nacht
+  // Der Arbeitstag geht am Stück von 6 bis 18 Uhr. Jede Arbeit rückt die Uhr vor, und in jeder Stunde wirkt das Wetter.
+  beginn: 6, stunden: 12,
+  sonnenlauf: [2, 4, 6, 9, 11, 14, 14, 13, 11, 8, 5, 3], // wie viel Prozent der Austrocknung auf jede Stunde fallen
+  regendauer: 3, // Stunden
   // Säen und Ernten: std pro Feld, diesel in Fr. pro Einsatz
-  traktor: [{ name: "Hacke", preis: 0, std: 6, diesel: 0 }, { name: "Kleiner Traktor", preis: 30, std: 3, diesel: 0 }, { name: "Grosser Traktor", preis: 40, std: 1, diesel: 1 }, { name: "Monstertraktor", preis: 80, std: 0, diesel: 1 }],
-  bewaesserung: [{ name: "Giesskanne", preis: 0, std: 3 }, { name: "Schlauch", preis: 15, std: 1 }, { name: "Sprinkler", preis: 35, std: 0 }],
-  bauen: 4, marktgang: 1,
+  traktor: [{ name: "Hacke", preis: 0, std: 6, diesel: 0 }, { name: "Kleiner Traktor", preis: 25, std: 3, diesel: 0 }, { name: "Grosser Traktor", preis: 30, std: 1, diesel: 1 }, { name: "Monstertraktor", preis: 60, std: 0, diesel: 1 }],
+  bewaesserung: [{ name: "Giesskanne", preis: 0, std: 3 }, { name: "Schlauch", preis: 10, std: 1 }, { name: "Sprinkler", preis: 25, std: 0 }],
+  bauen: 3, marktgang: 1,
   // sonne: wie stark das Wetter den Boden austrocknet. temp: Abweichung vom Mittel in Grad.
   wetter: {
     "sonnig": { chance: 0.34, sonne: 1, temp: 3, mm: [0, 0] },
@@ -187,15 +188,17 @@ const marktpreis = (z, sorte, druck = z.druck[sorte]) => R.sorten[sorte].erloes 
 function verkaufswert(z, sorte, n) { let summe = z.kleingeld, d = z.druck[sorte]; for (let k = 0; k < n; k++) { summe += marktpreis(z, sorte, d); d = Math.min(R.markt.druckHoechstens, d + R.markt.proKiste); } return summe; }
 const imLager = (z, sorte) => z.lager.filter((l) => l.sorte === sorte).reduce((a, l) => a + l.kisten, 0);
 const verdunstung = (w) => w.mm ? 0 : Math.max(4, Math.round((w.max - 8) * 1.7 * R.wetter[w.typ].sonne));
-// Am Morgen beginnt die Vorhersage mit heute, am Abend mit morgen.
+// Die Vorhersage beginnt mit heute.
 function vorhersage(z) {
-  const ab = z.phase === "morgen" ? z.tag : z.tag + 1, liste = [];
-  for (let k = 0; k < R.trefferquote.length && ab + k <= R.tage; k++) liste.push({ tag: ab + k, ...z.plan[ab + k - 1].vorhersagen[k] });
+  const liste = [];
+  for (let k = 0; k < R.trefferquote.length && z.tag + k <= R.tage; k++) liste.push({ tag: z.tag + k, ...z.plan[z.tag + k - 1].vorhersagen[k] });
   return liste;
 }
+// In welcher Stunde es an einem Regentag zu regnen beginnt. Eigener Zufall, steht mit dem Seed fest.
+function regenPlan(seed) { const q = wuerfel((seed ^ 0x2545f491) >>> 0); return Array.from({ length: R.tage }, () => Math.floor(q() * (R.stunden - R.regendauer + 1))); }
 function neuesSpiel(seed) {
-  const z = { seed, tag: 1, phase: "morgen", geld: R.startgeld, felder: [], log: [], plan: wetterPlan(seed), markt: marktPlan(seed), druck: Object.fromEntries(Object.keys(R.sorten).map((n) => [n, 0])), stunden: R.stunden.morgen, traktor: 0, bewaesserung: 0, lager: [], kleingeld: 0, gestern: null, heute: null, ende: null };
-  for (let i = 0; i < R.feldpreis.length; i++) z.felder.push({ gekauft: false, sorte: null, alter: 0, wasser: 50, gesundheit: 100, schaeden: ohneSchaden(), gegossen: false, gewaechshaus: false, muede: Object.fromEntries(Object.keys(R.sorten).map((n) => [n, 0])) });
+  const z = { seed, tag: 1, geld: R.startgeld, felder: [], log: [], plan: wetterPlan(seed), markt: marktPlan(seed), druck: Object.fromEntries(Object.keys(R.sorten).map((n) => [n, 0])), stunden: R.stunden, regenAb: regenPlan(seed), traktor: 0, bewaesserung: 0, lager: [], kleingeld: 0, gestern: null, ende: null };
+  for (let i = 0; i < R.feldpreis.length; i++) z.felder.push({ gekauft: false, sorte: null, alter: 0, wasser: 50, gesundheit: 100, schaeden: ohneSchaden(), gegossen: false, duerr: false, gewaechshaus: false, muede: Object.fromEntries(Object.keys(R.sorten).map((n) => [n, 0])) });
   sagen(z, "Tag 1", "tag"); return z;
 }
 function sagen(z, text, art = "") { z.log.push({ text, art }); }
@@ -219,64 +222,69 @@ function aufwand(z, art, sorte) {
   return { std: R.marktgang, geld: 0 };
 }
 // Jede Arbeit rückt die Uhr vor.
-const uhrzeit = (z) => `${String(R.beginn[z.phase] + R.stunden[z.phase] - z.stunden).padStart(2, "0")}:00`;
+const uhrzeit = (z) => `${String(R.beginn + R.stunden - z.stunden).padStart(2, "0")}:00`;
 const machbar = (z, a) => !z.ende && z.stunden >= a.std && z.geld >= a.geld;
-function arbeiten(z, a) { if (!machbar(z, a)) return false; z.stunden -= a.std; z.geld -= a.geld; return true; }
+// Prüft und bezahlt. Die Stunden vergehen erst nach der Arbeit, mit vergehen().
+function arbeiten(z, a) { if (!machbar(z, a)) return false; z.geld -= a.geld; return true; }
 function maschineKaufen(z, art) { const m = R[art][z[art] + 1]; if (!m || !zahlen(z, m.preis)) return; z[art]++; sagen(z, `${m.name} gekauft, −${m.preis} Fr.`); }
 function zahlen(z, n) { if (z.ende || z.geld < n) return false; z.geld -= n; return true; }
 function feldKaufen(z, i) { const f = z.felder[i], p = naechsterPreis(z); if (f.gekauft || !zahlen(z, p)) return; f.gekauft = true; sagen(z, `Feld ${i + 1} gekauft, −${p} Fr.`); }
-function gewaechshausKaufen(z, i) { const f = z.felder[i]; if (!f.gekauft || f.gewaechshaus || !arbeiten(z, aufwand(z, "bauen"))) return; f.gewaechshaus = true; sagen(z, `Feld ${i + 1}: Gewächshaus gebaut, −${R.gewaechshaus} Fr.`); }
-function saeen(z, i, s) { const f = z.felder[i]; const a = aufwand(z, "saeen", s); if (!f.gekauft || f.sorte || !arbeiten(z, a)) return; leeren(f); f.sorte = s; sagen(z, `Feld ${i + 1}: ${s} gesät, −${a.geld} Fr.`); }
-function giessen(z, i) { const f = z.felder[i]; if (!f.gekauft || f.wasser >= 100 || !arbeiten(z, aufwand(z, "giessen"))) return; f.wasser = Math.min(100, f.wasser + R.giessen.wasser); f.gegossen = true; sagen(z, `Feld ${i + 1}: gegossen, −${R.giessen.preis} Fr.`); }
-function ernten(z, i) { const f = z.felder[i]; if (z.ende || !reif(f) || !arbeiten(z, aufwand(z, "ernten"))) return; const n = kisten(f); if (n) z.lager.push({ sorte: f.sorte, kisten: n, haltbar: R.sorten[f.sorte].haltbar }); sagen(z, `Feld ${i + 1}: ${f.sorte} geerntet, ${n} Kisten`, "gut"); if (f.muede[f.sorte]) sagen(z, `Feld ${i + 1}: müder Boden, ${f.muede[f.sorte]} % weniger Ertrag`, "schlecht"); ermueden(f, f.sorte); leeren(f); }
+function gewaechshausKaufen(z, i) { const f = z.felder[i]; if (!f.gekauft || f.gewaechshaus || !arbeiten(z, aufwand(z, "bauen"))) return; f.gewaechshaus = true; sagen(z, `Feld ${i + 1}: Gewächshaus gebaut, −${R.gewaechshaus} Fr.`); vergehen(z, R.bauen); }
+function saeen(z, i, s) { const f = z.felder[i]; const a = aufwand(z, "saeen", s); if (!f.gekauft || f.sorte || !arbeiten(z, a)) return; leeren(f); f.sorte = s; sagen(z, `Feld ${i + 1}: ${s} gesät, −${a.geld} Fr.`); vergehen(z, a.std); }
+function giessen(z, i) { const f = z.felder[i]; if (!f.gekauft || f.wasser >= 100 || !arbeiten(z, aufwand(z, "giessen"))) return; f.wasser = Math.min(100, f.wasser + R.giessen.wasser); f.gegossen = true; sagen(z, `Feld ${i + 1}: gegossen, −${R.giessen.preis} Fr.`); vergehen(z, aufwand(z, "giessen").std); }
+function ernten(z, i) { const f = z.felder[i]; if (z.ende || !reif(f) || !arbeiten(z, aufwand(z, "ernten"))) return; const n = kisten(f); if (n) z.lager.push({ sorte: f.sorte, kisten: n, haltbar: R.sorten[f.sorte].haltbar }); sagen(z, `Feld ${i + 1}: ${f.sorte} geerntet, ${n} Kisten`, "gut"); if (f.muede[f.sorte]) sagen(z, `Feld ${i + 1}: müder Boden, ${f.muede[f.sorte]} % weniger Ertrag`, "schlecht"); ermueden(f, f.sorte); leeren(f); vergehen(z, aufwand(z, "ernten").std); }
 // Verkauft zuerst, was am frühesten verdirbt.
 function verkaufen(z, sorte, n) {
   n = Math.min(n, imLager(z, sorte)); if (z.ende || n < 1 || !arbeiten(z, aufwand(z, "verkaufen"))) return; const summe = verkaufswert(z, sorte, n), geld = Math.floor(summe + 1e-9); z.kleingeld = Math.max(0, summe - geld); let rest = n;
   for (const l of z.lager.filter((l) => l.sorte === sorte).sort((a, b) => a.haltbar - b.haltbar)) { const k = Math.min(rest, l.kisten); l.kisten -= k; rest -= k; }
   z.lager = z.lager.filter((l) => l.kisten > 0); z.geld += geld; z.druck[sorte] = Math.min(R.markt.druckHoechstens, z.druck[sorte] + n * R.markt.proKiste);
-  sagen(z, `${n} ${n === 1 ? "Kiste" : "Kisten"} ${sorte} verkauft, +${geld} Fr.`, "gut");
+  sagen(z, `${n} ${n === 1 ? "Kiste" : "Kisten"} ${sorte} verkauft, +${geld} Fr.`, "gut"); vergehen(z, R.marktgang);
 }
 function schaden(z, f, i, n, art, grund) {
   f.schaeden[art] += Math.min(n, f.gesundheit); gesundheitRechnen(f); sagen(z, `Feld ${i + 1}: ${grund}, Gesundheit −${n}`, "schlecht");
   if (f.gesundheit === 0) { sagen(z, `Feld ${i + 1}: ${f.sorte} eingegangen`, "schlecht"); leeren(f); }
 }
 // Warnungen vor Schäden, die man jetzt noch verhindern kann. Sie stützen sich nur auf die Vorhersage.
+const restSonne = (z) => R.sonnenlauf.slice(R.stunden - z.stunden).reduce((a, b) => a + b, 0) / 100; // Anteil der Austrocknung, der heute noch kommt
+const regnetNoch = (z) => { const v = z.plan[z.tag - 1].vorhersagen[0]; return v.mm > 0 && !geregnet(z) && z.stunden > 3; };
+const geregnet = (z) => z.plan[z.tag - 1].echt.mm > 0 && R.stunden - z.stunden > z.regenAb[z.tag - 1]; // hat es heute schon angefangen?
 function warnungen(z, f) {
   if (!f.sorte || z.ende) return [];
-  const heute = z.plan[z.tag - 1].vorhersagen[0], liste = [];
-  if (z.phase === "abend" && f.wasser < 20) liste.push("Zu trocken für die Nacht, jetzt giessen!");
-  if (z.phase === "morgen" && f.wasser - Math.round(verdunstung(heute) * R.sorten[f.sorte].durst) <= 0 && !heute.mm) liste.push("Trocknet heute aus, jetzt giessen!");
+  const heute = z.plan[z.tag - 1].vorhersagen[0], liste = [], amAbend = f.wasser - (geregnet(z) ? 0 : verdunstung(heute) * R.sorten[f.sorte].durst * restSonne(z));
+  if (!regnetNoch(z)) { if (amAbend <= 0 && !f.duerr) liste.push("Trocknet heute aus, jetzt giessen!"); else if (amAbend < 20) liste.push("Wird zu trocken für die Nacht, heute noch giessen!"); }
   if (f.alter >= R.sorten[f.sorte].tage + 4) liste.push("Wird heute Nacht überreif, jetzt ernten!");
   else if (heute.min < R.frost.unter && !f.gewaechshaus) liste.push(reif(f) ? "Heute Nacht Frost, jetzt ernten!" : "Heute Nacht Frost, nur ein Gewächshaus schützt.");
   return liste;
 }
-// Hinweis, wenn Giessen das Feld nach der Vorhersage überlaufen liesse. Am Abend geht eine trockene Nacht vor.
+// Hinweis, wenn Giessen das Feld nach der Vorhersage überlaufen liesse.
 function regenhinweis(z, f) {
-  const v = vorhersage(z)[0];
-  if (z.ende || !f.sorte || !v || !v.mm || f.wasser >= 100 || (z.phase === "abend" && f.wasser < 20)) return null;
-  if (f.gegossen && f.wasser + v.mm * R.wasserProMm > 100) return null; // schon passiert, nichts mehr zu ändern
-  return Math.min(100, f.wasser + R.giessen.wasser) + v.mm * R.wasserProMm > 100 ? `${z.phase === "morgen" ? "Heute" : "Morgen"} ${v.mm} mm Regen angesagt, Giessen kann schaden.` : null;
+  const v = z.plan[z.tag - 1].vorhersagen[0];
+  if (z.ende || !f.sorte || !regnetNoch(z) || f.wasser >= 100 || f.gegossen && f.wasser + v.mm * R.wasserProMm > 100) return null;
+  return Math.min(100, f.wasser + R.giessen.wasser) + v.mm * R.wasserProMm > 100 ? `Heute ${v.mm} mm Regen angesagt, Giessen kann schaden.` : null;
 }
-function tagVergeht(z) {
-  if (z.ende || z.phase !== "morgen") return;
-  const { echt: w, vorhersagen } = z.plan[z.tag - 1]; z.heute = w;
-  sagen(z, `Wetter: ${w.typ}, ${w.max} °C${w.mm ? `, ${w.mm} mm Regen` : ""}${w.typ !== vorhersagen[0].typ ? ` (angesagt war: ${vorhersagen[0].typ})` : ""}`);
+// Eine Stunde vergeht: Die Sonne trocknet den Boden aus, oder es regnet.
+function stundeVergeht(z) {
+  const { echt: w, vorhersagen } = z.plan[z.tag - 1], stunde = R.stunden - z.stunden, ab = z.regenAb[z.tag - 1], regen = w.mm > 0 && stunde >= ab && stunde < ab + R.regendauer;
+  if (regen && stunde === ab) sagen(z, w.typ === "Gewitter" ? "Ein Gewitter zieht auf" : "Es beginnt zu regnen");
   z.felder.forEach((f, i) => {
     if (!f.gekauft) return;
-    const durst = f.sorte ? R.sorten[f.sorte].durst : 0.5, roh = f.wasser + w.mm * R.wasserProMm - Math.round(verdunstung(w) * durst);
-    const gegossen = f.gegossen; f.gegossen = false;
+    const roh = f.wasser + (regen ? w.mm * R.wasserProMm / R.regendauer : 0) - verdunstung(w) * (f.sorte ? R.sorten[f.sorte].durst : 0.5) * R.sonnenlauf[stunde] / 100;
     f.wasser = Math.max(0, Math.min(100, roh));
     if (!f.sorte) return;
-    // Regen allein schadet nie. Nur wer vor dem Regen noch giesst, macht es zu nass.
-    if (roh > 100 && gegossen && w.mm) schaden(z, f, i, 15, "nass", "gegossen und dann Regen, zu nass");
-    else if (roh <= 0) schaden(z, f, i, 25, "trocken", "am Tag vertrocknet");
+    // Regen allein schadet nie. Nur wer am gleichen Tag vorher giesst, macht es zu nass.
+    if (roh > 100 && f.gegossen && regen) { f.gegossen = false; schaden(z, f, i, 15, "nass", "gegossen und dann Regen, zu nass"); }
+    else if (roh <= 0 && !f.duerr) { f.duerr = true; schaden(z, f, i, 25, "trocken", "am Tag vertrocknet"); }
   });
-  z.phase = "abend"; z.stunden = R.stunden.abend;
+  z.stunden--;
+  if (z.stunden === 0) sagen(z, `Wetter: ${w.typ}, ${w.max} °C${w.mm ? `, ${w.mm} mm Regen` : ""}${w.typ !== vorhersagen[0].typ ? ` (angesagt war: ${vorhersagen[0].typ})` : ""}`);
 }
+function vergehen(z, stunden) { for (let n = Math.min(stunden, z.stunden); n > 0 && !z.ende; n--) stundeVergeht(z); }
+// Die Nacht beginnt erst, wenn der Arbeitstag vorbei ist.
 function nachtVergeht(z) {
-  if (z.ende || z.phase !== "abend") return;
+  if (z.ende || z.stunden > 0) return;
   const nacht = z.plan[z.tag - 1].echt.min, kalt = nacht < R.kalteNacht;
   if (kalt) sagen(z, `Kalte Nacht, ${nacht} °C`);
+  for (const f of z.felder) { f.gegossen = false; f.duerr = false; }
   z.felder.forEach((f, i) => {
     if (!f.sorte) { if (f.gekauft) for (const n of Object.keys(f.muede)) f.muede[n] = Math.max(0, f.muede[n] - R.boden.leererTag); return; }
     if (nacht < R.frost.unter && !f.gewaechshaus) { schaden(z, f, i, R.frost.schaden, "frost", "Frost"); if (!f.sorte) return; }
@@ -296,7 +304,7 @@ function nachtVergeht(z) {
   if (z.tag === R.tage) { z.ende = "fertig"; return; }
   z.gestern = Object.fromEntries(Object.keys(R.sorten).map((n) => [n, marktpreis(z, n)]));
   for (const n of Object.keys(z.druck)) z.druck[n] = Math.max(0, z.druck[n] - R.markt.erholung);
-  z.tag++; z.phase = "morgen"; z.stunden = R.stunden.morgen; sagen(z, `Tag ${z.tag}`, "tag");
+  z.tag++; z.stunden = R.stunden; sagen(z, `Tag ${z.tag}`, "tag");
 }
 </script>
 
@@ -321,6 +329,7 @@ const ICONS = {
   traktor1: TRAKTORBILD("#d9493f", 8, 5), traktor2: TRAKTORBILD("#3f9a4a", 9.5, 6), traktor3: TRAKTORBILD("#7a4fb8", 10.5, 9),
   schlauch: `<g fill="none" stroke="#3f9a4a" stroke-width="2.8"><circle cx="14" cy="18" r="9"/><circle cx="14" cy="18" r="4.5"/><path d="M14 9h10"/></g><path d="M23 6l6 3-6 3z" fill="#e2a23b"/>`,
   sprinkler: `<path d="M16 28V14" stroke="#7b8794" stroke-width="3.4"/><path d="M11 14h10" stroke="#d9493f" stroke-width="3.4" stroke-linecap="round"/><path d="M10 11C7 7 5 8 3 13M22 11c3-4 5-3 7 2M13 9c-1-5-4-6-7-5M19 9c1-5 4-6 7-5" fill="none" stroke="#5bb8ee" stroke-width="2.2" stroke-linecap="round"/>`,
+  warten: `<circle cx="16" cy="16" r="12" fill="#fff" stroke="#6b675e" stroke-width="2.6"/><path d="M16 9v7l5 3" fill="none" stroke="#6b675e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`,
   tag: `<circle cx="16" cy="16" r="7" fill="#ffd24a"/><g stroke="#ffd24a" stroke-width="2.6" stroke-linecap="round"><path d="M16 3v3M16 26v3M3 16h3M26 16h3M7 7l2 2M23 23l2 2M25 7l-2 2M7 25l2-2"/></g>`,
   nacht: `<path d="M21 4a12.5 12.5 0 1 0 7 17A11 11 0 0 1 21 4z" fill="#ffe9a0"/>`,
 };
@@ -352,11 +361,9 @@ const SYMBOL = {
 };
 const symbol = (typ) => ansicht === "pixel" ? pixelSymbol(typ) : `<svg viewBox="0 0 64 64" role="img" aria-label="${typ}">${SYMBOL[typ]}</svg>`;
 function wetterApp() {
-  const [erst, ...rest] = vorhersage(z), morgen = z.phase === "morgen", regen = (v) => `${v.mm} mm`, nacht = (n) => `<span class="${n < R.kalteNacht ? "kalt" : "matt"}">${n}°</span>`;
-  const gleich = morgen ? "" : `<div>Heute Nacht ${nacht(z.plan[z.tag - 1].vorhersagen[0].min)}</div>`;
-  if (!erst) { $("wetter").innerHTML = `<div>${gleich}Keine weiteren Tage.</div>`; return; }
-  $("wetter").innerHTML = `<div class="gross">${symbol(erst.typ)}<div>${gleich}<div class="matt">${morgen ? "Heute" : "Morgen"}, ${erst.typ}</div><div class="grad">${erst.max}°</div><div>Nacht ${nacht(erst.min)} &nbsp; Regen ${regen(erst)}</div></div></div>
-    <div class="reihe">${rest.map((v, i) => `<div><div class="matt">${morgen && i === 0 ? "Morgen" : "Tag " + v.tag}</div>${symbol(v.typ)}<div><b>${v.max}°</b> ${nacht(v.min)}</div><div class="matt">${regen(v)}</div></div>`).join("")}</div>`;
+  const [erst, ...rest] = vorhersage(z), regen = (v) => `${v.mm} mm`, nacht = (n) => `<span class="${n < R.kalteNacht ? "kalt" : "matt"}">${n}°</span>`;
+  $("wetter").innerHTML = `<div class="gross">${symbol(erst.typ)}<div><div class="matt">Heute, ${erst.typ}</div><div class="grad">${erst.max}°</div><div>Nacht ${nacht(erst.min)} &nbsp; Regen ${regen(erst)}</div></div></div>
+    <div class="reihe">${rest.map((v, i) => `<div><div class="matt">${i === 0 ? "Morgen" : "Tag " + v.tag}</div>${symbol(v.typ)}<div><b>${v.max}°</b> ${nacht(v.min)}</div><div class="matt">${regen(v)}</div></div>`).join("")}</div>`;
 }
 function marktTafel() {
   $("markt").replaceChildren(...Object.keys(R.sorten).map((n) => {
@@ -389,7 +396,7 @@ function feldKarte(f, i) {
   if (f.gewaechshaus) k.append(el("div", "Mit Gewächshaus", "klein"));
   const muede = Object.entries(f.muede).filter(([, m]) => m > 0);
   if (muede.length) k.append(el("div", "Boden müde: " + muede.map(([n, m]) => `${n} −${m} %`).join(", "), "muede"));
-  k.append(balken("Wasser", f.wasser, f.wasser, f.wasser < 20 ? "#c4452d" : "#3b82b8"));
+  const wasser = Math.round(f.wasser); k.append(balken("Wasser", wasser, wasser, wasser < 20 ? "#c4452d" : "#3b82b8"));
   if (f.sorte) {
     const s = R.sorten[f.sorte];
     k.append(...gesundheitsBalken(f));
@@ -404,21 +411,26 @@ function feldKarte(f, i) {
 }
 function zeigen() {
   wetterApp(); marktTafel(); maschinenTafel();
-  const morgen = z.phase === "morgen";
-  $("tag").textContent = `${z.tag} / ${R.tage}, ${morgen ? "Morgen" : "Abend"}`;
+  $("tag").textContent = `${z.tag} / ${R.tage}`;
   $("geld").textContent = `${z.geld} Fr.`;
-  const voll = R.stunden[z.phase]; $("zeit").textContent = `${uhrzeit(z)} Uhr`; $("zeitrest").textContent = z.stunden ? `Uhrzeit, noch ${z.stunden} Std. Arbeit` : "Uhrzeit, keine Arbeitszeit mehr";
-  // Die Sonne wandert mit jeder Arbeit weiter, bis der Morgen oder der Abend vorbei ist.
-  const weg = (voll - z.stunden) / voll * 100; $("uhr").children[0].style.width = weg + "%"; $("uhr").children[1].style.left = weg + "%"; $("uhr").classList.toggle("abends", !morgen); $("uhr").style.setProperty("--schritte", voll);
-  beschriften($("weiter"), morgen ? "tag" : "nacht", morgen ? "Tag vergehen lassen" : "Nacht vergehen lassen"); $("weiter").disabled = !!z.ende;
+  const voll = R.stunden; $("zeit").textContent = `${uhrzeit(z)} Uhr`; $("zeitrest").textContent = z.stunden ? `Uhrzeit, noch ${z.stunden} Std. bis Feierabend` : "Feierabend";
+  // Die Sonne wandert mit jeder Arbeit weiter, von 6 bis 18 Uhr.
+  const weg = (voll - z.stunden) / voll * 100; $("uhr").children[0].style.width = weg + "%"; $("uhr").children[1].style.left = weg + "%"; $("uhr").classList.toggle("abends", z.stunden <= 2); $("uhr").style.setProperty("--schritte", voll);
+beschriften($("weiter"), "nacht", "Tag beenden"); beschriften($("warten"), "warten", `${Math.min(3, z.stunden) || 3} Std. warten`); $("warten").disabled = !!z.ende || !z.stunden; $("weiter").disabled = !!z.ende;
   $("seed").textContent = `Partie ${z.seed}. ${R.fixkosten ? `Pro Tag kostet der Hof ${R.fixkosten} Fr. ` : ""}In Nächten unter ${R.kalteNacht} °C wächst ohne Gewächshaus nichts, unter ${R.frost.unter} °C gibt es Frostschaden.`;
   $("ende").hidden = !z.ende; $("ende").textContent = z.ende === "pleite" ? `Pleite an Tag ${z.tag}.` : `Geschafft! 100 Tage, am Schluss ${z.geld} Fr. in der Kasse.`;
   $("felder").replaceChildren(...z.felder.map(feldKarte));
   $("log").replaceChildren(...z.log.slice(-60).reverse().map((l) => el("li", l.text, l.art)));
   if (ansicht === "pixel") pixelZeigen();
 }
-function schritt() { const art = z.phase === "morgen" ? "tag" : "nacht", stunden = z.stunden, felder = structuredClone(z.felder), wetter = z.plan[z.tag - 1].echt; art === "tag" ? tagVergeht(z) : nachtVergeht(z); return { art, stunden, felder, wetter, nachher: structuredClone(z.felder) }; }
-$("weiter").onclick = () => { pixelZeit([schritt()]); zeigen(); };
+// Beendet den Tag: Die restlichen Stunden vergehen, dann die Nacht. Gibt zurück, was die Pixel-Ansicht zum Abspielen braucht.
+function tagesende() {
+  const rahmen = { wetter: z.plan[z.tag - 1].echt, regenAb: z.regenAb[z.tag - 1] }, von = R.stunden - z.stunden, frueh = structuredClone(z.felder); vergehen(z, z.stunden);
+  const abend = structuredClone(z.felder); nachtVergeht(z);
+  return [...(von < R.stunden ? [{ art: "tag", von, felder: frueh, nachher: abend, ...rahmen }] : []), { art: "nacht", felder: abend, nachher: structuredClone(z.felder), ...rahmen }];
+}
+$("weiter").onclick = () => { pixelZeit(tagesende()); zeigen(); };
+$("warten").onclick = () => { vergehen(z, 3); zeigen(); };
 $("neu").onclick = () => { z = neuesSpiel(z.seed + 1); pixelNeu(); zeigen(); };
 $("nochmal").onclick = () => { z = neuesSpiel(z.seed); pixelNeu(); zeigen(); };
 </script>
@@ -622,9 +634,9 @@ const LICHT = [
 function lichtUm(u) { let i = 0; while (i < LICHT.length - 2 && u > LICHT[i + 1][0]) i++; const [a, p, f] = LICHT[i], [b, q, e] = LICHT[i + 1], t = (u - a) / (b - a); return { himmel: p.map((c, n) => mix(c, q[n], t)), ton: mix(f, e, t) }; }
 const luft = { wolken: .25, grau: 0, regen: 0 };
 const WETTERBILD = { "sonnig": [.12, 0, 0], "leicht bewölkt": [.45, .05, 0], "bewölkt": [.9, .45, 0], "Regen": [1, .75, 1], "Gewitter": [1, .95, 1] };
-// Tageszeit für den Himmel aus der Uhr: 5 Uhr bis 13 Uhr steigt die Sonne, ab 18 Uhr geht sie unter.
-const himmelszeit = (phase, stunden) => phase === "morgen" ? .03 + (1 - stunden / R.stunden.morgen) * .45 : .9 + (1 - stunden / R.stunden.abend) * .17;
-let himmelJetzt = .03;
+// Tageszeit für den Himmel: 6 Uhr geht die Sonne auf, 18 Uhr steht sie tief.
+const himmelszeit = (stunde) => .03 + stunde / R.stunden * .92;
+let stundeJetzt = 0; // gleitet der echten Uhr nach
 let ablauf = [], gewaehlt = null, uhr = 0, vorherT = 0, laeuft = false;
 function wolke(x, y, n, farbe, schatten) { for (const [a, b, c] of [[0, 0, 7], [9, -4, 9], [20, -2, 8], [29, 1, 5]]) scheibe(g, schatten, x + a * n, y + b * n + 2, Math.round(c * n), Math.round(c * n * .7)); for (const [a, b, c] of [[0, 0, 7], [9, -4, 9], [20, -2, 8], [29, 1, 5]]) scheibe(g, farbe, x + a * n, y + b * n, Math.round(c * n), Math.round(c * n * .62)); }
 function himmelMalen(u, t) {
@@ -679,12 +691,13 @@ const welt = flaeche(B, H).getContext("2d"), umriss = flaeche(B, H).getContext("
 function malen(d) {
   uhr += ruhig ? 0 : d; const t = uhr;
   let a = ablauf[0]; if (a && (a.t += d) >= a.dauer) { ablauf.shift(); a = ablauf[0]; }
-  const p = a ? a.t / a.dauer : 0, morgen = z.phase === "morgen", ziel = himmelszeit(z.phase, z.stunden), von = a && himmelszeit(a.art === "tag" ? "morgen" : "abend", a.stunden);
+  const p = a ? a.t / a.dauer : 0, nacht = a?.art === "nacht", soll12 = R.stunden - z.stunden;
   // Im Ablauf zieht der Himmel bis zum Abend oder Morgen durch, sonst gleitet er zur aktuellen Uhrzeit.
-  if (a) himmelJetzt = von + p * ((a.art === "tag" ? .9 : 2.03) - von); else if (himmelJetzt >= 2) himmelJetzt -= 2; else himmelJetzt = ruhig || Math.abs(ziel - himmelJetzt) > .6 ? ziel : himmelJetzt + (ziel - himmelJetzt) * Math.min(1, d * 2.2);
-  const u = himmelJetzt;
-  const soll = a?.art === "nacht" ? [.2, a.wetter.mm ? .25 : 0, 0] : a || !morgen ? WETTERBILD[(a?.wetter ?? z.heute).typ] : [.28, 0, 0], regnet = a?.art === "tag" && a.wetter.mm && p > .15 && p < .85;
-  const schnell = Math.min(1, d * (a ? 4 : 1.5)); luft.wolken += (soll[0] - luft.wolken) * schnell; luft.grau += (soll[1] * (a?.art === "tag" ? 1 : .55) - luft.grau) * schnell; luft.regen += ((regnet ? 1 : 0) - luft.regen) * Math.min(1, d * 5);
+  if (nacht) stundeJetzt = R.stunden; else if (a) stundeJetzt = a.von + p * (R.stunden - a.von); else stundeJetzt = ruhig || soll12 < stundeJetzt ? soll12 : Math.min(soll12, stundeJetzt + d * 4.5);
+  const u = nacht ? .95 + p * 1.08 : himmelszeit(stundeJetzt), heute = a?.wetter ?? z.plan[z.tag - 1].echt, ab = a?.regenAb ?? z.regenAb[z.tag - 1], imRegen = (stundeJetzt - ab) / R.regendauer;
+  // Vor dem Regen ziehen Wolken auf, danach lockert es auf.
+  const soll = nacht ? [.2, heute.mm ? .2 : 0] : stundeJetzt < .4 ? [.28, 0] : !heute.mm ? WETTERBILD[heute.typ] : stundeJetzt < ab - 1 ? WETTERBILD["leicht bewölkt"] : imRegen < 1 ? WETTERBILD[heute.typ] : [.6, .2], regnet = !nacht && heute.mm > 0 && imRegen > 0 && imRegen < 1;
+  const schnell = Math.min(1, d * 3); luft.wolken += (soll[0] - luft.wolken) * schnell; luft.grau += (soll[1] - luft.grau) * schnell; luft.regen += ((regnet ? 1 : 0) - luft.regen) * Math.min(1, d * 5);
   const bild = a ? a.felder : z.felder, wasserVon = (i) => a ? a.felder[i].wasser + (a.nachher[i].wasser - a.felder[i].wasser) * p : z.felder[i].wasser, nachts = u > 1.08 && u < 1.92, still = !!a || !!z.ende;
   bauerBewegen(d); if (a && !auftraege.length && !bauer.weg.length && (bauer.x !== ZUHAUSE[0] || bauer.y !== ZUHAUSE[1])) bauer.weg = [...wegZu(136, ZUHAUSE[1]), ZUHAUSE];
   // Landschaft und Figuren
@@ -704,9 +717,9 @@ function malen(d) {
   if (u > .9 && u < 1.96) { for (const [x, y, b, c] of [[84 - 50, 105, 11, 10], [84, 105, 11, 10], [60, 80, 7, 8]]) { r(g, "#ffd76a", x, y, b, c); r(g, "#fff3b8", x + 1, y + 1, 3, 3); r(g, "#8d5a3b", x + Math.floor(b / 2), y, 1, c); } if (nachts) for (const [x, y] of [[39, 110], [89, 110], [63, 84]]) for (const [n, s] of [[26, .07], [18, .1], [11, .14]]) { g.globalAlpha = s; scheibe(g, "#ffcf6a", x, y, n, Math.round(n * .75)); } g.globalAlpha = 1; }
   for (let i = 0; i < 6; i++) { const q = (t * .2 + i / 6) % 1; g.globalAlpha = .65 * (1 - q); scheibe(g, nachts ? "#8890b8" : "#f4ece8", 88 + Math.sin(q * 5 + i) * 3 + q * 12, 48 - q * 30, 2 + Math.floor(q * 4)); } g.globalAlpha = 1;
   // Regen, Blitz, Hitze, Frost, Glühwürmchen
-  if (luft.regen > .05) { const viel = a && a.wetter.typ === "Gewitter" ? 520 : 340; g.globalAlpha = .9 * luft.regen; for (let i = 0; i < viel; i++) { const y = (i * 53 + t * 340 + (i % 7) * 31) % 300 - 8, x = ((i * 97 - y * .25) % 530 + 530) % 530; r(g, i % 3 ? "#a9d6ee" : "#e4f4fb", x, y, 1, 5); } for (let i = 0; i < 60; i++) if ((t * 5 + i * .37) % 1 < .4) { r(g, "#e4f4fb", (i * 71) % B, 92 + (i * 43) % 190, 3, 1); } g.globalAlpha = 1; }
-  if (a && a.art === "tag" && a.wetter.typ === "Gewitter") for (const s of [.38, .62]) { const e = p - s; if (e > 0 && e < .07) { g.globalAlpha = .28 * (1 - e / .07); r(g, "#ffffff", 0, 0, B, H); g.globalAlpha = 1; let x = s < .5 ? 250 : 452; for (let y = 22; y < 78; y += 4) { x += (y * 7 + s * 50) % 11 - 5; r(g, "#fff6b0", x, y, 3, 5); } } }
-  if (a && a.art === "tag" && a.wetter.max >= 30 && !a.wetter.mm) { g.globalAlpha = .35 * Math.sin(p * Math.PI); for (let i = 0; i < 46; i++) { const y = 280 - (t * 14 + i * 31) % 185, x = (i * 59) % B + Math.sin(t * 4 + i) * 2; r(g, "#fff6da", x, y, 1, 5); r(g, "#fff6da", x + 1, y + 5, 1, 4); } g.globalAlpha = 1; }
+  if (luft.regen > .05) { const viel = heute.typ === "Gewitter" ? 520 : 340; g.globalAlpha = .9 * luft.regen; for (let i = 0; i < viel; i++) { const y = (i * 53 + t * 340 + (i % 7) * 31) % 300 - 8, x = ((i * 97 - y * .25) % 530 + 530) % 530; r(g, i % 3 ? "#a9d6ee" : "#e4f4fb", x, y, 1, 5); } for (let i = 0; i < 60; i++) if ((t * 5 + i * .37) % 1 < .4) { r(g, "#e4f4fb", (i * 71) % B, 92 + (i * 43) % 190, 3, 1); } g.globalAlpha = 1; }
+  if (regnet && heute.typ === "Gewitter") for (const s of [.3, .7]) { const e = imRegen - s; if (e > 0 && e < .07) { g.globalAlpha = .28 * (1 - e / .07); r(g, "#ffffff", 0, 0, B, H); g.globalAlpha = 1; let x = s < .5 ? 250 : 452; for (let y = 22; y < 78; y += 4) { x += (y * 7 + s * 50) % 11 - 5; r(g, "#fff6b0", x, y, 3, 5); } } }
+  if (!nacht && heute.max >= 30 && !heute.mm && stundeJetzt > 3 && stundeJetzt < 11) { g.globalAlpha = .35 * Math.sin((stundeJetzt - 3) / 8 * Math.PI); for (let i = 0; i < 46; i++) { const y = 280 - (t * 14 + i * 31) % 185, x = (i * 59) % B + Math.sin(t * 4 + i) * 2; r(g, "#fff6da", x, y, 1, 5); r(g, "#fff6da", x + 1, y + 5, 1, 4); } g.globalAlpha = 1; }
   if (a && a.art === "nacht" && a.wetter.min < R.kalteNacht) { const n = Math.sin(Math.min(1, p * 1.2) * Math.PI), q = wuerfel(88), frost = a.wetter.min < R.frost.unter; g.globalAlpha = n * (frost ? .85 : .4); for (let i = 0; i < (frost ? 900 : 260); i++) r(g, i % 3 ? "#dff3ff" : "#a9cdf0", q() * B, 90 + q() * 196, frost && i % 5 === 0 ? 2 : 1, 1); if (frost) for (let i = 0; i < 40; i++) { const x = (i * 83) % B, y = 96 + (i * 47) % 180; if (Math.sin(t * 4 + i) > .5) { r(g, "#ffffff", x, y - 1, 1, 3); r(g, "#ffffff", x - 1, y, 3, 1); } } g.globalAlpha = 1; }
   if (nachts && (a?.wetter.min ?? 20) >= R.kalteNacht) for (let i = 0; i < 30; i++) { const n = Math.sin(t * 2 + i * 1.9); if (n < 0) continue; const x = 20 + (i * 47) % 470 + Math.sin(t * .5 + i) * 7, y = 112 + (i * 31) % 160 + Math.cos(t * .6 + i) * 5; g.globalAlpha = .3 * n; r(g, "#e6ff8a", x - 1, y - 1, 4, 4); g.globalAlpha = n; r(g, "#f6ffb8", x, y, 2, 2); g.globalAlpha = 1; }
   if (gewaehlt !== null) { const q = PLOTS[gewaehlt], s = Math.floor(t * 3) % 2; for (const [x, y, dx, dy] of [[q.x - 4 - s, q.y - 4 - s, 1, 1], [q.x + q.w + 3 + s, q.y - 4 - s, -1, 1], [q.x - 4 - s, q.y + q.h + 12 + s, 1, -1], [q.x + q.w + 3 + s, q.y + q.h + 12 + s, -1, -1]]) for (const [f, n] of [[DUNKEL, 1], ["#ffe27a", 0]]) { r(g, f, (dx > 0 ? x : x - 8) + n, y + n, 9, 2); r(g, f, x + n - (dx < 0 ? 1 : 0), (dy > 0 ? y : y - 7) + n, 2, 9); } }
@@ -737,6 +750,7 @@ const PIXELICONS = {
   hacke: ["................", "......ooooooo...", ".....oHHHHHHHo..", ".....oooooHHHHo.", ".........oAoHHo.", "........oAAo.oo.", "........oAo.....", ".......oAAo.....", "......oAAo......", "......oAo.......", ".....oAAo.......", "....oAAo........", "...oAAo.........", "...oAo..........", "...oo..........."],
   schlauch: ["................", "....oooooooooqq.", "...oggggggggoqqq", "..oglooooooggqq.", ".ogloggggogo.o..", ".oglogooogoo....", ".oglogoogogo....", ".oglogooogoo....", ".ogloggggogo....", "..ogloooogo.....", "..ogllllggo.....", "...ogggggo......", "....ooooo......."],
   sprinkler: ["..t..t....t..t..", ".t..t......t..t.", "t..t...tt...t..t", "..t...oooo...t..", "......orro......", ".t...orrrro...t.", "......oooo......", ".......oHo......", ".......oHo......", ".......oHo......", ".......oHo......", "......oHHHo.....", ".gggggoHHHogggg.", "gGgGgGoooooGgGgG"],
+  warten: [".....oooooo.....", "...oowwwwwwoo...", "..owwwwoowwwwo..", ".owwwwwoowwwwwo.", ".owwwwwoowwwwwo.", "owwwwwwoowwwwwwo", "owwwwwwoowwwwwwo", "owwwwwwooooowwwo", "owwwwwwwoooowwwo", "owwwwwwwwwwwwwwo", ".owwwwwwwwwwwwo.", ".owwwwwwwwwwwwo.", "..owwwwwwwwwwo..", "...oowwwwwwoo...", ".....oooooo....."],
   geld: [".....oooooo.....", "...ooQQQQQQoo...", "..oQQqqqqqqQQo..", ".oQqqmmqqqqqqQo.", ".oQqmqxxxxxqqQo.", "oQqmqqxqqqqqqqQo", "oQqqqqxqqqqqqqQo", "oQqqqqxxxxqqqqQo", "oQqqqqxqqqqqqqQo", "oQqqqqxqqqqqqqQo", ".oQqqqxqqqqqqQo.", ".oQqqqqqqqqqqQo.", "..oQQqqqqqqQQo..", "...ooQQQQQQoo...", ".....oooooo....."],
   tag: ["................", ".......qq.......", "..q....qq....q..", "...q........q...", ".....oooooo.....", "....oqqqqqqo....", "...oqmmqqqqqo...", ".qqoqmqqqqqqoqq.", ".qqoqqqqqqqqoqq.", "...oqqqqqqQQo...", "....oqqqQQQo....", ".....oooooo.....", "...q........q...", "..q....qq....q..", ".......qq......."],
   nacht: ["................", "......oooo......", "....oommmo......", "...ommmmo....m..", "..ommmmo........", "..ommmo...m.....", ".ommmmo.........", ".ommmmo......m..", ".ommmmmo........", ".ommmmmmoo..ooo.", "..ommmmmmmoomo..", "..oqmmmmmmmmqo..", "...oqqmmmmqqo...", "....ooqqqqoo....", "......oooo......"],
@@ -753,7 +767,7 @@ function menueZeigen() {
 }
 addEventListener("keydown", (e) => { if (e.key === "Escape" && ansicht === "pixel" && gewaehlt !== null) { gewaehlt = null; menueZeigen(); } });
 pixelZeigen = () => { ereignisse(); knoepfe.forEach((b, i) => { const f = z.felder[i]; b.setAttribute("aria-label", `Feld ${i + 1}, ${!f.gekauft ? "zu kaufen" : f.sorte ?? "leer"}`); }); menueZeigen(); };
-pixelZeit = (schritte) => { ablauf = ruhig ? [] : schritte.map((s) => ({ ...s, t: 0, dauer: schritte.length > 1 ? 1.5 : s.art === "tag" ? 3.2 : 2.4 })); };
+pixelZeit = (schritte) => { ablauf = ruhig ? [] : schritte.map((s) => ({ ...s, t: 0, dauer: s.art === "tag" ? .5 + (R.stunden - s.von) * .2 : 2.2 })); };
 pixelNeu = () => { ablauf = []; auftraege = []; wirkung = []; gewaehlt = null; logStand = z.log.length; };
 function ansichtSetzen(a) {
   ansicht = a; document.body.classList.toggle("pixel", a === "pixel"); $("szene").hidden = a !== "pixel"; $("felder").hidden = a === "pixel";
