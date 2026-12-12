@@ -68,7 +68,7 @@
   .wechsel button[aria-pressed="true"] { background: #2b2a27; border-color: #2b2a27; color: #fff; }
   [hidden] { display: none !important; }
   /* Pixel-Ansicht: gleiche Bedienung, anderes Kleid */
-  .szene { position: relative; width: min(100%, 1032px); margin: 0 auto; border: 4px solid #33223b; }
+  .szene { position: relative; width: 100%; margin: 0 auto; border: 4px solid #33223b; }
   .bildflaeche { position: relative; }
   .szene canvas { display: block; width: 100%; image-rendering: pixelated; }
   .feldknopf, .feldknopf:hover:not(:disabled) { position: absolute; background: transparent !important; border: 0 !important; padding: 0; box-shadow: none !important; }
@@ -87,6 +87,25 @@
   .pixel .wechsel button[aria-pressed="true"] { background: #33223b; color: #ffe27a; box-shadow: none; }
   .pixel .wetter { margin-top: 10px; border: 4px solid #33223b; border-radius: 0; background: #3f77a8; box-shadow: inset 0 0 0 3px #6fa6d0; padding: 8px 14px; }
   .pixel .reihe > div { background: #2f5f8d; border-radius: 0; padding: 4px; } .pixel .gross .grad { font-size: 28px; }
+  /* Breite Seite: links das Spielfeld, rechts Wetter und Marktstände. Das Feld richtet sich nach der Fensterhöhe, damit man nicht scrollen muss. */
+  .pixel main { max-width: 1720px; padding: 10px 14px; }
+  .pixel .ware { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: start; padding: 0 0 7px; gap: 3px 8px; } .pixel .ware .stand, .pixel .ware .verkauf { grid-column: 1 / -1; } .pixel .ware > :not(.stand) { margin: 0 10px; } .pixel .ware .warenkopf .icon { display: none; } .pixel .ware .lager { text-align: right; font-size: 11px; line-height: 1.25; margin-left: 0; } .pixel .verkauf:empty { display: none; } .stand { display: block; width: 100%; image-rendering: pixelated; border-bottom: 3px solid #33223b; } .pixel .messer { display: none; }
+  .pixel .wetter { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 5px 9px 7px; align-content: start; line-height: 1.3; } .pixel .gross { gap: 12px; } .pixel .gross .psymbol { width: 46px; margin: 0; } .pixel .gross .grad { font-size: 22px; } .pixel .reihe { gap: 5px; } .pixel .reihe > div { font-size: 12px; padding: 3px 1px; } .pixel .reihe .psymbol { width: 26px; margin: 1px auto; }
+  @media (min-width: 900px) {
+    .pixel main { display: grid; grid-template-columns: auto minmax(0, 1fr) clamp(260px, 22vw, 330px); grid-template-rows: auto auto auto 1fr auto; gap: 10px; justify-content: center; }
+    .pixel .wechsel { margin: 0; align-self: stretch; } .pixel .kopf { grid-column: 2 / 4; padding: 5px 14px; gap: 4px 18px; } .pixel .tagesuhr { min-width: 190px; } .pixel .kopf button { padding: 2px 9px 4px; } .pixel #ende { grid-column: 1 / 4; grid-row: 2; margin: 0; }
+    .pixel .haupt { grid-column: 1 / 3; grid-row: 3 / 5; margin: 0; min-width: 0; } .pixel .wetter { grid-column: 3; grid-row: 3; margin: 0; } .pixel .markt { grid-column: 3; grid-row: 4; margin: 0; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; }
+    .pixel #ende[hidden] ~ .haupt, .pixel #ende[hidden] ~ .wetter { margin-top: -10px; } .pixel .verkauf .icon { width: 24px; height: 24px; } .pixel .verkauf .mitIcon { padding: 0 5px 2px; gap: 6px; } .pixel .ware { padding-bottom: 5px; }
+    .pixel .unten { grid-column: 1 / 4; grid-row: 5; margin: 0; }
+    .pixel .szene { width: min(100%, max(560px, calc((100vh - 100px) * 16 / 9))); }
+  }
+  /* Schmales Fenster: zuerst das Spielfeld, dann Wetter und Markt. */
+  @media (max-width: 899px) {
+    .pixel main { display: flex; flex-direction: column; gap: 8px; padding: 8px 10px; } .pixel .wechsel { margin: 0; align-self: flex-start; } .pixel .kopf { padding: 5px 12px; gap: 4px 18px; } .pixel .kopf button { padding: 2px 8px 4px; }
+    .pixel .haupt { display: contents; } .pixel .szene { order: 2; margin: 0; } .pixel .wetter { order: 3; margin: 0; grid-template-columns: auto minmax(0, 1fr); } .pixel .markt { order: 4; margin: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .pixel .rand { order: 5; margin: 0; } .pixel .unten { order: 6; margin: 0; }
+    .pixel .ware { grid-template-columns: minmax(0, 1fr); } .pixel .ware .lager { text-align: left; margin-left: 10px; } .pixel .verkauf { flex-direction: column; }
+  }
+  @media (max-width: 680px) { .pixel .wetter { grid-template-columns: minmax(0, 1fr); } .pixel .markt { grid-template-columns: minmax(0, 1fr); } .pixel .ware { grid-template-columns: 40% minmax(0, 1fr); padding: 0; } .pixel .ware .stand { grid-column: 1; grid-row: 1 / 4; border: 0; } .pixel .ware .warenkopf, .pixel .ware .lager, .pixel .ware .verkauf { grid-column: 2; } .pixel .ware .verkauf { margin-bottom: 8px; } }
   .psymbol { image-rendering: pixelated; width: 72px; display: block; margin: 0 auto; flex: none; } .reihe .psymbol { width: 36px; margin: 2px auto; }
   .pixel .balken { border-radius: 0; background: #cfae78; } .pixel .kalt, .pixel .ursachen i { border-radius: 0; }
   .pixel .unten .klein { color: #eef6dc; }
@@ -357,7 +376,7 @@ function nachtVergeht(z) {
 const $ = (id) => document.getElementById(id);
 let z = neuesSpiel(1);
 // Zwei Ansichten, ein Spielstand. Die Pixel-Ansicht hängt sich weiter unten hier ein.
-let ansicht = "sim", pixelZeigen = () => {}, pixelZeit = () => {}, pixelNeu = () => {}, pixelSymbol = null, pixelIcon = null;
+let ansicht = "sim", pixelZeigen = () => {}, pixelZeit = () => {}, pixelNeu = () => {}, pixelSymbol = null, pixelIcon = null, pixelStand = null;
 function el(art, text, klasse) { const e = document.createElement(art); if (text !== undefined) e.textContent = text; if (klasse) e.className = klasse; return e; }
 // Icons für die Knöpfe, aus einfachen Formen
 const TRAKTORBILD = (farbe, hinten, vorn) => `<path d="M8 8h9v9H8z" fill="#bfe3f0" stroke="${farbe}" stroke-width="2.4"/><path d="M6 15h22v7H6z" fill="${farbe}"/><path d="M24 15V8" stroke="#555" stroke-width="2.2"/><circle cx="11" cy="${29 - hinten}" r="${hinten - 1}" fill="#3a3540"/><circle cx="11" cy="${29 - hinten}" r="${hinten / 2.6}" fill="#ffd24a"/><circle cx="25" cy="${29 - vorn}" r="${vorn - 1}" fill="#3a3540"/><circle cx="25" cy="${29 - vorn}" r="${vorn / 2.6}" fill="#ffd24a"/>`;
@@ -419,11 +438,12 @@ function marktTafel() {
     const d = el("div", undefined, "ware"), kopf = el("div", undefined, "warenkopf"), w = el("span", undefined, "wort"), m = el("span", undefined, "messer"), i = el("i");
     kopf.innerHTML = icon(n); i.style.width = Math.min(100, p / normal / 1.4 * 100) + "%"; i.style.background = p >= normal * .95 ? "#4c9a4f" : p >= normal * .75 ? "#c9962b" : "#c4452d"; m.append(i);
     const preis = el("b", `${p.toFixed(2)} Fr.`), pfeil = el("span", hoch ? " ▲" : tief ? " ▼" : "", hoch ? "pfeil hoch" : "pfeil tief"); pfeil.title = hoch ? "steigt" : "fällt";
-    w.append(preis, pfeil, el("small", `${n} pro Kiste, normal ${normal.toFixed(2)}`), m); kopf.append(w);
-    const lager = el("div", menge ? `Lager: ${menge} ${menge === 1 ? "Kiste" : "Kisten"}${frist <= 1 ? `, ${bald} verderben heute Nacht!` : `, ${bald === menge ? "" : bald + " davon "}haltbar noch ${frist} Tage`}` : "Lager: leer", "lager" + (menge && frist <= 1 ? " eilig" : menge ? "" : " leer"));
+    w.append(preis, pfeil, el("small", ansicht === "pixel" ? `${n}, normal ${normal.toFixed(2)}` : `${n} pro Kiste, normal ${normal.toFixed(2)}`), m); kopf.append(w);
+    const lager = el("div", menge ? `${ansicht === "pixel" ? "" : "Lager: "}${menge} ${menge === 1 ? "Kiste" : "Kisten"}${frist <= 1 ? `, ${bald} verderben heute Nacht!` : `, ${bald === menge ? "" : bald + " davon "}haltbar noch ${frist} Tage`}` : "Lager: leer", "lager" + (menge && frist <= 1 ? " eilig" : menge ? "" : " leer"));
     const tun = el("div", undefined, "verkauf"), v = (k) => `+${Math.floor(verkaufswert(z, n, k))} Fr.`;
     if (menge > 5) tun.append(arbeitsknopf("geld", "5 Kisten", v(5), () => verkaufen(z, n, 5), aufwand(z, "verkaufen")));
     if (menge) tun.append(arbeitsknopf("geld", menge > 5 ? `Alle ${menge}` : `Alle ${menge} verkaufen`, v(menge), () => verkaufen(z, n, menge), aufwand(z, "verkaufen")));
+    if (ansicht === "pixel") d.append(pixelStand(n, menge));
     d.append(kopf, lager, tun); return d;
   }));
 }
@@ -468,7 +488,7 @@ function zeigen() {
   wetterApp(); marktTafel(); maschinenTafel();
   $("tag").textContent = `${z.tag} / ${R.tage}`;
   $("geld").textContent = `${z.geld} Fr.`;
-  const voll = R.stunden; $("zeit").textContent = `${uhrzeit(z)} Uhr`; $("zeitrest").textContent = z.stunden ? `Uhrzeit, noch ${z.stunden} Std. bis Feierabend` : "Feierabend";
+  const voll = R.stunden; $("zeit").textContent = `${uhrzeit(z)} Uhr`; $("zeitrest").textContent = z.stunden ? `noch ${z.stunden} Std. bis Feierabend` : "Feierabend";
   // Die Sonne wandert mit jeder Arbeit weiter, von 6 bis 18 Uhr.
   const weg = (voll - z.stunden) / voll * 100; $("uhr").children[0].style.width = weg + "%"; $("uhr").children[1].style.left = weg + "%"; $("uhr").classList.toggle("abends", z.stunden <= 2); $("uhr").style.setProperty("--schritte", voll);
 beschriften($("weiter"), "nacht", "Tag beenden"); beschriften($("warten"), "warten", `${Math.min(3, z.stunden) || 3} Std. warten`); $("warten").disabled = !!z.ende || !z.stunden; $("weiter").disabled = !!z.ende;
@@ -818,6 +838,26 @@ const PIXELICONS = {
 };
 const iconBilder = {};
 pixelIcon = (name) => { if (!iconBilder[name]) { const c = flaeche(16, 16), tr = name.match(/^traktor(\d)$/); if (tr) { c.width = 34; c.height = 34; traktorMalen(c.getContext("2d"), 2, 5, +tr[1], 0, true); } else c.getContext("2d").drawImage(figur("icon" + name, PIXELICONS[name], IP), 0, Math.floor((16 - PIXELICONS[name].length) / 2)); iconBilder[name] = c.toDataURL(); } return `<img class="icon" src="${iconBilder[name]}" alt="">`; };
+
+// ---------- Marktstände ----------
+const MARKISE = { Salat: ["#58a544", "#3b7f35"], Kartoffeln: ["#c98a3d", "#99642a"], Tomaten: ["#d94f4a", "#a83239"] };
+const STANDLEUTE = { Salat: ["#8a5fb5", "#f2b98c"], Kartoffeln: ["#4f7fb5", "#c98a62"], Tomaten: ["#3f8f6a", "#f6cfa6"] };
+// Die vier Kisten auf dem Stand füllen sich mit dem, was davon im Lager liegt.
+pixelStand = (n, menge) => {
+  const c = flaeche(160, 42), k = c.getContext("2d"), [hell, dunkel] = MARKISE[n], [kleid, haut] = STANDLEUTE[n], [ware, glanz] = WARENFARBE[n];
+  r(k, "#6b4450", 5, 13, 150, 22); r(k, "#573644", 5, 13, 150, 4); for (let x = 12; x < 152; x += 14) r(k, "#7a5160", x, 17, 1, 15);
+  r(k, DUNKEL, 3, 12, 5, 38); r(k, "#b07c50", 4, 12, 3, 38); r(k, DUNKEL, 152, 12, 5, 38); r(k, "#b07c50", 153, 12, 3, 38);
+  // Verkäufer
+  r(k, DUNKEL, 73, 15, 14, 4); r(k, "#f3cb62", 74, 16, 12, 2); r(k, DUNKEL, 75, 12, 10, 4); r(k, "#f3cb62", 76, 13, 8, 3); r(k, haut, 75, 18, 10, 7); r(k, DUNKEL, 77, 20, 2, 2); r(k, DUNKEL, 81, 20, 2, 2); r(k, "#b5503c", 79, 23, 2, 1); r(k, DUNKEL, 71, 25, 18, 8); r(k, kleid, 72, 26, 16, 7); r(k, "#fff6ea", 76, 26, 8, 7);
+  // Theke
+  r(k, DUNKEL, 1, 32, 158, 10); r(k, "#dca066", 2, 33, 156, 4); r(k, "#f7d09a", 2, 33, 156, 1); r(k, "#b87a4a", 2, 37, 156, 5); for (let x = 14; x < 156; x += 18) r(k, "#94603f", x, 38, 1, 4);
+  [12, 41, 98, 127].forEach((x, i) => { const voll = Math.max(0, Math.min(6, Math.ceil(menge - i * 6))); r(k, DUNKEL, x, 25, 22, 10); r(k, "#94603f", x + 1, 26, 20, 4); for (let m = 0; m < voll; m++) { const a = x + 1 + (m % 3) * 7, b = 25 - Math.floor(m / 3) * 4; r(k, DUNKEL, a, b - 1, 7, 6); r(k, ware, a + 1, b, 5, 5); r(k, glanz, a + 1, b, 2, 2); } r(k, "#dca066", x + 1, 29, 20, 5); r(k, "#b87a4a", x + 1, 31, 20, 1); });
+  // Schild mit der Ware
+  r(k, DUNKEL, 69, 27, 22, 15); r(k, "#fff2d4", 70, 28, 20, 13); k.drawImage(figur("icon" + n, PIXELICONS[n], IP), 72, 28, 16, 13);
+  // Markise
+  r(k, DUNKEL, 0, 0, 160, 13); for (let i = 0; i < 10; i++) { const weiss = i % 2; r(k, weiss ? "#fff2d4" : hell, 1 + i * 16, 1, i === 9 ? 14 : 16, 10); r(k, weiss ? "#e0c9a4" : dunkel, 1 + i * 16, 9, i === 9 ? 14 : 16, 2); r(k, DUNKEL, 1 + i * 16, 11, 14, 5); r(k, weiss ? "#fff2d4" : hell, 2 + i * 16, 11, 12, 3); r(k, weiss ? "#e0c9a4" : dunkel, 3 + i * 16, 14, 10, 1); } r(k, "#ffffff55", 1, 1, 158, 1);
+  c.className = "stand"; c.setAttribute("aria-hidden", "true"); return c;
+};
 
 // ---------- Bedienung ----------
 const knoepfe = PLOTS.map((p, i) => { const b = el("button", undefined, "feldknopf"); Object.assign(b.style, { left: p.x / B * 100 + "%", top: (p.y - 10) / H * 100 + "%", width: p.w / B * 100 + "%", height: (p.h + 24) / H * 100 + "%" }); b.onclick = () => { gewaehlt = gewaehlt === i ? null : i; menueZeigen(); }; $("bildflaeche").append(b); return b; });
