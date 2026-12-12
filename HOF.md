@@ -141,6 +141,23 @@ Seed 1, alle vier Schichten, ohne Notizbuch. Wiederholung: `hof-haiku-low-partie
 - **Traktor nicht verstanden:** Es kaufte ihn an Tag 11, rechnete aber weiter mit 6 Stunden und beschränkte sich deshalb auf zwei bis drei Felder. 9,6 von 12 Stunden blieben frei.
 - **Gut für Zuschauer:** Es erklärt in ganzen Sätzen und schrieb 16 Notizen.
 
+## Fable 5.2 (high), erste Partie mit Läusen (12. Dezember 2026)
+
+Seed 1, alle vier Schichten, ohne Notizbuch, also genau wie Haiku. Wiederholung: `hof-fable-high-partie1.html`.
+
+- **Ergebnis:** 789 Fr., das beste bisher überhaupt. Alle festen Spielweisen blieben bei diesem Wetter darunter, auch die ohne Läuse.
+- **Aufwand:** 19:30 Minuten, 9.96 Dollar Gegenwert, rund 94-mal so viel wie Haiku. Der 20-Minuten-Modus ging knapp auf, der 1-Dollar-Modus nicht.
+- **Müden Boden verstanden:** Verdacht an Tag 13, mit Versuchen geprüft, an Tag 22 die Dreierfolge vermutet, an Tag 73 bestätigt.
+- **Auch sonst fast alle Regeln gefunden:** Kältegrenze (8 °C wächst, 7 °C nicht), Trockengrenze, Wasser pro Millimeter Regen, Preisdruck pro Kiste, Haltbarkeit von Salat, Abschlag von 20 % nach Pestizid.
+- **Gepflegt:** Alle 40 Ernten mit voller Gesundheit. Als erstes Modell nutzte es das Warten (20-mal) und baute Gewächshäuser auf allen sechs Feldern.
+- **Knapp:** Zweimal war die Kasse fast leer (2 Fr. an Tag 54), Läuse blieben deshalb zwei Tage unbehandelt.
+- **Für das Ziel:** Für ein starkes Modell mit viel Nachdenken ist der Hof noch keine Knacknuss. Es kam beim ersten Anlauf durch.
+
+| Gleiche Partie, ohne Notizbuch | Ergebnis | Dauer | Gegenwert |
+|---|---|---|---|
+| Haiku 5.5 (low) | 244 Fr. | 4:45 Min. | 0.11 Dollar |
+| Fable 5.2 (high) | 789 Fr. | 19:30 Min. | 9.96 Dollar |
+
 ## Offen
 
 - Zeigen die Symptome, wie schwer ein Schaden ist (zum Beispiel „einige Blätter“ und „alle Blätter“)?
