@@ -80,6 +80,17 @@ Gleiches Modell und gleicher Auftrag, aber Partie 2 (anderes Wetter) und das eig
 - Während der Partie wieder kein Eintrag ins Notizbuch.
 - Der 1-Dollar-Modus ist knapp: Diese Partie hätte ihn fast genau ausgeschöpft.
 
+## Dritte Partie, mit den Schichten 1 bis 3 (12. Dezember 2026)
+
+Sonnet 5.5 spielte Partie 1 frisch, ohne Notizbuch, mit müdem Boden, Markt, Arbeitszeit und Maschinen. Wiederholung: `hof-sonnet-partie3.html`.
+
+- **Ergebnis:** 318 Fr. nach 100 Tagen. Gute feste Spielweisen kommen bei diesem Wetter auf rund 500 Fr.
+- **Aufwand:** 4:49 Minuten, 1.34 Dollar Gegenwert. Für den 1-Dollar-Modus ist das zu viel.
+- **Müder Boden nicht erkannt:** Es sah die lückigen Reihen, erklärte sie aber falsch mit zu viel oder zu wenig Wasser beim Säen und schrieb das so ins Notizbuch. Es säte 13-mal Kartoffeln, oft mehrmals nacheinander auf dem gleichen Feld, und erntete am Schluss noch 3 bis 5 Kisten statt 10.
+- **Kälte unterschätzt:** 60-mal wuchs ein Feld wegen einer kalten Nacht nicht. Das einzige Gewächshaus baute es an Tag 67.
+- **Zeit verschenkt:** Im Schnitt blieben 7,5 von 12 Stunden ungenutzt. Einen Traktor kaufte es nie, gewartet hat es nie.
+- **Markt verstanden:** „Verkaufen drückt den Preis.“ Im Lager verdarb nichts.
+
 ## Offen
 
 - Zeigen die Symptome, wie schwer ein Schaden ist (zum Beispiel „einige Blätter“ und „alle Blätter“)?
