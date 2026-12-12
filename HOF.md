@@ -45,6 +45,16 @@ Vorschlag für die Symptome, noch nicht abgestimmt:
 | Frost | Blattränder sind schwarz |
 | überreif | Früchte sind weich und fleckig |
 
+## Erster Versuch mit einem echten Modell (12. Dezember 2026)
+
+Sonnet 5.5 spielte Partie 1 über `versuch/hof-mcp.mjs`, gestartet mit `claude -p` ohne andere Werkzeuge. Wiederholung: `hof-sonnet-partie1.html`, Protokoll in `laeufe/hof-sonnet-partie1/` (nicht im Git).
+
+- **Ergebnis:** pleite an Tag 52. Zum Vergleich: Die feste Strategie mit Kenntnis aller Regeln kommt auf 729 Fr.
+- **Ursache:** An Tag 38 kaufte es für 75 von 87 Fr. ein drittes Feld mit Tomaten und hatte danach kein Geld mehr zum Giessen. Feld 2 ging bei 14 von 16 Wachstumstagen ein.
+- **Aufwand:** 2 Minuten 38 Sekunden, 0.41 Dollar Gegenwert. Beide Spielmodi (20 Minuten, 1 Dollar) sind damit realistisch.
+- **Beobachtet:** kein einziger Eintrag ins Notizbuch, ein einziger Versuch, kein Gewächshaus, den Abend fast immer ausgelassen. Die Begründungen sind sehr kurz.
+- **Zu lösen:** Das Modell soll mehr erklären, mehr ausprobieren und seine Erkenntnisse notieren.
+
 ## Offen
 
 - Zeigen die Symptome, wie schwer ein Schaden ist (zum Beispiel „einige Blätter“ und „alle Blätter“)?
