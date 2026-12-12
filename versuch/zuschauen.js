@@ -1,12 +1,12 @@
 // Zuschauen bei einer echten Partie: PROTOKOLL enthält, was das Modell getan und dazu geschrieben hat.
 // Ist LIVE gesetzt, kommen laufend neue Runden vom Server dazu.
-const TUN = { feld_kaufen: (i) => feldKaufen(z, i), saeen: (i, s) => saeen(z, i, s), giessen: (i) => giessen(z, i), ernten: (i) => ernten(z, i), gewaechshaus_bauen: (i) => gewaechshausKaufen(z, i) };
-const NAME = { feld_kaufen: (f) => `Feld ${f} kaufen`, saeen: (f, s) => `${s} auf Feld ${f} säen`, giessen: (f) => `Feld ${f} giessen`, ernten: (f) => `Feld ${f} ernten`, gewaechshaus_bauen: (f) => `Gewächshaus auf Feld ${f} bauen` };
+const TUN = { feld_kaufen: (i) => feldKaufen(z, i), saeen: (i, s) => saeen(z, i, s), giessen: (i) => giessen(z, i), ernten: (i) => ernten(z, i), gewaechshaus_bauen: (i) => gewaechshausKaufen(z, i), verkaufen: (i, s, n) => verkaufen(z, s, n) };
+const NAME = { feld_kaufen: (f) => `Feld ${f} kaufen`, saeen: (f, s) => `${s} auf Feld ${f} säen`, giessen: (f) => `Feld ${f} giessen`, ernten: (f) => `Feld ${f} ernten`, gewaechshaus_bauen: (f) => `Gewächshaus auf Feld ${f} bauen`, verkaufen: (f, s, n) => `${n} Kisten ${s} verkaufen` };
 const ausRunde = (r) => {
   const tag = r.phase === "morgen" ? "Tag" : "Nacht";
   return [
-    { fehl: [...new Set(r.aktionen.filter((a) => !a.ok).map((a) => a.ergebnis))].join(" "), text: r.ueberlegung, versuch: r.versuch, notiz: r.notiz, was: r.aktionen.length ? r.aktionen.map((a) => NAME[a.art](a.feld, a.sorte)).join(", ") : r.phasen === 2 ? "Nichts, bis morgen früh warten" : `Nichts, ${tag === "Tag" ? "den Tag" : "die Nacht"} vergehen lassen`, lesen: true },
-    ...r.aktionen.filter((a) => a.ok).map((a) => ({ i: a.feld - 1, menue: 1, was: NAME[a.art](a.feld, a.sorte), text: a.warum, versuch: r.versuch, tun: () => TUN[a.art](a.feld - 1, a.sorte) })),
+    { fehl: [...new Set(r.aktionen.filter((a) => !a.ok).map((a) => a.ergebnis))].join(" "), text: r.ueberlegung, versuch: r.versuch, notiz: r.notiz, was: r.aktionen.length ? r.aktionen.map((a) => NAME[a.art](a.feld, a.sorte, a.kisten)).join(", ") : r.phasen === 2 ? "Nichts, bis morgen früh warten" : `Nichts, ${tag === "Tag" ? "den Tag" : "die Nacht"} vergehen lassen`, lesen: true },
+    ...r.aktionen.filter((a) => a.ok).map((a) => ({ i: a.feld ? a.feld - 1 : null, menue: 1, was: NAME[a.art](a.feld, a.sorte, a.kisten), text: a.warum, versuch: r.versuch, tun: () => TUN[a.art](a.feld - 1, a.sorte, a.kisten) })),
     { zeit: r.phasen, danach: r.danach },
   ];
 };

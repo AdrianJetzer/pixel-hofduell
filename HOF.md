@@ -17,6 +17,8 @@ Nächstes Projekt nach dem Aquarium. Dieser Ordner enthält nur Entwürfe, das P
 - **Regen:** Wenn es regnet, muss man nicht giessen. Regen allein schadet nie.
 - **Kälte:** Kalte Nächte bremsen das Wachstum, Frost schadet. Ein Gewächshaus pro Feld schützt davor.
 - **Müder Boden (Schicht 1):** Jede Ernte senkt auf diesem Feld den Ertrag derselben Sorte um 30 Prozentpunkte (höchstens 60). Die Ernte einer anderen Sorte gibt 15 zurück, ein leerer Tag 2. Darum reicht Abwechseln zu zweit nicht, erst die Dreier-Fruchtfolge hält den Boden frisch.
+- **Markt und Lager (Schicht 2):** Geerntet wird in Kisten ins Lager, 10 pro gesundem Feld, und von dort verkauft. Die Nachfrage schwankt von selbst zwischen 60 und 140 %. Jede verkaufte Kiste drückt den Preis ihrer Sorte um 3 Prozentpunkte, jede Nacht erholt er sich um 5. Im Lager hält Salat 3 Tage, Tomaten 7, Kartoffeln 30.
+- **Immer Morgen und Abend:** Der Knopf „Bis morgen früh“ ist weg, er hat mehr verwirrt als geholfen.
 - **Fixkosten:** zum Starten ausgeschaltet.
 - **Grafik:** Der Pixel-Art-Stil in `hof-spielen.html` ist abgenommen.
 - **Spielmodi** mit Limit, zum Beispiel 20 Minuten oder 1 Dollar.
@@ -27,6 +29,7 @@ Nächstes Projekt nach dem Aquarium. Dieser Ordner enthält nur Entwürfe, das P
 - **Keine Tipps:** Warnungen und Regenhinweis sind nur für Menschen.
 - **Nur Symptome:** Das Modell erfährt, wie die Pflanze aussieht, aber nicht die Ursache des Schadens. Es muss selbst darauf schliessen und kann es sich notieren.
 - **Keine Gesundheit als Zahl:** Auch nicht über Umwege. Schäden im Verlauf erscheinen ohne Punkte, und den Erlös erfährt das Modell erst nach dem Verkauf.
+- **Vom Markt** sieht es die Preise pro Kiste und wie lange etwas im Lager liegt, aber nicht, was ein normaler Preis ist, dass Verkaufen den Preis drückt oder wann etwas verdirbt.
 - Eine einzige Stelle im Code legt fest, was das Modell sieht (wie `src/sim/sicht.ts` beim Aquarium).
 
 ## Was sich das Modell überlegt
@@ -78,5 +81,5 @@ Gleiches Modell und gleicher Auftrag, aber Partie 2 (anderes Wetter) und das eig
 ## Offen
 
 - Zeigen die Symptome, wie schwer ein Schaden ist (zum Beispiel „einige Blätter“ und „alle Blätter“)?
-- Welche Schicht kommt als Nächstes: Markt, Arbeitszeit mit Maschinen, Schädlinge, Kredit und Subventionen, die Wende? Dazu eine Pacht als Druck, damit man auch langsam scheitern kann.
-- Die Partien 1 und 2 von Sonnet 5.5 liefen noch ohne müden Boden und sind mit neuen nicht vergleichbar.
+- Welche Schicht kommt als Nächstes: Arbeitszeit mit Maschinen, Schädlinge, Kredit und Subventionen, die Wende? Dazu eine Pacht als Druck, damit man auch langsam scheitern kann.
+- Die Partien 1 und 2 von Sonnet 5.5 liefen noch ohne müden Boden und Markt und sind mit neuen nicht vergleichbar.
