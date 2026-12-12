@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bauernhof, Entwurf Pixel Art</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #2a2035; color: #f6e7c8; font: 14px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+  main { max-width: 1180px; margin: 0 auto; padding: 14px; }
+  .leiste, .tafel { background: #4a3040; border: 4px solid #1b1424; box-shadow: inset 0 0 0 2px #8a5a44; }
+  .leiste { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; padding: 10px 14px; margin-bottom: 10px; }
+  .leiste b { color: #ffd45e; }
+  .knoepfe { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+  button { font: inherit; color: #f6e7c8; background: #6b4450; border: 2px solid #1b1424; padding: 4px 10px; cursor: pointer; }
+  button:hover { background: #835566; }
+  button:focus-visible { outline: 2px solid #ffd45e; }
+  button[aria-pressed="true"] { background: #ffd45e; color: #2a2035; }
+  canvas { display: block; width: 100%; image-rendering: pixelated; border: 4px solid #1b1424; background: #6aa84a; }
+  .unten { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .tafel { padding: 12px 16px; min-height: 148px; }
+  .tafel h2 { margin: 0 0 6px; font-size: 14px; color: #ffd45e; }
+  .tafel ul { margin: 0; padding: 0; list-style: none; }
+  .tafel li { margin-bottom: 3px; }
+  .heft { background: #f3e3bd; color: #4a3040; box-shadow: inset 0 0 0 2px #c9a66b; }
+  .heft h2 { color: #a3402f; }
+  @media (max-width: 700px) { .unten { grid-template-columns: 1fr; } .knoepfe { margin-left: 0; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="leiste">
+    <span>Tag <b>12</b> / 100</span>
+    <span><b id="geld">214</b> Fr.</span>
+    <span id="wetter"></span>
+    <div class="knoepfe" id="knoepfe"></div>
+  </div>
+  <canvas id="c" width="384" height="240" role="img" aria-label="Bauernhof in Pixel Art mit Haus, Schuppen, Teich, Marktstand und sechs Feldern"></canvas>
+  <div class="unten">
+    <section class="tafel"><h2>Was der Agent tut</h2><ul id="log"></ul></section>
+    <section class="tafel heft"><h2>Sein Notizbuch</h2><ul id="heft"></ul></section>
+  </div>
+</main>
+<script>
+const W = 384, H = 240;
+const c = document.getElementById("c"), g = c.getContext("2d");
+const DUNKEL = "#33223b";
+
+// Fester Zufall, damit das Bild immer gleich aussieht
+function wuerfel(s) { return () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff); }
+function r(k, farbe, x, y, w = 1, h = 1) { k.fillStyle = farbe; k.fillRect(Math.round(x), Math.round(y), w, h); }
+function bild(k, zeilen, pal, x, y, spiegeln) {
+  x = Math.round(x); y = Math.round(y);
+  zeilen.forEach((z, j) => { for (let i = 0; i < z.length; i++) if (pal[z[i]]) r(k, pal[z[i]], x + (spiegeln ? z.length - 1 - i : i), y + j); });
+}
+function scheibe(k, farbe, cx, cy, rx, ry = rx) {
+  for (let y = -ry; y <= ry; y++) { const b = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry + .5)))); r(k, farbe, cx - b, cy + y, 2 * b + 1, 1); }
+}
+
+// ---------- Pflanzen ----------
+const P = { o: DUNKEL, g: "#4f9a3c", G: "#357a35", l: "#8fcf4f", L: "#c5ea7a", r: "#e2453c", R: "#ff8a6b", k: "#ef8b2c", K: "#ffb84d", d: "#b85a1e", b: "#8a6a3a", w: "#a89a4a", W: "#857a3c", y: "#ffe27a" };
+const TOMATE = ["....gg....", "..gglggg..", ".grrglgGg.", ".gRrggrrG.", "..gglgRrG.", ".gGrrglgG.", ".ggRrgGG..", "..gGggGG..", "....bG....", "....b....."];
+const SALAT = ["...lLl....", "..lLLLll..", ".glLlLLlg.", ".gllLLllg.", ".Gglllgg G", "..GGgggG..", "...GGGG..."];
+const KUERBIS = ["....GG......", ".gg.bgg.....", "gglgkkkkk...", ".gGkKkKkkd..", "..kKKkKkkkd.", "..kKkkKkkkd.", "..kkkkkkkdd.", "...ddkkddd.."];
+const KUERBIS_WELK = ["............", "............", "....wkkkk...", "WwwkKkkkkd..", "wWwkkkkkkkd.", "..wkkkkkkkd.", ".wWkkkkkkdd.", "..W.ddddd.W."];
+const KEIM = ["l..l", ".gl.", ".g.."];
+
+// ---------- Hintergrund (steht still) ----------
+const hg = document.createElement("canvas"); hg.width = W; hg.height = H;
+const h = hg.getContext("2d");
+const felder = [
+  { x: 20, y: 110 }, { x: 140, y: 110 }, { x: 260, y: 110 },
+  { x: 20, y: 178 }, { x: 140, y: 178 }, { x: 260, y: 178 },
+].map((f) => ({ ...f, w: 104, h: 52 }));
+
+function gras() {
+  r(h, "#76b852", 0, 0, W, H);
+  const z = wuerfel(7);
+  for (let i = 0; i < 70; i++) { const x = z() * W, y = z() * H, b = 6 + z() * 16; scheibe(h, z() > .5 ? "#7fc159" : "#6eb04d", x | 0, y | 0, b | 0, (b / 2.4) | 0); }
+  for (let i = 0; i < 520; i++) { const x = z() * W, y = z() * H, f = z() > .5 ? "#5c9c42" : "#97d468"; r(h, f, x, y, 1, 2); r(h, f, x + 2, y + 1, 1, 1); }
+  for (let i = 0; i < 60; i++) { const x = z() * W, y = z() * H; r(h, ["#fff6da", "#ffd45e", "#f7a8c4"][(z() * 3) | 0], x, y, 2, 2); }
+}
+function weg(x, y, w, hh) {
+  const z = wuerfel(x * 31 + y);
+  r(h, "#b98d58", x, y, w, hh); r(h, "#dcb67c", x + 1, y + 1, w - 2, hh - 2);
+  for (let i = 0; i < (w * hh) / 22; i++) r(h, z() > .5 ? "#c9a067" : "#ebcb94", x + 2 + z() * (w - 5), y + 2 + z() * (hh - 4), 2, 1);
+}
+function baum(x, y, n, obst) {
+  scheibe(h, "#4f8a3d", x, y + 1, n, 3);
+  r(h, DUNKEL, x - 3, y - 9, 7, 10); r(h, "#8a5a3c", x - 2, y - 9, 5, 9); r(h, "#a9754a", x - 1, y - 9, 2, 9);
+  const k = y - 9 - n + 3;
+  scheibe(h, DUNKEL, x, k, n + 1, n); scheibe(h, "#2f6f3a", x, k, n, n - 1); scheibe(h, "#42913f", x - 1, k - 2, n - 2, n - 3); scheibe(h, "#63b34b", x - 3, k - 4, n - 6, n - 7);
+  const z = wuerfel(x * 17 + y);
+  for (let i = 0; i < 16; i++) { const a = z() * 6.28, d = z() * (n - 3); r(h, z() > .5 ? "#8fd060" : "#2f6f3a", x + Math.cos(a) * d, k + Math.sin(a) * d, 2, 1); }
+  if (obst) for (let i = 0; i < 7; i++) { const a = z() * 6.28, d = z() * (n - 4), ax = x + Math.cos(a) * d, ay = k + Math.sin(a) * d; r(h, "#c8323a", ax, ay, 2, 2); r(h, "#ff8a6b", ax, ay, 1, 1); }
+}
+function dach(x, y, w, hh, a, b, hell) {
+  r(h, DUNKEL, x - 1, y - 1, w + 2, hh + 2); r(h, a, x, y, w, hh);
+  for (let j = 0; j < hh; j += 4) { r(h, b, x, y + j + 3, w, 1); for (let i = (j / 4) % 2 ? 0 : 3; i < w; i += 6) r(h, b, x + i, y + j, 1, 3); }
+  r(h, hell, x, y, w, 2);
+}
+function haus() {
+  const x = 26, y = 22;
+  r(h, "#5c9c42", x - 2, y + 56, 66, 4);
+  r(h, DUNKEL, x + 43, y - 9, 10, 14); r(h, "#a08a8a", x + 44, y - 8, 8, 12); r(h, "#c6b2ab", x + 44, y - 8, 8, 2);
+  r(h, DUNKEL, x + 2, y + 26, 58, 32); r(h, "#f5e4bf", x + 3, y + 27, 56, 30); r(h, "#d9bf92", x + 3, y + 27, 56, 3);
+  for (const i of [3, 20, 39, 56]) r(h, "#94603f", x + i, y + 27, 3, 30);
+  r(h, "#94603f", x + 3, y + 54, 56, 3);
+  r(h, DUNKEL, x + 24, y + 36, 14, 21); r(h, "#3f7f8f", x + 25, y + 37, 12, 20); r(h, "#62a7b0", x + 26, y + 38, 4, 18); r(h, "#ffd45e", x + 34, y + 47, 2, 2);
+  for (const i of [8, 44]) { r(h, DUNKEL, x + i, y + 35, 11, 11); r(h, "#8fd3e6", x + i + 1, y + 36, 9, 9); r(h, "#d6f4f7", x + i + 1, y + 36, 3, 3); r(h, "#fff6da", x + i + 5, y + 36, 1, 9); r(h, "#94603f", x + i - 1, y + 46, 13, 3); for (let k = 0; k < 6; k++) r(h, ["#e2453c", "#ffd45e", "#f7a8c4"][k % 3], x + i + k * 2, y + 45, 2, 2); }
+  dach(x - 2, y, 66, 28, "#cf5446", "#a23a3b", "#ee8065");
+}
+function schuppen() {
+  const x = 108, y = 26;
+  r(h, "#5c9c42", x - 2, y + 53, 58, 4);
+  r(h, DUNKEL, x + 1, y + 20, 52, 35); r(h, "#a86b42", x + 2, y + 21, 50, 33);
+  for (let i = 2; i < 52; i += 5) r(h, "#8a5336", x + i, y + 21, 1, 33);
+  r(h, DUNKEL, x + 14, y + 30, 26, 24); r(h, "#7a4630", x + 15, y + 31, 24, 23); r(h, DUNKEL, x + 27, y + 31, 1, 23);
+  for (let i = 0; i < 11; i++) { r(h, "#e0b985", x + 15 + i, y + 32 + i * 2, 2, 2); r(h, "#e0b985", x + 37 - i, y + 32 + i * 2, 2, 2); }
+  dach(x - 2, y, 58, 22, "#7d7f96", "#5f6079", "#a5a8ba");
+  // Strohballen
+  for (const [a, b] of [[58, 44], [68, 44], [63, 36]]) { r(h, DUNKEL, x + a, y + b, 11, 9); r(h, "#e6bd55", x + a + 1, y + b + 1, 9, 7); r(h, "#ffe08a", x + a + 1, y + b + 1, 9, 2); r(h, "#b98d3a", x + a + 5, y + b + 1, 1, 7); }
+}
+function teich() {
+  scheibe(h, "#5c9c42", 232, 50, 31, 19); scheibe(h, "#d9bf86", 232, 49, 29, 17); scheibe(h, "#2f7fa8", 232, 50, 26, 14); scheibe(h, "#4aa8cf", 232, 52, 24, 11); scheibe(h, "#6cc4df", 229, 54, 15, 5);
+  for (const [x, y] of [[214, 46], [247, 58], [240, 43]]) { scheibe(h, "#357a35", x, y, 4, 2); scheibe(h, "#63b34b", x, y - 1, 3, 1); r(h, "#f7a8c4", x, y - 2, 2, 2); }
+  for (const x of [205, 208, 257, 260]) { r(h, "#357a35", x, 36, 1, 12); r(h, "#8a5336", x - 1, 33, 2, 5); }
+}
+function markt() {
+  const x = 302, y = 28;
+  r(h, "#5c9c42", x - 1, y + 50, 62, 3);
+  r(h, DUNKEL, x + 1, y + 12, 4, 40); r(h, DUNKEL, x + 55, y + 12, 4, 40); r(h, "#94603f", x + 2, y + 12, 2, 39); r(h, "#94603f", x + 56, y + 12, 2, 39);
+  r(h, "#6b4450", x + 5, y + 16, 50, 18);
+  r(h, DUNKEL, x + 2, y + 33, 56, 18); r(h, "#b87a4a", x + 3, y + 34, 54, 16); r(h, "#dca066", x + 3, y + 34, 54, 3); r(h, "#94603f", x + 3, y + 43, 54, 1);
+  const ware = [["#e2453c", "#ff8a6b"], ["#8fcf4f", "#c5ea7a"], ["#ef8b2c", "#ffb84d"], ["#c9a067", "#ebcb94"]];
+  ware.forEach(([a, b], i) => { const k = x + 5 + i * 13; r(h, DUNKEL, k, y + 28, 12, 9); r(h, "#94603f", k + 1, y + 33, 10, 3); for (let j = 0; j < 4; j++) { r(h, a, k + 1 + j * 2.5, y + 29 + (j % 2), 3, 4); r(h, b, k + 1 + j * 2.5, y + 29 + (j % 2), 1, 1); } });
+  r(h, DUNKEL, x - 3, y - 1, 66, 16);
+  for (let i = 0; i < 8; i++) { r(h, i % 2 ? "#fff2d4" : "#d94f4a", x - 2 + i * 8, y, 8, 12); r(h, i % 2 ? "#e0c9a4" : "#ab3640", x - 2 + i * 8, y + 10, 8, 2); r(h, i % 2 ? "#fff2d4" : "#d94f4a", x - 1 + i * 8, y + 12, 6, 2); }
+}
+function zaun() {
+  const y = 101;
+  for (let x = 8; x < W - 6; x += 12) { if (x > 120 && x < 142) continue; if (x > 242 && x < 262) continue; r(h, DUNKEL, x - 1, y - 5, 5, 10); r(h, "#dca066", x, y - 4, 3, 8); r(h, "#f3c88d", x, y - 4, 1, 8); const ende = x + 12 > 120 && x < 142 || x + 12 > 242 && x < 262; if (!ende && x + 12 < W - 6) { r(h, "#b87a4a", x + 4, y - 2, 7, 2); r(h, "#b87a4a", x + 4, y + 1, 7, 1); } }
+}
+function schild(k, x, y) {
+  r(k, DUNKEL, x + 10, y + 12, 4, 12); r(k, "#94603f", x + 11, y + 12, 2, 11);
+  r(k, DUNKEL, x, y, 24, 14); r(k, "#dca066", x + 1, y + 1, 22, 12); r(k, "#f3c88d", x + 1, y + 1, 22, 2);
+  bild(k, ["###.##..", "#...#.#.", "##..##..", "#...#.#.", "#...#.#."], { "#": "#6b3a2e" }, x + 8, y + 5);
+}
+gras();
+weg(0, 84, W, 13); weg(126, 90, 12, 150); weg(246, 90, 12, 150); weg(52, 78, 11, 10); weg(130, 79, 12, 8); weg(324, 79, 14, 8);
+// Feldränder
+felder.forEach((f, i) => {
+  const z = wuerfel(i * 99 + 3);
+  if (i === 2) { r(h, "#5c9c42", f.x, f.y, f.w, f.h); r(h, "#69ad49", f.x + 1, f.y + 1, f.w - 2, f.h - 2); for (let k = 0; k < 260; k++) r(h, z() > .5 ? "#4f8f3c" : "#8fcf5a", f.x + 2 + z() * (f.w - 4), f.y + 2 + z() * (f.h - 6), 1, 3); }
+  if (i === 5) { r(h, "#a89a5a", f.x, f.y, f.w, f.h); r(h, "#8fb552", f.x + 1, f.y + 1, f.w - 2, f.h - 2); for (let k = 0; k < 150; k++) r(h, z() > .6 ? "#b9b45e" : "#6d9c45", f.x + 2 + z() * (f.w - 5), f.y + 2 + z() * (f.h - 6), 2, 3); for (let k = 0; k < 7; k++) { const x = f.x + 8 + z() * 84, y = f.y + 8 + z() * 36; scheibe(h, "#6f6a78", x | 0, y | 0, 3, 2); r(h, "#a5a0ac", x - 1, y - 2, 3, 1); } }
+});
+baum(100, 30, 12); baum(182, 34, 14, true); baum(200, 80, 10); baum(276, 36, 13); baum(290, 80, 9); baum(12, 44, 12); baum(374, 40, 14, true); baum(14, 82, 9);
+haus(); schuppen(); teich(); markt(); zaun();
+schild(h, 300, 188);
+
+// ---------- Bewegte Figuren ----------
+const BAUER = { o: DUNKEL, h: "#f0c65a", H: "#c99435", s: "#f2b98c", b: "#3f6fb0", B: "#2f5590", w: "#f6e7c8", r: "#d94f4a", c: "#5a3a2c" };
+const bauerOben = ["...oooo...", "..ohhhho..", "ohhhhhhhho", "oHHHHHHHHo", "..ossoso..", "..osssso..", ".orrbbrro.", "osrbbbbrso", "osobbbboso", ".oobbbboo."];
+const beine = [["..obBbBo..", "..oco.oco."], ["..obBbbo..", "..ocoocoo."]];
+function figur(x, y, t, geht, pal = BAUER, spiegeln) {
+  g.globalAlpha = .25; scheibe(g, "#1b1424", Math.round(x) + 5, Math.round(y) + 12, 5, 1); g.globalAlpha = 1;
+  const f = geht ? Math.floor(t * 6) % 2 : 0;
+  bild(g, bauerOben.concat(beine[f]), pal, x, y - (f ? 1 : 0), spiegeln);
+}
+const DORF = { ...BAUER, h: "#9a5ab0", H: "#74408c", b: "#4f9a6a", B: "#357a50", r: "#fff2d4" };
+function traktor(x, y, t, rechts) {
+  x = Math.round(x); y = Math.round(y) - (Math.floor(t * 8) % 2 && 1);
+  const p = (f, a, b, w, hh) => r(g, f, rechts ? x + a : x + 30 - a - w, y + b, w, hh);
+  g.globalAlpha = .25; r(g, "#1b1424", x + 1, y + 22, 30, 3); g.globalAlpha = 1;
+  // Sämaschine hinten
+  p(DUNKEL, -9, 11, 10, 8); p("#ffd45e", -8, 12, 8, 4); p("#c99435", -8, 16, 8, 2); for (let i = 0; i < 3; i++) p("#6f6a78", -8 + i * 3, 19, 1, 4);
+  // Kabine und Haube
+  p(DUNKEL, 4, 0, 13, 13); p("#a9def0", 6, 2, 9, 9); p("#e4f8fb", 6, 2, 3, 4); p("#d94f4a", 4, 0, 13, 2);
+  p("#f2b98c", 9, 5, 4, 4); p("#f0c65a", 8, 3, 6, 2); p("#3f6fb0", 8, 9, 6, 2);
+  p(DUNKEL, 2, 10, 28, 10); p("#e2453c", 3, 11, 26, 7); p("#ff8a6b", 16, 11, 12, 2); p("#a2303a", 3, 16, 26, 2); p("#ffe27a", 27, 13, 2, 2);
+  p(DUNKEL, 22, 4, 3, 7); p("#8a8798", 23, 5, 1, 6);
+  const rad = (a, b, n) => { const cx = rechts ? x + a : x + 30 - a; scheibe(g, DUNKEL, cx, y + b, n); scheibe(g, "#5a4a5e", cx, y + b, n - 1); scheibe(g, "#ffd45e", cx, y + b, Math.max(1, n - 4)); const w = t * 6 * (rechts ? 1 : -1); r(g, "#33223b", cx + Math.cos(w) * (n - 2), y + b + Math.sin(w) * (n - 2), 2, 2); };
+  rad(8, 17, 7); rad(25, 19, 4);
+  for (let i = 0; i < 3; i++) { const a = (t * 1.2 + i / 3) % 1; g.globalAlpha = .6 * (1 - a); scheibe(g, "#e8e0dc", (rechts ? x + 23 : x + 7) + (rechts ? -a * 8 : a * 8) | 0, y + 2 - a * 12 | 0, 1 + a * 2 | 0); } g.globalAlpha = 1;
+}
+function huhn(x, y, t, n) {
+  const pick = Math.sin(t * 2 + n * 2) > .5;
+  bild(g, pick ? ["........", "w..www..", "wwwwwww.", ".wwwwwwr", "..wwwwwy", "...y.y.."] : ["....rr..", ".....wo.", "w..wwwwy", "wwwwwwr.", ".wwwww..", "...y.y.."], { w: "#fff6ea", r: "#e2453c", y: "#f0a53a", o: DUNKEL }, x, y, n % 2);
+}
+
+function erde(f, nass) {
+  const hell = nass ? "#8a5a3e" : "#c1925f", mittel = nass ? "#6f4532" : "#a87848", tief = nass ? "#593628" : "#8d6039";
+  r(g, "#5a3a2c", f.x - 1, f.y - 1, f.w + 2, f.h + 2); r(g, mittel, f.x, f.y, f.w, f.h);
+  for (let j = 0; j < 4; j++) { r(g, hell, f.x, f.y + j * 13 + 2, f.w, 3); r(g, tief, f.x, f.y + j * 13 + 11, f.w, 2); }
+  const z = wuerfel(f.x + f.y);
+  for (let i = 0; i < 60; i++) r(g, z() > .5 ? hell : tief, f.x + 1 + z() * (f.w - 3), f.y + 1 + z() * (f.h - 2), 2, 1);
+  if (!nass) for (let i = 0; i < 12; i++) { const x = f.x + 4 + z() * 94, y = f.y + 4 + z() * 42; r(g, "#73492f", x, y, 4, 1); r(g, "#73492f", x + 3, y + 1, 1, 3); r(g, "#73492f", x + 4, y + 3, 3, 1); }
+}
+
+// ---------- Tageslauf ----------
+const PHASEN = [
+  { name: "Morgen", dauer: 9, geld: 214, wetter: "Bericht: 34 °C, kein Regen", log: ["wetterbericht()  →  Hitze, 34 °C", "sprinkler(feld 1, an)", "saeen(Kartoffeln, feld 4)", "tag_vergehen_lassen()"], },
+  { name: "Tag", dauer: 9, geld: 208, wetter: "34 °C, die Sonne brennt", log: ["Der Agent kann nichts tun.", "Feld 1 wird gewässert.", "Feld 5 trocknet aus!"], },
+  { name: "Abend", dauer: 10, geld: 247, wetter: "27 °C, klar", log: ["hof_ansehen()  →  Kürbisse welken", "giessen(feld 5)", "verkaufen(Salat, 13)  →  +39 Fr.", "notiz_schreiben()"], },
+  { name: "Nacht", dauer: 7, geld: 247, wetter: "16 °C, ruhig", log: ["Der Hof schläft.", "Die Kürbisse erholen sich."], },
+];
+const NOTIZ = ["Salat: nie mehr als 13 aufs Mal, sonst fällt der Preis.", "Blumenwiese bis Tag 25 stehen lassen (Subvention).", "Tomaten lieben den Sprinkler."];
+const NOTIZ_NEU = "Kürbis hält keinen Hitzetag aus: am MORGEN giessen!";
+let phase = 0, tp = 0, laeuft = !matchMedia("(prefers-reduced-motion: reduce)").matches, zeit = 0, gezeigt = "";
+const wunsch = new URLSearchParams(location.search).get("phase");
+if (wunsch !== null) { phase = +wunsch % 4; tp = PHASEN[phase].dauer * .55; laeuft = false; }
+
+const kn = document.getElementById("knoepfe");
+PHASEN.forEach((p, i) => { const b = document.createElement("button"); b.textContent = p.name; b.onclick = () => { phase = i; tp = 0; }; kn.append(b); });
+const halt = document.createElement("button"); halt.onclick = () => { laeuft = !laeuft; gezeigt = ""; }; kn.append(halt);
+function liste(id, zeilen) { document.getElementById(id).replaceChildren(...zeilen.map((z) => { const l = document.createElement("li"); l.textContent = z; return l; })); }
+function anzeigen() {
+  const p = PHASEN[phase], a = tp / p.dauer, n = Math.min(p.log.length, 1 + Math.floor(a * p.log.length * 1.25));
+  const neu = phase === 3 || (phase === 2 && n === 4);
+  const schluessel = [phase, n, neu, laeuft].join();
+  if (schluessel === gezeigt) return; gezeigt = schluessel;
+  document.getElementById("geld").textContent = phase === 2 && n < 3 ? 208 : p.geld;
+  document.getElementById("wetter").textContent = p.wetter;
+  liste("log", p.log.slice(0, n).map((z) => "> " + z)); liste("heft", (neu ? [NOTIZ_NEU] : []).concat(NOTIZ).map((z) => "- " + z));
+  [...kn.children].forEach((b, i) => { if (i < 4) b.setAttribute("aria-pressed", String(i === phase)); });
+  halt.textContent = laeuft ? "Pause" : "Weiter";
+}
+
+function licht(x, y, n) { for (const [f, a] of [[1, .1], [.7, .14], [.4, .2]]) { g.globalAlpha = a; scheibe(g, "#ffcf6a", x, y, Math.round(n * f), Math.round(n * f * .7)); } g.globalAlpha = 1; }
+
+function malen() {
+  const t = zeit, a = tp / PHASEN[phase].dauer;
+  g.drawImage(hg, 0, 0);
+  // Teich glitzert
+  for (let i = 0; i < 7; i++) if (Math.sin(t * 2 + i * 1.7) > .2) r(g, "#d6f4f7", 214 + (i * 13) % 36, 45 + (i * 5) % 15, 4, 1);
+  // Rauch aus dem Kamin
+  if (phase !== 1) for (let i = 0; i < 5; i++) { const q = (t * .22 + i / 5) % 1; g.globalAlpha = .7 * (1 - q); scheibe(g, "#f1e9e4", 74 + Math.sin(q * 5 + i) * 3 + q * 8 | 0, 12 - q * 16 | 0, 1 + q * 3 | 0); } g.globalAlpha = 1;
+
+  // Feld 1: Tomaten mit Sprinkler
+  const [f1, f2, f3, f4, f5] = felder;
+  erde(f1, phase !== 0 || a > .4);
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 8; i++) { if (j === 1 && (i === 3 || i === 4)) continue; bild(g, TOMATE, P, f1.x + 2 + i * 13, f1.y + 4 + j * 16 + (Math.sin(t * 1.5 + i + j) > .85 ? 1 : 0)); }
+  const sx = f1.x + 51, sy = f1.y + 24;
+  r(g, DUNKEL, sx - 2, sy - 3, 5, 10); r(g, "#8fa3b8", sx - 1, sy - 2, 3, 8); r(g, "#d7e3ec", sx - 1, sy - 2, 1, 8); r(g, "#e2453c", sx - 2, sy - 4, 5, 2);
+  if (phase === 1 || (phase === 0 && a > .3)) for (let i = 0; i < 46; i++) { const q = (t * 1.3 + i * .137) % 1, w = i * 2.4 + t * 1.5, d = q * (20 + (i % 5) * 6); r(g, i % 3 ? "#bfeaf7" : "#ffffff", sx + Math.cos(w) * d, sy - 3 + Math.sin(w) * d * .5 - Math.sin(q * 3.14) * 11, i % 4 ? 1 : 2, 1); }
+
+  // Feld 2: Salat, am Abend zum Teil geerntet
+  erde(f2, true);
+  const geerntet = phase === 3 ? 13 : phase === 2 ? Math.floor(Math.min(1, a * 1.6) * 13) : 0;
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 8; i++) { if (j * 8 + i < geerntet) { r(g, "#593628", f2.x + 5 + i * 13, f2.y + 10 + j * 16, 4, 2); continue; } bild(g, SALAT, P, f2.x + 2 + i * 13, f2.y + 6 + j * 16); }
+
+  // Feld 3: Blumenwiese
+  const z = wuerfel(41);
+  for (let i = 0; i < 95; i++) { const x = f3.x + 4 + z() * 94, y = f3.y + 3 + z() * 42, s = Math.sin(t * 1.4 + x * .1) > .5 ? 1 : 0, f = ["#f7a8c4", "#fff6da", "#ffd45e", "#b48be0", "#ef6a5a"][(z() * 5) | 0]; r(g, "#357a35", x + 1, y + 2, 1, 4); r(g, f, x + s, y, 3, 3); r(g, "#ffe9a0", x + 1 + s, y + 1, 1, 1); }
+  if (phase < 3) for (let i = 0; i < 5; i++) { const x = f3.x + 50 + Math.sin(t * .6 + i * 2) * 42, y = f3.y + 20 + Math.cos(t * .9 + i * 1.3) * 18, fl = Math.floor(t * 8 + i) % 2; r(g, i % 2 ? "#ffffff" : "#ffb84d", x - (fl ? 2 : 1), y, fl ? 2 : 1, 2); r(g, i % 2 ? "#ffffff" : "#ffb84d", x + 1, y, fl ? 2 : 1, 2); r(g, DUNKEL, x, y, 1, 2); }
+
+  // Feld 4: der kleine Traktor sät Kartoffeln
+  erde(f4, false);
+  const s = phase === 0 ? a * 3 : 3, bahn = Math.min(2, Math.floor(s)), q = s - bahn, rechts = bahn % 2 === 0, tx = f4.x - 4 + (rechts ? q : 1 - q) * 80;
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 8; i++) { const px = f4.x + 5 + i * 13, fertig = j < bahn || (j === bahn && (s >= 3 || (rechts ? px < tx : px > tx + 32))); if (fertig) { r(g, "#593628", px - 3, f4.y + 8 + j * 16, 9, 5); r(g, "#8a5a3e", px - 2, f4.y + 7 + j * 16, 7, 2); if (phase === 3) bild(g, KEIM, P, px - 1, f4.y + 5 + j * 16); } }
+
+  // Feld 5: Kürbisse leiden in der Hitze
+  const giess = phase === 3 ? 1 : phase === 2 ? Math.max(0, Math.min(1, (a - .2) / .65)) : 0, welkt = phase === 1 ? a : phase >= 2 ? 1 : 0;
+  erde(f5, phase === 0 && a < .5);
+  const reif = [];
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 7; i++) { const n = j * 7 + (j % 2 ? 6 - i : i), nass = n < giess * 21; if (nass) { r(g, "#6f4532", f5.x + i * 15, f5.y + j * 16 + 3, 15, 13); } reif.push([i, j, nass, n]); }
+  for (const [i, j, nass, n] of reif) bild(g, welkt > .25 + ((n * 7) % 21) / 35 && !(nass && phase === 3) ? KUERBIS_WELK : KUERBIS, P, f5.x + 2 + i * 15, f5.y + 6 + j * 16);
+  if (phase === 1 && a > .5) for (const i of [1, 4]) { const x = f5.x + i * 22, y = f5.y - 13 + (Math.floor(t * 3) % 2); r(g, DUNKEL, x, y, 9, 11); r(g, "#fff6da", x + 1, y + 1, 7, 9); r(g, "#e2453c", x + 4, y + 2, 2, 4); r(g, "#e2453c", x + 4, y + 7, 2, 2); }
+
+  // Figuren
+  for (let i = 0; i < 4; i++) if (phase < 3) huhn(82 + i * 8 + Math.sin(t * .4 + i * 2) * 5, 74 + (i % 2) * 5, t, i);
+  if (phase === 0) { traktor(tx, f4.y - 10 + bahn * 16, s < 3 ? t : 0, rechts); figur(64 + a * 56, 86, t, true); }
+  else traktor(142, 66, 0, true);
+  if (phase === 1) figur(48, 79, 0, false);
+  if (phase === 2) {
+    const n = Math.min(20, Math.floor(giess * 21)), j = Math.floor(n / 7), i = j % 2 ? 6 - (n % 7) : n % 7, x = f5.x + i * 15 - 4, y = f5.y + j * 16 - 5;
+    figur(x, y, t, true); r(g, DUNKEL, x + 9, y + 6, 7, 6); r(g, "#8fa3b8", x + 10, y + 7, 5, 4); r(g, "#d7e3ec", x + 10, y + 7, 2, 1); r(g, DUNKEL, x + 15, y + 5, 3, 2);
+    for (let k = 0; k < 9; k++) { const e = (t * 2 + k / 9) % 1; r(g, "#8fdcf2", x + 17 + (k % 4) + e * 2, y + 7 + e * 10, 1, 2); }
+  }
+  if (phase !== 3) { figur(318 + Math.sin(t * .3) * 3, 78, t, false, DORF); if (phase === 2) figur(340, 79, t, false, { ...DORF, h: "#4f9a6a", H: "#357a50", b: "#c25a7a", B: "#963f5c" }, true); }
+
+  // Wolkenschatten, Hitze und Licht
+  if (phase < 3) { g.globalAlpha = .1; for (let i = 0; i < 2; i++) { const x = ((t * 7 + i * 220) % 520) - 70 | 0, y = 60 + i * 100; scheibe(g, "#1b1424", x, y, 40, 12); scheibe(g, "#1b1424", x + 24, y - 8, 26, 10); } g.globalAlpha = 1; }
+  const ton = [["#ffd9a8", .28 * (1 - a)], ["#ffe08a", .22], ["#ff9a5c", .25 + .3 * a], ["#3a3f8f", .78]][phase];
+  g.globalCompositeOperation = "multiply"; g.globalAlpha = ton[1]; r(g, ton[0], 0, 0, W, H); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
+  if (phase === 1) { g.globalAlpha = .28; for (let i = 0; i < 26; i++) { const y = 235 - ((t * 9 + i * 29) % 190), x = (i * 53) % W + Math.sin(t * 3 + i) * 2; r(g, "#fff6da", x, y, 1, 4); r(g, "#fff6da", x + 1, y + 4, 1, 3); } g.globalAlpha = 1; }
+  if (phase >= 2 && (phase === 3 || a > .5)) {
+    for (const x of [35, 71]) { r(g, "#ffd45e", x, 58, 9, 9); r(g, "#fff2b0", x + 1, 59, 3, 3); r(g, "#94603f", x + 4, 58, 1, 9); licht(x + 4, 63, 20); }
+  }
+  if (phase === 3) for (let i = 0; i < 26; i++) { const an = Math.sin(t * 2 + i * 1.9); if (an < 0) continue; const x = 190 + (i * 47) % 188 + Math.sin(t * .5 + i) * 6, y = 34 + (i * 31) % 190 + Math.cos(t * .6 + i) * 4; g.globalAlpha = .3 * an; r(g, "#e6ff8a", x - 1, y - 1, 4, 4); g.globalAlpha = an; r(g, "#f6ffb8", x, y, 2, 2); g.globalAlpha = 1; }
+}
+let vorher = 0;
+function schritt(jetzt) {
+  const d = Math.min(.05, (jetzt - vorher) / 1000); vorher = jetzt;
+  if (laeuft) { zeit += d; tp += d; if (tp >= PHASEN[phase].dauer) { tp = 0; phase = (phase + 1) % 4; } }
+  malen(); anzeigen(); requestAnimationFrame(schritt);
+}
+requestAnimationFrame(schritt);
+</script>
+</body>
+</html>
