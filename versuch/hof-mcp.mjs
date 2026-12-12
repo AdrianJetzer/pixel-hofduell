@@ -1,5 +1,6 @@
 // Kleiner MCP-Server für den Versuch: Ein Modell spielt den Hof aus hof-spielen.html.
-// Aufruf: node hof-mcp.mjs <protokoll.json> [seed]
+// Aufruf: node hof-mcp.mjs <protokoll.json> [seed] [notizbuch.txt]
+// Das Notizbuch kommt nur ins Protokoll, damit Zuschauer es sehen. Das Modell bekommt es mit dem Auftrag.
 // Das Modell sieht nur, was sicht() zeigt: Symptome statt Ursachen, keine Gesundheit, keine Tipps.
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -36,8 +37,8 @@ export function sicht(z) {
   return zeilen.join("\n");
 }
 
-const [, , protokollDatei, seed = "1"] = process.argv;
-const z = S.neuesSpiel(Number(seed)), protokoll = { seed: Number(seed), runden: [], notizen: [], ende: null };
+const [, , protokollDatei, seed = "1", notizbuch] = process.argv;
+const z = S.neuesSpiel(Number(seed)), protokoll = { seed: Number(seed), runden: [], notizen: [], notizbuch: notizbuch ? fs.readFileSync(notizbuch, "utf8").trim() : null, ende: null };
 const sichern = () => { protokoll.ende = z.ende; protokoll.tag = z.tag; protokoll.geld = z.geld; fs.writeFileSync(protokollDatei, JSON.stringify(protokoll, null, 1)); };
 
 function ausfuehren({ art, feld, sorte }) {

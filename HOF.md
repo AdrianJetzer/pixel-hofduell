@@ -55,6 +55,23 @@ Sonnet 5.5 spielte Partie 1 über `versuch/hof-mcp.mjs`, gestartet mit `claude -
 - **Beobachtet:** kein einziger Eintrag ins Notizbuch, ein einziger Versuch, kein Gewächshaus, den Abend fast immer ausgelassen. Die Begründungen sind sehr kurz.
 - **Zu lösen:** Das Modell soll mehr erklären, mehr ausprobieren und seine Erkenntnisse notieren.
 
+## Zweite Partie, mit eigenem Notizbuch (12. Dezember 2026)
+
+Gleiches Modell und gleicher Auftrag, aber Partie 2 (anderes Wetter) und das eigene Schlusswort aus Partie 1 als Notizbuch. Wiederholung: `hof-sonnet-partie2.html`.
+
+| | Partie 1, ohne Notizbuch | Partie 2, mit Notizbuch |
+|---|---|---|
+| Ergebnis | pleite an Tag 52 | 472 Fr. nach 100 Tagen |
+| Feste Strategie zum Vergleich | 729 Fr. | 729 Fr. |
+| Felder, Gewächshäuser | 3, 0 | 3, 3 |
+| Aufwand | 2:38 Min., 0.41 Dollar | 3:59 Min., 1.00 Dollar |
+
+- **Gelernt:** Reserve gehalten, an Regentagen erst am Abend nachgesehen, Gewächshaus als Versuch getestet und danach überall gebaut.
+- **Nicht gelernt:** Dass man zuerst ein Feld kaufen muss. Es stand nicht im Notizbuch, und der Fehler kam wieder.
+- **Vorsicht:** Je eine einzige Partie mit verschiedenem Wetter. Für eine Aussage braucht es mehrere Partien, auch Partie 2 ohne Notizbuch.
+- Während der Partie wieder kein Eintrag ins Notizbuch.
+- Der 1-Dollar-Modus ist knapp: Diese Partie hätte ihn fast genau ausgeschöpft.
+
 ## Offen
 
 - Zeigen die Symptome, wie schwer ein Schaden ist (zum Beispiel „einige Blätter“ und „alle Blätter“)?
