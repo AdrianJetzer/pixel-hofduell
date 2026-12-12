@@ -22,6 +22,10 @@ Nächstes Projekt nach dem Aquarium. Dieser Ordner enthält nur Entwürfe, das P
 - **Markt und Lager (Schicht 2):** Geerntet wird in Kisten ins Lager, 10 pro gesundem Feld, und von dort verkauft. Die Nachfrage schwankt von selbst zwischen 60 und 140 %. Jede verkaufte Kiste drückt den Preis ihrer Sorte um 1,5 Prozentpunkte, jede Nacht erholt er sich um 6. Im Lager hält Salat 3 Tage, Tomaten 7, Kartoffeln 30.
 - **Arbeitszeit und Maschinen (Schicht 3):** Von Hand kosten Säen und Ernten je 6 Stunden pro Feld, Giessen 3, ein Gewächshaus 3, ein Marktgang 1. Traktor in drei Stufen (klein, gross, Monster) und Bewässerung in zwei (Schlauch, Sprinkler) verkürzen das. Man kauft sie Stufe um Stufe, Überspringen geht nicht. Der Monstertraktor ist absichtlich eine Falle: Er lohnt sich auf 6 Feldern nicht.
 - **Sonne:** Sie wandert sichtbar mit der Uhr. Mit „3 Std. warten“ kann man abwarten, ob der Regen kommt, „Tag beenden“ lässt den Rest des Tages und die Nacht vergehen.
+- **Läuse (Schicht 4):** Etwa 5 bis 8 Befälle pro Partie. Ein Befall beginnt mit 10 % und verdoppelt sich fast jede Nacht. Ab 40 % springen die Läuse auf direkte Nachbarfelder mit der gleichen Sorte, eine andere Sorte dazwischen stoppt sie. Drei Mittel, jedes mit Haken:
+  - Marienkäfer (5 Fr., 1 Std.): bleiben 10 Nächte und beugen auch vor, kommen aber bei starkem Befall nicht mehr nach.
+  - Pestizid (8 Fr., 1 Std.): wirkt sofort, tötet auch die Marienkäfer, und diese Ernte bringt 20 % weniger.
+  - Feld räumen (gratis, 3 Std.): Läuse weg, Pflanzen auch.
 - **Fixkosten:** zum Starten ausgeschaltet.
 - **Grafik:** Der Pixel-Art-Stil in `hof-spielen.html` ist abgenommen.
 - **Spielmodi** mit Limit, zum Beispiel 20 Minuten oder 1 Dollar.
@@ -32,6 +36,7 @@ Nächstes Projekt nach dem Aquarium. Dieser Ordner enthält nur Entwürfe, das P
 - **Keine Tipps:** Warnungen und Regenhinweis sind nur für Menschen.
 - **Nur Symptome:** Das Modell erfährt, wie die Pflanze aussieht, aber nicht die Ursache des Schadens. Es muss selbst darauf schliessen und kann es sich notieren.
 - **Keine Gesundheit als Zahl:** Auch nicht über Umwege. Schäden im Verlauf erscheinen ohne Punkte, und den Erlös erfährt das Modell erst nach dem Verkauf.
+- **Von den Läusen** erfährt es nicht, dass sie zur gleichen Sorte springen, dass Käfer bei starkem Befall versagen und dass gespritzte Ware weniger bringt.
 - **Vom Markt** sieht es die Preise pro Kiste und wie lange etwas im Lager liegt, aber nicht, was ein normaler Preis ist, dass Verkaufen den Preis drückt oder wann etwas verdirbt.
 - Eine einzige Stelle im Code legt fest, was das Modell sieht (wie `src/sim/sicht.ts` beim Aquarium).
 
@@ -53,6 +58,8 @@ Vorschlag für die Symptome, noch nicht abgestimmt:
 | nass | Blätter sind gelb und matschig |
 | Frost | Blattränder sind schwarz |
 | überreif | Früchte sind weich und fleckig |
+| Läuse | Auf einigen Blättern sitzen kleine grüne Punkte, später auf vielen, dann überall |
+| Lausfrass | Blätter sind angefressen |
 | müder Boden | Die Reihen sind lückig, es wachsen weniger Pflanzen als sonst |
 
 ## Erster Versuch mit einem echten Modell (12. Dezember 2026)
@@ -125,5 +132,5 @@ Sonnet 5.5 spielte Seed 3 mit den Lehren aus den Partien 3 und 4. Wiederholung: 
 
 - Zeigen die Symptome, wie schwer ein Schaden ist (zum Beispiel „einige Blätter“ und „alle Blätter“)?
 - Darf das Modell sein wachsendes Notizbuch auch aufräumen und Falsches streichen?
-- Welche Schicht kommt als Nächstes: Schädlinge, Kredit und Subventionen, die Wende? Dazu eine Pacht als Druck, damit man auch langsam scheitern kann.
+- Welche Schicht kommt als Nächstes: Kredit und Subventionen oder die Wende? Eine Pacht ist vorerst verworfen.
 - Die Partien 1 und 2 von Sonnet 5.5 liefen noch ohne die Schichten 1 bis 3 und sind mit neuen nicht vergleichbar.
