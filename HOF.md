@@ -91,8 +91,25 @@ Sonnet 5.5 spielte Partie 1 frisch, ohne Notizbuch, mit müdem Boden, Markt, Arb
 - **Zeit verschenkt:** Im Schnitt blieben 7,5 von 12 Stunden ungenutzt. Einen Traktor kaufte es nie, gewartet hat es nie.
 - **Markt verstanden:** „Verkaufen drückt den Preis.“ Im Lager verdarb nichts.
 
+## Vierte Partie, mit eigenem Notizbuch (12. Dezember 2026)
+
+Sonnet 5.5 spielte Partie 2 mit den Schichten 1 bis 3 und seinem Schlusswort samt Notiz aus der dritten Partie. Wiederholung: `hof-sonnet-partie4.html`.
+
+- **Ergebnis:** pleite an Tag 23. Feste Spielweisen kommen bei diesem Wetter auf rund 360 bis 430 Fr.
+- **Ursache:** Im Notizbuch stand „Das Geld gleich in mehr Felder stecken“. An Tag 18 gab es alle 52 Fr. auf einmal aus und konnte danach nicht mehr giessen. Alle vier Felder vertrockneten.
+- **Das Notizbuch kann schaden:** Der Rat war die Folgerung aus einer Partie, in der es zu vorsichtig war. Die Lehre aus der ersten Partie (Reserve halten) kannte es nicht mehr, weil immer nur das letzte Notizbuch mitging.
+- **Aufwand:** 1:23 Minuten, 0.22 Dollar Gegenwert.
+
+| Partie | Regeln | Notizbuch | Ergebnis |
+|---|---|---|---|
+| 1 | Basics | leer | pleite an Tag 52 |
+| 2 | Basics | aus Partie 1 | 472 Fr. |
+| 3 | Schichten 1 bis 3 | leer | 318 Fr. |
+| 4 | Schichten 1 bis 3 | aus Partie 3 | pleite an Tag 23 |
+
 ## Offen
 
 - Zeigen die Symptome, wie schwer ein Schaden ist (zum Beispiel „einige Blätter“ und „alle Blätter“)?
+- Wächst das Notizbuch über alle Partien weiter, statt jedes Mal ersetzt zu werden? Und schreibt das Modell es selbst um?
 - Welche Schicht kommt als Nächstes: Schädlinge, Kredit und Subventionen, die Wende? Dazu eine Pacht als Druck, damit man auch langsam scheitern kann.
 - Die Partien 1 und 2 von Sonnet 5.5 liefen noch ohne die Schichten 1 bis 3 und sind mit neuen nicht vergleichbar.
