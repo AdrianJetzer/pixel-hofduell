@@ -28,12 +28,21 @@
   .weiter:hover:not(:disabled) { background: #24552f; }
   .rechts { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
   .seite { background: #fff; border: 1px solid #d8d2c4; border-radius: 8px; padding: 12px 14px; }
+  .wetter { margin-top: 14px; border-radius: 16px; padding: 14px 18px; background: #2f6fa8; color: #fff; display: grid; grid-template-columns: minmax(230px, 1.3fr) 3fr; gap: 18px; align-items: center; }
+  .gross { display: flex; gap: 14px; align-items: center; }
+  .gross svg { width: 88px; height: 88px; flex: none; }
+  .gross .grad { font-size: 38px; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .reihe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .reihe > div { background: #255c8e; border-radius: 10px; padding: 8px 4px; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .reihe svg { width: 46px; height: 46px; display: block; margin: 2px auto; }
+  .wetter .matt { color: #d3e6f6; }
+  .karte.fremd { background: #ebe6da; border-style: dashed; min-height: 0; }
   #log { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13px; max-height: 480px; overflow: auto; }
   #log li { padding: 4px 0; border-top: 1px solid #eee9dc; }
   #log .gut { color: #24692f; } #log .schlecht { color: #a5341f; } #log .tag { font-weight: 600; }
   #ende { background: #fff4cf; border: 1px solid #d9b84a; border-radius: 8px; padding: 12px 16px; margin-top: 14px; }
   .unten { margin-top: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  @media (max-width: 760px) { .karte { min-height: 0; } .haupt { grid-template-columns: 1fr; } .rechts { margin-left: 0; } }
+  @media (max-width: 760px) { .wetter { grid-template-columns: 1fr; } .karte { min-height: 0; } .haupt { grid-template-columns: 1fr; } .rechts { margin-left: 0; } }
 </style>
 </head>
 <body>
@@ -41,10 +50,10 @@
   <div class="kopf">
     <div><div class="klein">Tag</div><strong id="tag"></strong></div>
     <div><div class="klein">Geld</div><strong id="geld"></strong></div>
-    <div><div class="klein" id="wt1"></div><strong id="w1"></strong></div>
     <div class="rechts"><button class="weiter" id="weiter"></button><button id="sprung" title="Bis zum nächsten Morgen, ohne am Abend etwas zu tun">Bis morgen früh</button></div>
   </div>
   <div id="ende" hidden></div>
+  <section class="wetter" id="wetter" aria-label="Wetter-App"></section>
   <div class="haupt">
     <div class="felder" id="felder"></div>
     <aside class="seite"><h2>Was passiert ist</h2><ul id="log" aria-live="polite"></ul></aside>
@@ -55,16 +64,20 @@
 <script id="logik">
 // ===== Spiellogik: kennt keine Webseite. Gleicher Seed und gleiche Befehle ergeben dieselbe Partie. =====
 const R = {
-  tage: 100, startgeld: 50, startfelder: 2, maxFelder: 6, fixkosten: 1,
+  tage: 100, startgeld: 100, fixkosten: 1,
+  feldpreis: [30, 40, 60, 90, 130, 180],
   giessen: { preis: 1, wasser: 50 },
-  feldpreis: [50, 80, 120, 170],
-  trefferquote: 0.8,
+  wasserProMm: 3,
+  // sonne: wie stark das Wetter den Boden austrocknet. temp: Abweichung vom Mittel in Grad.
   wetter: {
-    "bewölkt": { chance: 0.25, verbrauch: 12, regen: 0 },
-    "sonnig": { chance: 0.4, verbrauch: 25, regen: 0 },
-    "heiss": { chance: 0.15, verbrauch: 45, regen: 0 },
-    "Regen": { chance: 0.2, verbrauch: 5, regen: 45 },
+    "sonnig": { chance: 0.34, sonne: 1, temp: 3, mm: [0, 0] },
+    "leicht bewölkt": { chance: 0.24, sonne: 0.85, temp: 0, mm: [0, 0] },
+    "bewölkt": { chance: 0.18, sonne: 0.6, temp: -3, mm: [0, 0] },
+    "Regen": { chance: 0.18, sonne: 0.3, temp: -5, mm: [4, 18] },
+    "Gewitter": { chance: 0.06, sonne: 0.6, temp: 2, mm: [15, 30] },
   },
+  // Wie oft die Vorhersage stimmt: für den nächsten Tag, den übernächsten und so weiter
+  trefferquote: [0.88, 0.78, 0.68, 0.6, 0.5],
   // Preise pro ganzes Feld
   sorten: {
     "Salat": { saat: 4, tage: 6, erloes: 16, durst: 1.0 },
@@ -72,40 +85,66 @@ const R = {
     "Tomaten": { saat: 15, tage: 16, erloes: 78, durst: 1.4 },
   },
 };
-function zufall(z) { z.rng = (Math.imul(z.rng, 1664525) + 1013904223) >>> 0; let t = z.rng; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
-function ziehen(z) { let q = zufall(z); for (const [n, w] of Object.entries(R.wetter)) { if (q < w.chance) return n; q -= w.chance; } return "sonnig"; }
-function naechstesWetter(z) { z.echt = ziehen(z); const andere = ziehen(z); z.bericht = zufall(z) < R.trefferquote ? z.echt : andere; }
-const leer = () => ({ sorte: null, alter: 0, wasser: 50, gesundheit: 100 });
+function wuerfel(seed) { let s = seed >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; let t = Math.imul(s ^ (s >>> 15), s | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function einTag(q, mittel) {
+  let k = q(), typ = "sonnig";
+  for (const [n, w] of Object.entries(R.wetter)) { if (k < w.chance) { typ = n; break; } k -= w.chance; }
+  const w = R.wetter[typ], max = Math.round(mittel + w.temp + (q() * 4 - 2)), kuehler = 8 + Math.round(q() * 5), menge = q();
+  return { typ, max, min: max - kuehler, mm: w.mm[1] ? Math.round(w.mm[0] + menge * (w.mm[1] - w.mm[0])) : 0 };
+}
+// Das ganze Wetter samt allen Vorhersagen steht mit dem Seed fest.
+function wetterPlan(seed) {
+  const q = wuerfel(seed), plan = []; let welle = 0;
+  for (let tag = 1; tag <= R.tage; tag++) {
+    welle = welle * 0.8 + (q() * 8 - 4); // warme und kühle Phasen dauern ein paar Tage
+    const mittel = 23 + welle, echt = einTag(q, mittel);
+    const vorhersagen = R.trefferquote.map((quote, k) => {
+      const anders = einTag(q, mittel), trifft = q() < quote, fehler = Math.round((q() * 2 - 1) * (1 + k)), faktor = 1 + (q() * 2 - 1) * (0.2 + 0.1 * k), v = trifft ? echt : anders;
+      return { typ: v.typ, max: v.max + fehler, min: v.min + fehler, mm: v.mm ? Math.max(1, Math.round(v.mm * faktor)) : 0 };
+    });
+    plan.push({ echt, vorhersagen });
+  }
+  return plan;
+}
+const verdunstung = (w) => Math.max(4, Math.round((w.max - 8) * 1.7 * R.wetter[w.typ].sonne));
+// Am Morgen beginnt die Vorhersage mit heute, am Abend mit morgen.
+function vorhersage(z) {
+  const ab = z.phase === "morgen" ? z.tag : z.tag + 1, liste = [];
+  for (let k = 0; k < R.trefferquote.length && ab + k <= R.tage; k++) liste.push({ tag: ab + k, ...z.plan[ab + k - 1].vorhersagen[k] });
+  return liste;
+}
 function neuesSpiel(seed) {
-  const z = { seed, rng: seed >>> 0, tag: 1, phase: "morgen", geld: R.startgeld, felder: [], log: [], heute: null, ende: null };
-  for (let i = 0; i < R.startfelder; i++) z.felder.push(leer());
-  naechstesWetter(z); sagen(z, "Tag 1", "tag"); return z;
+  const z = { seed, tag: 1, phase: "morgen", geld: R.startgeld, felder: [], log: [], plan: wetterPlan(seed), heute: null, ende: null };
+  for (let i = 0; i < R.feldpreis.length; i++) z.felder.push({ gekauft: false, sorte: null, alter: 0, wasser: 50, gesundheit: 100 });
+  sagen(z, "Tag 1", "tag"); return z;
 }
 function sagen(z, text, art = "") { z.log.push({ text, art }); }
 const reif = (f) => f.sorte !== null && f.alter >= R.sorten[f.sorte].tage;
 const wert = (f) => Math.round(R.sorten[f.sorte].erloes * f.gesundheit / 100);
+const besitz = (z) => z.felder.filter((f) => f.gekauft).length;
+const naechsterPreis = (z) => R.feldpreis[besitz(z)] ?? Infinity;
 function zahlen(z, n) { if (z.ende || z.geld < n) return false; z.geld -= n; return true; }
-function saeen(z, i, s) { const f = z.felder[i]; if (f.sorte || !zahlen(z, R.sorten[s].saat)) return; Object.assign(f, { sorte: s, alter: 0, gesundheit: 100 }); sagen(z, `Feld ${i + 1}: ${s} gesät, −${R.sorten[s].saat} Fr.`); }
-function giessen(z, i) { const f = z.felder[i]; if (f.wasser >= 100 || !zahlen(z, R.giessen.preis)) return; f.wasser = Math.min(100, f.wasser + R.giessen.wasser); sagen(z, `Feld ${i + 1}: gegossen, −${R.giessen.preis} Fr.`); }
+function feldKaufen(z, i) { const f = z.felder[i], p = naechsterPreis(z); if (f.gekauft || !zahlen(z, p)) return; f.gekauft = true; sagen(z, `Feld ${i + 1} gekauft, −${p} Fr.`); }
+function saeen(z, i, s) { const f = z.felder[i]; if (!f.gekauft || f.sorte || !zahlen(z, R.sorten[s].saat)) return; Object.assign(f, { sorte: s, alter: 0, gesundheit: 100 }); sagen(z, `Feld ${i + 1}: ${s} gesät, −${R.sorten[s].saat} Fr.`); }
+function giessen(z, i) { const f = z.felder[i]; if (!f.gekauft || f.wasser >= 100 || !zahlen(z, R.giessen.preis)) return; f.wasser = Math.min(100, f.wasser + R.giessen.wasser); sagen(z, `Feld ${i + 1}: gegossen, −${R.giessen.preis} Fr.`); }
 function ernten(z, i) { const f = z.felder[i]; if (z.ende || !reif(f)) return; const w = wert(f); z.geld += w; sagen(z, `Feld ${i + 1}: ${f.sorte} geerntet und verkauft, +${w} Fr.`, "gut"); f.sorte = null; f.alter = 0; f.gesundheit = 100; }
-function feldKaufen(z) { if (z.felder.length >= R.maxFelder) return; const p = R.feldpreis[z.felder.length - R.startfelder]; if (zahlen(z, p)) { z.felder.push(leer()); sagen(z, `Neues Feld gekauft, −${p} Fr.`); } }
 function schaden(z, f, i, n, grund) {
   f.gesundheit = Math.max(0, f.gesundheit - n); sagen(z, `Feld ${i + 1}: ${grund}, Gesundheit −${n}`, "schlecht");
   if (f.gesundheit === 0) { sagen(z, `Feld ${i + 1}: ${f.sorte} eingegangen`, "schlecht"); f.sorte = null; f.alter = 0; f.gesundheit = 100; }
 }
 function tagVergeht(z) {
   if (z.ende || z.phase !== "morgen") return;
-  const w = R.wetter[z.echt]; z.heute = z.echt;
-  sagen(z, `Es war ${z.echt === "Regen" ? "regnerisch" : z.echt}${z.echt !== z.bericht ? `, der Bericht lag falsch (${z.bericht})` : ""}`);
+  const { echt: w, vorhersagen } = z.plan[z.tag - 1]; z.heute = w;
+  sagen(z, `Wetter: ${w.typ}, ${w.max} °C${w.mm ? `, ${w.mm} mm Regen` : ""}${w.typ !== vorhersagen[0].typ ? ` (angesagt war: ${vorhersagen[0].typ})` : ""}`);
   z.felder.forEach((f, i) => {
-    const vorher = f.wasser, durst = f.sorte ? R.sorten[f.sorte].durst : 0.5;
-    const roh = vorher + w.regen - Math.round(w.verbrauch * durst);
+    if (!f.gekauft) return;
+    const durst = f.sorte ? R.sorten[f.sorte].durst : 0.5, roh = f.wasser + w.mm * R.wasserProMm - Math.round(verdunstung(w) * durst);
     f.wasser = Math.max(0, Math.min(100, roh));
     if (!f.sorte) return;
     if (roh > 100) schaden(z, f, i, 15, "zu nass");
     else if (roh <= 0) schaden(z, f, i, 25, "am Tag vertrocknet");
   });
-  z.phase = "abend"; naechstesWetter(z);
+  z.phase = "abend";
 }
 function nachtVergeht(z) {
   if (z.ende || z.phase !== "abend") return;
@@ -119,8 +158,8 @@ function nachtVergeht(z) {
     if (f.alter > t + 4) schaden(z, f, i, 20, "überreif");
   });
   z.geld -= R.fixkosten;
-  const nichtsMehr = z.felder.every((f) => !f.sorte) && z.geld < Math.min(...Object.values(R.sorten).map((s) => s.saat));
-  if (z.geld < 0 || nichtsMehr) { z.ende = "pleite"; sagen(z, "Der Hof ist pleite", "schlecht"); return; }
+  const saat = Math.min(...Object.values(R.sorten).map((s) => s.saat)), noetig = besitz(z) ? saat : naechsterPreis(z) + saat;
+  if (z.geld < 0 || (z.felder.every((f) => !f.sorte) && z.geld < noetig)) { z.ende = "pleite"; sagen(z, "Der Hof ist pleite", "schlecht"); return; }
   if (z.tag === R.tage) { z.ende = "fertig"; return; }
   z.tag++; z.phase = "morgen"; sagen(z, `Tag ${z.tag}`, "tag");
 }
@@ -132,16 +171,35 @@ let z = neuesSpiel(1);
 function el(art, text, klasse) { const e = document.createElement(art); if (text !== undefined) e.textContent = text; if (klasse) e.className = klasse; return e; }
 function knopf(text, tun, aus) { const b = el("button", text); b.disabled = !!aus || !!z.ende; b.onclick = () => { tun(); zeigen(); }; return b; }
 function balken(name, anteil, text, farbe) { const d = el("div", undefined, "zeile"), b = el("div", undefined, "balken"), i = el("i"); i.style.width = Math.min(100, anteil) + "%"; i.style.background = farbe; b.append(i); d.append(el("span", name), b, el("span", text)); return d; }
+// Wettersymbole aus einfachen Formen
+const SONNE = (x, y, n) => `<g stroke="#ffd24a" stroke-width="3" stroke-linecap="round">${[[0, -1], [.7, -.7], [1, 0], [.7, .7], [0, 1], [-.7, .7], [-1, 0], [-.7, -.7]].map(([a, b]) => `<line x1="${x + a * (n + 4)}" y1="${y + b * (n + 4)}" x2="${x + a * (n + 9)}" y2="${y + b * (n + 9)}"/>`).join("")}</g><circle cx="${x}" cy="${y}" r="${n}" fill="#ffd24a"/>`;
+const WOLKE = (x, y, f) => `<g fill="${f}"><circle cx="${x + 13}" cy="${y + 15}" r="9"/><circle cx="${x + 25}" cy="${y + 10}" r="12"/><circle cx="${x + 37}" cy="${y + 16}" r="8"/><rect x="${x + 12}" y="${y + 13}" width="26" height="11"/></g>`;
+const TROPFEN = `<g stroke="#8fd3ff" stroke-width="3.5" stroke-linecap="round"><line x1="22" y1="45" x2="19" y2="53"/><line x1="33" y1="45" x2="30" y2="53"/><line x1="44" y1="45" x2="41" y2="53"/></g>`;
+const SYMBOL = {
+  "sonnig": SONNE(32, 32, 13),
+  "leicht bewölkt": SONNE(24, 24, 10) + WOLKE(14, 26, "#ffffff"),
+  "bewölkt": WOLKE(16, 12, "#b9cad8") + WOLKE(5, 22, "#ffffff"),
+  "Regen": WOLKE(7, 14, "#e4edf4") + TROPFEN,
+  "Gewitter": WOLKE(7, 12, "#b9cad8") + `<polygon points="34,36 24,49 31,49 27,60 41,45 33,45 38,36" fill="#ffd24a"/><g stroke="#8fd3ff" stroke-width="3.5" stroke-linecap="round"><line x1="18" y1="43" x2="15" y2="51"/><line x1="49" y1="43" x2="46" y2="51"/></g>`,
+};
+const symbol = (typ) => `<svg viewBox="0 0 64 64" role="img" aria-label="${typ}">${SYMBOL[typ]}</svg>`;
+function wetterApp() {
+  const [erst, ...rest] = vorhersage(z), morgen = z.phase === "morgen", regen = (v) => v.mm ? `${v.mm} mm` : "0 mm";
+  if (!erst) { $("wetter").innerHTML = "<div>Keine weiteren Tage.</div>"; return; }
+  $("wetter").innerHTML = `<div class="gross">${symbol(erst.typ)}<div><div class="matt">${morgen ? "Heute" : "Morgen"}, ${erst.typ}</div><div class="grad">${erst.max}°</div><div>Nacht ${erst.min}° &nbsp; Regen ${regen(erst)}</div></div></div>
+    <div class="reihe">${rest.map((v, i) => `<div><div class="matt">${morgen && i === 0 ? "Morgen" : "Tag " + v.tag}</div>${symbol(v.typ)}<div><b>${v.max}°</b> <span class="matt">${v.min}°</span></div><div class="matt">${regen(v)}</div></div>`).join("")}</div>`;
+}
 function zeigen() {
+  wetterApp();
   const morgen = z.phase === "morgen";
   $("tag").textContent = `${z.tag} / ${R.tage}, ${morgen ? "Morgen" : "Abend"}`;
   $("geld").textContent = `${z.geld} Fr.`;
-  $("wt1").textContent = morgen ? "Wetterbericht für heute" : "Wetterbericht für morgen"; $("w1").textContent = z.bericht;
   $("weiter").textContent = morgen ? "Tag vergehen lassen" : "Nacht vergehen lassen"; $("weiter").disabled = !!z.ende; $("sprung").disabled = !!z.ende;
   $("seed").textContent = `Partie ${z.seed}. Pro Tag kostet der Hof ${R.fixkosten} Fr.`;
   $("ende").hidden = !z.ende; $("ende").textContent = z.ende === "pleite" ? `Pleite an Tag ${z.tag}.` : `Geschafft! 100 Tage, am Schluss ${z.geld} Fr. in der Kasse.`;
   $("felder").replaceChildren(...z.felder.map((f, i) => {
     const k = el("section", undefined, "karte"), tun = el("div", undefined, "tun");
+    if (!f.gekauft) { k.classList.add("fremd"); tun.append(knopf(`Feld kaufen (${naechsterPreis(z)} Fr.)`, () => feldKaufen(z, i), z.geld < naechsterPreis(z))); k.append(el("h2", `Feld ${i + 1}`), el("div", "Gehört dir noch nicht", "klein"), tun); return k; }
     k.append(el("h2", `Feld ${i + 1}: ${f.sorte ?? "leer"}`));
     k.append(balken("Wasser", f.wasser, f.wasser, f.wasser < 20 ? "#c4452d" : "#3b82b8"));
     if (f.sorte) {
@@ -153,7 +211,6 @@ function zeigen() {
     tun.append(knopf(`Giessen (${R.giessen.preis} Fr., +${R.giessen.wasser} Wasser)`, () => giessen(z, i), z.geld < R.giessen.preis || f.wasser >= 100));
     k.append(tun); return k;
   }));
-  if (z.felder.length < R.maxFelder) { const p = R.feldpreis[z.felder.length - R.startfelder], k = el("section", undefined, "karte"), t = el("div", undefined, "tun"); t.append(knopf(`Feld kaufen (${p} Fr.)`, () => feldKaufen(z), z.geld < p)); k.append(el("h2", "Noch ein Feld?"), t); $("felder").append(k); }
   $("log").replaceChildren(...z.log.slice(-60).reverse().map((l) => el("li", l.text, l.art)));
 }
 $("weiter").onclick = () => { z.phase === "morgen" ? tagVergeht(z) : nachtVergeht(z); zeigen(); };
