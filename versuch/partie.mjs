@@ -1,5 +1,5 @@
 // Lässt ein Modell unbeaufsichtigt eine Partie spielen und führt sein Notizbuch weiter.
-// Aufruf: node partie.mjs <modell> <seed> <spieler> [--effort low|medium|high|xhigh|max] [--nur-vorbereiten]
+// Aufruf: node partie.mjs <modell> <seed> <spieler> [--effort low|medium|high|xhigh|max] [--grenze <Dollar>] [--nur-vorbereiten]
 // Beispiel: node partie.mjs sonnet 3 sonnet, oder node partie.mjs haiku 1 haiku-low --effort low
 // Alles liegt in laeufe/hof-<spieler>/: notizbuch.md wächst über alle Partien, jede Partie hat ihren eigenen Ordner.
 import fs from "node:fs";
@@ -10,7 +10,8 @@ import { fileURLToPath } from "node:url";
 
 const hier = path.dirname(fileURLToPath(import.meta.url)), laeufe = path.join(hier, "../../laeufe");
 const [modell, seedText, spieler, ...schalter] = process.argv.slice(2), seed = Number(seedText), effort = schalter.includes("--effort") ? schalter[schalter.indexOf("--effort") + 1] : null;
-if (!/^[\w.-]+$/.test(modell ?? "") || !Number.isInteger(seed) || seed < 1 || !/^[\w-]+$/.test(spieler ?? "") || (schalter.includes("--effort") && !["low", "medium", "high", "xhigh", "max"].includes(effort))) { console.error("Aufruf: node partie.mjs <modell> <seed> <spieler> [--effort low|medium|high|xhigh|max] [--nur-vorbereiten]"); process.exit(1); }
+const grenze = schalter.includes("--grenze") ? Number(schalter[schalter.indexOf("--grenze") + 1]) : 5; // Kostenbremse in Dollar Gegenwert
+if (!(grenze > 0) || !/^[\w.-]+$/.test(modell ?? "") || !Number.isInteger(seed) || seed < 1 || !/^[\w-]+$/.test(spieler ?? "") || (schalter.includes("--effort") && !["low", "medium", "high", "xhigh", "max"].includes(effort))) { console.error("Aufruf: node partie.mjs <modell> <seed> <spieler> [--effort low|medium|high|xhigh|max] [--grenze <Dollar>] [--nur-vorbereiten]"); process.exit(1); }
 
 const basis = path.join(laeufe, `hof-${spieler}`), buch = path.join(basis, "notizbuch.md");
 fs.mkdirSync(basis, { recursive: true });
@@ -37,7 +38,7 @@ if (schalter.includes("--nur-vorbereiten")) process.exit(0);
 const leer = fs.mkdtempSync(path.join(os.tmpdir(), "hof-"));
 const umgebung = Object.fromEntries(["HOME", "PATH", "USER"].map((n) => [n, process.env[n]])), aus = fs.openSync(datei("verlauf.jsonl"), "w"), fehler = fs.openSync(datei("fehler.txt"), "w");
 spawnSync("claude", ["-p", auftrag, "--model", modell, ...(effort ? ["--effort", effort] : []), "--tools", "", "--strict-mcp-config", "--mcp-config", datei("mcp.json"), "--allowedTools", "mcp__hof__hof_ansehen,mcp__hof__spielen", "--setting-sources", "", "--disable-slash-commands",
-  "--system-prompt", "Du spielst ein Spiel über die Werkzeuge, die dir zur Verfügung stehen. Schreib Deutsch mit Schweizer Rechtschreibung.", "--max-budget-usd", "5", "--output-format", "stream-json", "--verbose"],
+  "--system-prompt", "Du spielst ein Spiel über die Werkzeuge, die dir zur Verfügung stehen. Schreib Deutsch mit Schweizer Rechtschreibung.", "--max-budget-usd", String(grenze), "--output-format", "stream-json", "--verbose"],
   { cwd: leer, env: { ...umgebung, TERM: "xterm", LANG: "de_CH.UTF-8" }, stdio: ["ignore", aus, fehler] });
 
 const p = JSON.parse(fs.readFileSync(datei("protokoll.json"), "utf8"));
