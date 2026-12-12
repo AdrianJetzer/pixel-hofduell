@@ -51,9 +51,11 @@
   .lager { font-size: 13px; } .lager.leer { color: #8a867b; } .lager.eilig { color: #a5341f; font-weight: 600; } .verkauf { display: flex; gap: 6px; } .verkauf button { flex: 1; min-width: 0; padding: 3px 8px; }
   .pixel .ware { background: #f6e3b8; border: 4px solid #33223b; border-radius: 0; box-shadow: inset 0 0 0 3px #c98d52; padding: 8px 12px; } .pixel .messer { border-radius: 0; background: #cfae78; } .pixel .verkauf button { padding: 1px 6px 3px; } .pixel .lager { font-size: 12px; }
   .mitIcon { position: relative; } .std { position: absolute; right: 5px; top: 4px; font-size: 11px; line-height: 1.4; white-space: nowrap; background: #ece7da; border-radius: 4px; padding: 0 5px; } .std.knapp { background: #fde0d8; color: #8f2a15; } .weiter .std { display: none; }
-  .uhr { display: block; height: 5px; background: #e8e3d6; border-radius: 3px; overflow: hidden; margin-top: 2px; } .uhr i { display: block; height: 100%; background: #7a5fb0; }
+  .tagesuhr { min-width: 220px; } .uhr { display: block; position: relative; height: 8px; margin: 5px 8px 3px; border-radius: 4px; background: repeating-linear-gradient(90deg, #cfc8b6 0 1px, transparent 1px calc(100% / var(--schritte, 8))), #e8e3d6; }
+  .uhr i { display: block; height: 100%; border-radius: 4px; background: #f2c14a; transition: width .7s; } .uhr b { position: absolute; top: -4px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #ffb92e; border: 2px solid #d98c10; transition: left .7s; } .uhr.abends i { background: #e98b5a; } .uhr.abends b { background: #f0703a; border-color: #b84a1c; }
+  @media (prefers-reduced-motion: reduce) { .uhr i, .uhr b { transition: none; } }
   .rand { display: grid; gap: 12px; } #maschinen { display: grid; gap: 8px; } .maschine { display: grid; gap: 5px; } .maschine + .maschine { border-top: 1px solid #eee9dc; padding-top: 8px; } .maschine button { padding: 4px 8px; }
-  .pixel .verkauf .std { top: auto; bottom: 4px; } .karte .tun { grid-template-columns: minmax(0, 1fr); } .pixel .std { right: 2px; font-size: 10px; letter-spacing: -0.5px; padding: 0 3px; border-radius: 0; background: #f6dfb0; } .pixel .std.knapp { background: #f0b9a4; } .pixel .uhr { border-radius: 0; background: #cfae78; } .pixel .rand { grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 10px; margin-top: 10px; } .pixel .rand .seite { margin-top: 0; } .pixel #maschinen { align-content: start; } .pixel .maschine + .maschine { border-color: #dcc08c; }
+  .pixel .verkauf .std { top: auto; bottom: 4px; } .karte .tun { grid-template-columns: minmax(0, 1fr); } .pixel .std { right: 2px; font-size: 10px; letter-spacing: -0.5px; padding: 0 3px; border-radius: 0; background: #f6dfb0; } .pixel .std.knapp { background: #f0b9a4; } .pixel .uhr, .pixel .uhr i { border-radius: 0; } .pixel .uhr { background-color: #cfae78; } .pixel .uhr b { border-radius: 0; border-color: #33223b; } .pixel .rand { grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 10px; margin-top: 10px; } .pixel .rand .seite { margin-top: 0; } .pixel #maschinen { align-content: start; } .pixel .maschine + .maschine { border-color: #dcc08c; }
   .kalt { background: #d8efff; color: #174a73; border-radius: 4px; padding: 0 5px; }
   .karte.fremd { background: #ebe6da; border-style: dashed; min-height: 0; }
   #log { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13px; max-height: 480px; overflow: auto; }
@@ -97,7 +99,7 @@
   <div class="kopf">
     <div><div class="klein">Tag</div><strong id="tag"></strong></div>
     <div><div class="klein">Geld</div><strong id="geld"></strong></div>
-    <div><div class="klein">Arbeitszeit</div><strong id="zeit"></strong><span class="uhr" id="uhr"><i></i></span></div>
+    <div class="tagesuhr"><div class="klein" id="zeitrest"></div><strong id="zeit"></strong><span class="uhr" id="uhr" aria-hidden="true"><i></i><b></b></span></div>
     <div class="rechts"><button class="weiter" id="weiter"></button></div>
   </div>
   <div id="ende" hidden></div>
@@ -129,6 +131,7 @@ const R = {
   kisten: 10, // pro Feld, bei voller Gesundheit und frischem Boden
   // Arbeitszeit in Stunden. Was am Morgen übrig bleibt, verfällt.
   stunden: { morgen: 8, abend: 4 },
+  beginn: { morgen: 5, abend: 18 }, // Uhrzeit; dazwischen liegen der heisse Nachmittag und die Nacht
   // Säen und Ernten: std pro Feld, diesel in Fr. pro Einsatz
   traktor: [{ name: "Hacke", preis: 0, std: 6, diesel: 0 }, { name: "Kleiner Traktor", preis: 30, std: 3, diesel: 0 }, { name: "Grosser Traktor", preis: 40, std: 1, diesel: 1 }, { name: "Monstertraktor", preis: 80, std: 0, diesel: 1 }],
   bewaesserung: [{ name: "Giesskanne", preis: 0, std: 3 }, { name: "Schlauch", preis: 15, std: 1 }, { name: "Sprinkler", preis: 35, std: 0 }],
@@ -215,6 +218,8 @@ function aufwand(z, art, sorte) {
   if (art === "bauen") return { std: R.bauen, geld: R.gewaechshaus };
   return { std: R.marktgang, geld: 0 };
 }
+// Jede Arbeit rückt die Uhr vor.
+const uhrzeit = (z) => `${String(R.beginn[z.phase] + R.stunden[z.phase] - z.stunden).padStart(2, "0")}:00`;
 const machbar = (z, a) => !z.ende && z.stunden >= a.std && z.geld >= a.geld;
 function arbeiten(z, a) { if (!machbar(z, a)) return false; z.stunden -= a.std; z.geld -= a.geld; return true; }
 function maschineKaufen(z, art) { const m = R[art][z[art] + 1]; if (!m || !zahlen(z, m.preis)) return; z[art]++; sagen(z, `${m.name} gekauft, −${m.preis} Fr.`); }
@@ -402,7 +407,9 @@ function zeigen() {
   const morgen = z.phase === "morgen";
   $("tag").textContent = `${z.tag} / ${R.tage}, ${morgen ? "Morgen" : "Abend"}`;
   $("geld").textContent = `${z.geld} Fr.`;
-  const voll = R.stunden[z.phase]; $("zeit").textContent = `${z.stunden} von ${voll} Std.`; $("uhr").firstChild.style.width = z.stunden / voll * 100 + "%";
+  const voll = R.stunden[z.phase]; $("zeit").textContent = `${uhrzeit(z)} Uhr`; $("zeitrest").textContent = z.stunden ? `Uhrzeit, noch ${z.stunden} Std. Arbeit` : "Uhrzeit, keine Arbeitszeit mehr";
+  // Die Sonne wandert mit jeder Arbeit weiter, bis der Morgen oder der Abend vorbei ist.
+  const weg = (voll - z.stunden) / voll * 100; $("uhr").children[0].style.width = weg + "%"; $("uhr").children[1].style.left = weg + "%"; $("uhr").classList.toggle("abends", !morgen); $("uhr").style.setProperty("--schritte", voll);
   beschriften($("weiter"), morgen ? "tag" : "nacht", morgen ? "Tag vergehen lassen" : "Nacht vergehen lassen"); $("weiter").disabled = !!z.ende;
   $("seed").textContent = `Partie ${z.seed}. ${R.fixkosten ? `Pro Tag kostet der Hof ${R.fixkosten} Fr. ` : ""}In Nächten unter ${R.kalteNacht} °C wächst ohne Gewächshaus nichts, unter ${R.frost.unter} °C gibt es Frostschaden.`;
   $("ende").hidden = !z.ende; $("ende").textContent = z.ende === "pleite" ? `Pleite an Tag ${z.tag}.` : `Geschafft! 100 Tage, am Schluss ${z.geld} Fr. in der Kasse.`;
@@ -410,7 +417,7 @@ function zeigen() {
   $("log").replaceChildren(...z.log.slice(-60).reverse().map((l) => el("li", l.text, l.art)));
   if (ansicht === "pixel") pixelZeigen();
 }
-function schritt() { const art = z.phase === "morgen" ? "tag" : "nacht", felder = structuredClone(z.felder), wetter = z.plan[z.tag - 1].echt; art === "tag" ? tagVergeht(z) : nachtVergeht(z); return { art, felder, wetter, nachher: structuredClone(z.felder) }; }
+function schritt() { const art = z.phase === "morgen" ? "tag" : "nacht", stunden = z.stunden, felder = structuredClone(z.felder), wetter = z.plan[z.tag - 1].echt; art === "tag" ? tagVergeht(z) : nachtVergeht(z); return { art, stunden, felder, wetter, nachher: structuredClone(z.felder) }; }
 $("weiter").onclick = () => { pixelZeit([schritt()]); zeigen(); };
 $("neu").onclick = () => { z = neuesSpiel(z.seed + 1); pixelNeu(); zeigen(); };
 $("nochmal").onclick = () => { z = neuesSpiel(z.seed); pixelNeu(); zeigen(); };
@@ -615,6 +622,9 @@ const LICHT = [
 function lichtUm(u) { let i = 0; while (i < LICHT.length - 2 && u > LICHT[i + 1][0]) i++; const [a, p, f] = LICHT[i], [b, q, e] = LICHT[i + 1], t = (u - a) / (b - a); return { himmel: p.map((c, n) => mix(c, q[n], t)), ton: mix(f, e, t) }; }
 const luft = { wolken: .25, grau: 0, regen: 0 };
 const WETTERBILD = { "sonnig": [.12, 0, 0], "leicht bewölkt": [.45, .05, 0], "bewölkt": [.9, .45, 0], "Regen": [1, .75, 1], "Gewitter": [1, .95, 1] };
+// Tageszeit für den Himmel aus der Uhr: 5 Uhr bis 13 Uhr steigt die Sonne, ab 18 Uhr geht sie unter.
+const himmelszeit = (phase, stunden) => phase === "morgen" ? .03 + (1 - stunden / R.stunden.morgen) * .45 : .9 + (1 - stunden / R.stunden.abend) * .17;
+let himmelJetzt = .03;
 let ablauf = [], gewaehlt = null, uhr = 0, vorherT = 0, laeuft = false;
 function wolke(x, y, n, farbe, schatten) { for (const [a, b, c] of [[0, 0, 7], [9, -4, 9], [20, -2, 8], [29, 1, 5]]) scheibe(g, schatten, x + a * n, y + b * n + 2, Math.round(c * n), Math.round(c * n * .7)); for (const [a, b, c] of [[0, 0, 7], [9, -4, 9], [20, -2, 8], [29, 1, 5]]) scheibe(g, farbe, x + a * n, y + b * n, Math.round(c * n), Math.round(c * n * .62)); }
 function himmelMalen(u, t) {
@@ -669,7 +679,10 @@ const welt = flaeche(B, H).getContext("2d"), umriss = flaeche(B, H).getContext("
 function malen(d) {
   uhr += ruhig ? 0 : d; const t = uhr;
   let a = ablauf[0]; if (a && (a.t += d) >= a.dauer) { ablauf.shift(); a = ablauf[0]; }
-  const p = a ? a.t / a.dauer : 0, morgen = z.phase === "morgen", u = a ? (a.art === "tag" ? .03 + p * .95 : .98 + p * 1.05) : morgen ? .03 : .98;
+  const p = a ? a.t / a.dauer : 0, morgen = z.phase === "morgen", ziel = himmelszeit(z.phase, z.stunden), von = a && himmelszeit(a.art === "tag" ? "morgen" : "abend", a.stunden);
+  // Im Ablauf zieht der Himmel bis zum Abend oder Morgen durch, sonst gleitet er zur aktuellen Uhrzeit.
+  if (a) himmelJetzt = von + p * ((a.art === "tag" ? .9 : 2.03) - von); else if (himmelJetzt >= 2) himmelJetzt -= 2; else himmelJetzt = ruhig || Math.abs(ziel - himmelJetzt) > .6 ? ziel : himmelJetzt + (ziel - himmelJetzt) * Math.min(1, d * 2.2);
+  const u = himmelJetzt;
   const soll = a?.art === "nacht" ? [.2, a.wetter.mm ? .25 : 0, 0] : a || !morgen ? WETTERBILD[(a?.wetter ?? z.heute).typ] : [.28, 0, 0], regnet = a?.art === "tag" && a.wetter.mm && p > .15 && p < .85;
   const schnell = Math.min(1, d * (a ? 4 : 1.5)); luft.wolken += (soll[0] - luft.wolken) * schnell; luft.grau += (soll[1] * (a?.art === "tag" ? 1 : .55) - luft.grau) * schnell; luft.regen += ((regnet ? 1 : 0) - luft.regen) * Math.min(1, d * 5);
   const bild = a ? a.felder : z.felder, wasserVon = (i) => a ? a.felder[i].wasser + (a.nachher[i].wasser - a.felder[i].wasser) * p : z.felder[i].wasser, nachts = u > 1.08 && u < 1.92, still = !!a || !!z.ende;

@@ -10,7 +10,7 @@ import { z as zod } from "zod";
 
 const html = fs.readFileSync(new URL("../hof-spielen.html", import.meta.url), "utf8");
 const logik = html.match(/<script id="logik">([\s\S]*?)<\/script>/)[1];
-const S = new Function(logik + ";return { R, neuesSpiel, feldKaufen, saeen, giessen, ernten, gewaechshausKaufen, tagVergeht, nachtVergeht, vorhersage, reif, naechsterPreis, besitz, marktpreis, verkaufen, imLager, aufwand, machbar, maschineKaufen };")();
+const S = new Function(logik + ";return { R, neuesSpiel, feldKaufen, saeen, giessen, ernten, gewaechshausKaufen, tagVergeht, nachtVergeht, vorhersage, reif, naechsterPreis, besitz, marktpreis, verkaufen, imLager, aufwand, machbar, maschineKaufen, uhrzeit };")();
 const { R } = S;
 
 const SYMPTOME = {
@@ -30,7 +30,7 @@ function feldText(f, i) {
 }
 export function sicht(z) {
   if (z.ende) return z.ende === "pleite" ? `Der Hof ist pleite an Tag ${z.tag}. Die Partie ist vorbei.` : `Die 100 Tage sind vorbei. Du hast ${z.geld} Fr. in der Kasse.`;
-  const morgen = z.phase === "morgen", v = S.vorhersage(z), zeilen = [`Tag ${z.tag} von ${R.tage}, ${morgen ? "Morgen" : "Abend"}. Geld: ${z.geld} Fr. Arbeitszeit: noch ${z.stunden} Stunden.`];
+  const morgen = z.phase === "morgen", v = S.vorhersage(z), zeilen = [`Tag ${z.tag} von ${R.tage}, ${morgen ? "Morgen" : "Abend"}, ${S.uhrzeit(z)} Uhr. Geld: ${z.geld} Fr. Arbeitszeit: noch ${z.stunden} Stunden.`];
   const wetter = v.map((w, k) => `${k === 0 ? (morgen ? "heute" : "morgen") : "Tag " + w.tag} ${w.typ}, ${w.max} °C, nachts ${w.min} °C, ${w.mm} mm Regen`);
   if (!morgen) wetter.unshift(`heute Nacht ${z.plan[z.tag - 1].vorhersagen[0].min} °C`);
   zeilen.push("Wetterbericht: " + wetter.join(" | "), ...z.felder.map(feldText).filter(Boolean));
