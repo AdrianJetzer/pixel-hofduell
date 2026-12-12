@@ -73,7 +73,7 @@ const R = {
     "sonnig": { chance: 0.34, sonne: 1, temp: 3, mm: [0, 0] },
     "leicht bewölkt": { chance: 0.24, sonne: 0.85, temp: 0, mm: [0, 0] },
     "bewölkt": { chance: 0.18, sonne: 0.6, temp: -3, mm: [0, 0] },
-    "Regen": { chance: 0.18, sonne: 0.3, temp: -5, mm: [4, 18] },
+    "Regen": { chance: 0.18, sonne: 0.3, temp: -5, mm: [10, 20] },
     "Gewitter": { chance: 0.06, sonne: 0.6, temp: 2, mm: [15, 30] },
   },
   // Wie oft die Vorhersage stimmt: für den nächsten Tag, den übernächsten und so weiter
@@ -115,7 +115,7 @@ function vorhersage(z) {
 }
 function neuesSpiel(seed) {
   const z = { seed, tag: 1, phase: "morgen", geld: R.startgeld, felder: [], log: [], plan: wetterPlan(seed), heute: null, ende: null };
-  for (let i = 0; i < R.feldpreis.length; i++) z.felder.push({ gekauft: false, sorte: null, alter: 0, wasser: 50, gesundheit: 100 });
+  for (let i = 0; i < R.feldpreis.length; i++) z.felder.push({ gekauft: false, sorte: null, alter: 0, wasser: 50, gesundheit: 100, gegossen: false });
   sagen(z, "Tag 1", "tag"); return z;
 }
 function sagen(z, text, art = "") { z.log.push({ text, art }); }
@@ -126,7 +126,7 @@ const naechsterPreis = (z) => R.feldpreis[besitz(z)] ?? Infinity;
 function zahlen(z, n) { if (z.ende || z.geld < n) return false; z.geld -= n; return true; }
 function feldKaufen(z, i) { const f = z.felder[i], p = naechsterPreis(z); if (f.gekauft || !zahlen(z, p)) return; f.gekauft = true; sagen(z, `Feld ${i + 1} gekauft, −${p} Fr.`); }
 function saeen(z, i, s) { const f = z.felder[i]; if (!f.gekauft || f.sorte || !zahlen(z, R.sorten[s].saat)) return; Object.assign(f, { sorte: s, alter: 0, gesundheit: 100 }); sagen(z, `Feld ${i + 1}: ${s} gesät, −${R.sorten[s].saat} Fr.`); }
-function giessen(z, i) { const f = z.felder[i]; if (!f.gekauft || f.wasser >= 100 || !zahlen(z, R.giessen.preis)) return; f.wasser = Math.min(100, f.wasser + R.giessen.wasser); sagen(z, `Feld ${i + 1}: gegossen, −${R.giessen.preis} Fr.`); }
+function giessen(z, i) { const f = z.felder[i]; if (!f.gekauft || f.wasser >= 100 || !zahlen(z, R.giessen.preis)) return; f.wasser = Math.min(100, f.wasser + R.giessen.wasser); f.gegossen = true; sagen(z, `Feld ${i + 1}: gegossen, −${R.giessen.preis} Fr.`); }
 function ernten(z, i) { const f = z.felder[i]; if (z.ende || !reif(f)) return; const w = wert(f); z.geld += w; sagen(z, `Feld ${i + 1}: ${f.sorte} geerntet und verkauft, +${w} Fr.`, "gut"); f.sorte = null; f.alter = 0; f.gesundheit = 100; }
 function schaden(z, f, i, n, grund) {
   f.gesundheit = Math.max(0, f.gesundheit - n); sagen(z, `Feld ${i + 1}: ${grund}, Gesundheit −${n}`, "schlecht");
@@ -139,9 +139,11 @@ function tagVergeht(z) {
   z.felder.forEach((f, i) => {
     if (!f.gekauft) return;
     const durst = f.sorte ? R.sorten[f.sorte].durst : 0.5, roh = f.wasser + w.mm * R.wasserProMm - Math.round(verdunstung(w) * durst);
+    const gegossen = f.gegossen; f.gegossen = false;
     f.wasser = Math.max(0, Math.min(100, roh));
     if (!f.sorte) return;
-    if (roh > 100) schaden(z, f, i, 15, "zu nass");
+    // Regen allein schadet nie. Nur wer vor dem Regen noch giesst, macht es zu nass.
+    if (roh > 100 && gegossen && w.mm) schaden(z, f, i, 15, "gegossen und dann Regen, zu nass");
     else if (roh <= 0) schaden(z, f, i, 25, "am Tag vertrocknet");
   });
   z.phase = "abend";
