@@ -18,8 +18,10 @@ fs.mkdirSync(basis, { recursive: true });
 const nummer = 1 + Math.max(0, ...fs.readdirSync(basis).map((n) => Number(n.match(/^partie(\d+)$/)?.[1] ?? 0)));
 const ordner = path.join(basis, `partie${nummer}`), datei = (n) => path.join(ordner, n);
 fs.mkdirSync(ordner);
-const NAMEN = { haiku: "Haiku 5.5", sonnet: "Sonnet 5.5", opus: "Opus 5.5", fable: "Fable 5.2" };
-fs.writeFileSync(datei("modell.txt"), (NAMEN[modell] ?? modell) + (effort ? ` (${effort})` : ""));
+// Immer die genaue Version nennen: Die Kurzformen der Kommandozeile können auf ein älteres Modell zeigen.
+const MODELLE = { haiku: ["claude-haiku-5-5", "Haiku 5.5"], sonnet: ["claude-sonnet-5-5", "Sonnet 5.5"], opus: ["claude-opus-5-5", "Opus 5.5"], fable: ["claude-fable-5-2", "Fable 5.2"] };
+const [kennung, modellname] = MODELLE[modell] ?? [modell, modell];
+fs.writeFileSync(datei("modell.txt"), modellname + (effort ? ` (${effort})` : ""));
 
 // Der Auftrag bleibt immer gleich, nur das Notizbuch kommt dazu. Wir verändern keine seiner Notizen.
 const bisher = fs.existsSync(buch) ? fs.readFileSync(buch, "utf8").trim() : "";
@@ -37,12 +39,13 @@ if (schalter.includes("--nur-vorbereiten")) process.exit(0);
 // Leerer Arbeitsordner ausserhalb des Projekts, keine eingebauten Werkzeuge, nur der Hof.
 const leer = fs.mkdtempSync(path.join(os.tmpdir(), "hof-"));
 const umgebung = Object.fromEntries(["HOME", "PATH", "USER"].map((n) => [n, process.env[n]])), aus = fs.openSync(datei("verlauf.jsonl"), "w"), fehler = fs.openSync(datei("fehler.txt"), "w");
-spawnSync("claude", ["-p", auftrag, "--model", modell, ...(effort ? ["--effort", effort] : []), "--tools", "", "--strict-mcp-config", "--mcp-config", datei("mcp.json"), "--allowedTools", "mcp__hof__hof_ansehen,mcp__hof__spielen", "--setting-sources", "", "--disable-slash-commands",
+spawnSync("claude", ["-p", auftrag, "--model", kennung, ...(effort ? ["--effort", effort] : []), "--tools", "", "--strict-mcp-config", "--mcp-config", datei("mcp.json"), "--allowedTools", "mcp__hof__hof_ansehen,mcp__hof__spielen", "--setting-sources", "", "--disable-slash-commands",
   "--system-prompt", "Du spielst ein Spiel über die Werkzeuge, die dir zur Verfügung stehen. Schreib Deutsch mit Schweizer Rechtschreibung.", "--max-budget-usd", String(grenze), "--output-format", "stream-json", "--verbose"],
   { cwd: leer, env: { ...umgebung, TERM: "xterm", LANG: "de_CH.UTF-8" }, stdio: ["ignore", aus, fehler] });
 
 const p = JSON.parse(fs.readFileSync(datei("protokoll.json"), "utf8"));
-const ergebnis = fs.readFileSync(datei("verlauf.jsonl"), "utf8").split("\n").filter(Boolean).map((z) => JSON.parse(z)).findLast((z) => z.type === "result");
+const verlauf = fs.readFileSync(datei("verlauf.jsonl"), "utf8").split("\n").filter(Boolean).map((z) => JSON.parse(z)), ergebnis = verlauf.findLast((z) => z.type === "result");
+const gespielt = verlauf.find((z) => z.type === "system" && z.model)?.model; if (gespielt !== kennung) console.error(`Achtung: Gespielt hat ${gespielt}, bestellt war ${kennung}.`);
 if (!p.ende || !ergebnis || ergebnis.is_error) { console.error(`Partie nicht zu Ende gespielt, Notizbuch bleibt unverändert. ${ergebnis?.result ?? ""}`); process.exit(1); }
 anhaengen(buch, nummer, p, ergebnis.result);
 console.log(`${p.ende}, Tag ${p.tag}, ${p.geld} Fr., ${Math.round(ergebnis.duration_ms / 1000)} s, ${ergebnis.total_cost_usd.toFixed(2)} Dollar Gegenwert`);
