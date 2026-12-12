@@ -16,6 +16,7 @@ Nächstes Projekt nach dem Aquarium. Dieser Ordner enthält nur Entwürfe, das P
 - **Wetterbericht** mit Symbol, Tag- und Nachttemperatur und Regenmenge. Er kann sich irren.
 - **Regen:** Wenn es regnet, muss man nicht giessen. Regen allein schadet nie.
 - **Kälte:** Kalte Nächte bremsen das Wachstum, Frost schadet. Ein Gewächshaus pro Feld schützt davor.
+- **Müder Boden (Schicht 1):** Jede Ernte senkt auf diesem Feld den Ertrag derselben Sorte um 30 Prozentpunkte (höchstens 60). Die Ernte einer anderen Sorte gibt 15 zurück, ein leerer Tag 2. Darum reicht Abwechseln zu zweit nicht, erst die Dreier-Fruchtfolge hält den Boden frisch.
 - **Fixkosten:** zum Starten ausgeschaltet.
 - **Grafik:** Der Pixel-Art-Stil in `hof-spielen.html` ist abgenommen.
 - **Spielmodi** mit Limit, zum Beispiel 20 Minuten oder 1 Dollar.
@@ -45,6 +46,7 @@ Vorschlag für die Symptome, noch nicht abgestimmt:
 | nass | Blätter sind gelb und matschig |
 | Frost | Blattränder sind schwarz |
 | überreif | Früchte sind weich und fleckig |
+| müder Boden | Die Reihen sind lückig, es wachsen weniger Pflanzen als sonst |
 
 ## Erster Versuch mit einem echten Modell (12. Dezember 2026)
 
@@ -76,4 +78,5 @@ Gleiches Modell und gleicher Auftrag, aber Partie 2 (anderes Wetter) und das eig
 ## Offen
 
 - Zeigen die Symptome, wie schwer ein Schaden ist (zum Beispiel „einige Blätter“ und „alle Blätter“)?
-- Welche Schicht kommt als Nächstes: Markt, Arbeitszeit, Maschinen, Schädlinge, Subventionen?
+- Welche Schicht kommt als Nächstes: Markt, Arbeitszeit mit Maschinen, Schädlinge, Kredit und Subventionen, die Wende? Dazu eine Pacht als Druck, damit man auch langsam scheitern kann.
+- Die Partien 1 und 2 von Sonnet 5.5 liefen noch ohne müden Boden und sind mit neuen nicht vergleichbar.

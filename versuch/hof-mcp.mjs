@@ -23,6 +23,7 @@ function feldText(f, i) {
   if (f.sorte) {
     teile.push(S.reif(f) ? "reif" : `Wachstum ${f.alter} von ${R.sorten[f.sorte].tage}`);
     const sym = Object.keys(SYMPTOME).filter((a) => f.schaeden[a] > 0).map((a) => wieViele(f.schaeden[a]) + SYMPTOME[a]);
+    if (f.muede[f.sorte] > 0) sym.push("Die Reihen sind lückig, es wachsen weniger Pflanzen als sonst");
     teile.push(sym.length ? sym.join("; ") : "Pflanzen sehen gesund aus");
   }
   return teile.join(", ");
