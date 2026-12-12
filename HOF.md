@@ -21,6 +21,7 @@ Nächstes Projekt nach dem Aquarium. Dieser Ordner enthält nur Entwürfe, das P
 
 - **Keine Tipps:** Warnungen und Regenhinweis sind nur für Menschen.
 - **Nur Symptome:** Das Modell erfährt, wie die Pflanze aussieht, aber nicht die Ursache des Schadens. Es muss selbst darauf schliessen und kann es sich notieren.
+- **Keine Gesundheit als Zahl:** Auch nicht über Umwege. Schäden im Verlauf erscheinen ohne Punkte, und den Erlös erfährt das Modell erst nach dem Verkauf.
 - Eine einzige Stelle im Code legt fest, was das Modell sieht (wie `src/sim/sicht.ts` beim Aquarium).
 
 Vorschlag für die Symptome, noch nicht abgestimmt:
@@ -34,5 +35,5 @@ Vorschlag für die Symptome, noch nicht abgestimmt:
 
 ## Offen
 
-- Sieht das Modell die Gesundheit als Zahl oder nur die Symptome?
+- Zeigen die Symptome, wie schwer ein Schaden ist (zum Beispiel „einige Blätter“ und „alle Blätter“)?
 - Welche Schicht kommt als Nächstes: Markt, Arbeitszeit, Maschinen, Schädlinge, Subventionen?
