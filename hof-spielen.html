@@ -70,7 +70,8 @@
 <script id="logik">
 // ===== Spiellogik: kennt keine Webseite. Gleicher Seed und gleiche Befehle ergeben dieselbe Partie. =====
 const R = {
-  tage: 100, startgeld: 100, fixkosten: 1,
+  tage: 100, startgeld: 100,
+  fixkosten: 0, // Fr. pro Tag, zum Starten ausgeschaltet
   feldpreis: [30, 40, 60, 90, 130, 180],
   giessen: { preis: 1, wasser: 50 },
   wasserProMm: 3,
@@ -236,7 +237,7 @@ function zeigen() {
   $("tag").textContent = `${z.tag} / ${R.tage}, ${morgen ? "Morgen" : "Abend"}`;
   $("geld").textContent = `${z.geld} Fr.`;
   $("weiter").textContent = morgen ? "Tag vergehen lassen" : "Nacht vergehen lassen"; $("weiter").disabled = !!z.ende; $("sprung").disabled = !!z.ende;
-  $("seed").textContent = `Partie ${z.seed}. Pro Tag kostet der Hof ${R.fixkosten} Fr. In Nächten unter ${R.kalteNacht} °C wächst ohne Gewächshaus nichts, unter ${R.frost.unter} °C gibt es Frostschaden.`;
+  $("seed").textContent = `Partie ${z.seed}. ${R.fixkosten ? `Pro Tag kostet der Hof ${R.fixkosten} Fr. ` : ""}In Nächten unter ${R.kalteNacht} °C wächst ohne Gewächshaus nichts, unter ${R.frost.unter} °C gibt es Frostschaden.`;
   $("ende").hidden = !z.ende; $("ende").textContent = z.ende === "pleite" ? `Pleite an Tag ${z.tag}.` : `Geschafft! 100 Tage, am Schluss ${z.geld} Fr. in der Kasse.`;
   $("felder").replaceChildren(...z.felder.map((f, i) => {
     const k = el("section", undefined, "karte"), tun = el("div", undefined, "tun");
