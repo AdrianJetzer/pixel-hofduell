@@ -108,6 +108,18 @@ Sonnet 5.5 spielte Partie 2 mit den Schichten 1 bis 3 und seinem Schlusswort sam
 | 2 | Basics | aus Partie 1 | 472 Fr. |
 | 3 | Schichten 1 bis 3 | leer | 318 Fr. |
 | 4 | Schichten 1 bis 3 | aus Partie 3 | pleite an Tag 23 |
+| 5 | Schichten 1 bis 3 | gewachsen, aus 3 und 4 | 557 Fr. |
+
+## Fünfte Partie, mit gewachsenem Notizbuch (12. Dezember 2026)
+
+Sonnet 5.5 spielte Seed 3 mit den Lehren aus den Partien 3 und 4. Wiederholung: `hof-sonnet-partie5.html`.
+
+- **Ergebnis:** 557 Fr., sein bisher bestes. Feste Spielweisen kommen bei diesem Wetter meist auf 440 bis 630 Fr.
+- **Beide Lehren verbunden:** langsam gewachsen und lange eine Reserve gehalten. An Tag 51 war die Kasse trotzdem auf 0, und der Hof überlebte knapp dank der nächsten Ernte.
+- **Richtig gespielt, falsch verstanden:** Es wechselte Tomaten und Kartoffeln ab, aber wegen der Preise. Die lückigen Reihen erklärt es weiterhin mit Nässe beim Säen.
+- **Ungenutzt:** kein Gewächshaus (44-mal wuchs ein Feld wegen Kälte nicht), kein Traktor, 8,5 freie Stunden pro Tag.
+- **Aufwand:** 4:27 Minuten, 1.22 Dollar Gegenwert.
+- **Für das Ziel:** Mit zwei Partien Erfahrung kommt es schon nahe an gute Spielweisen. Eine echte Knacknuss ist der Hof damit noch nicht.
 
 ## Offen
 

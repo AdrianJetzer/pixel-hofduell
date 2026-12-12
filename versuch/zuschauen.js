@@ -2,10 +2,11 @@
 // Ist LIVE gesetzt, kommen laufend neue Runden vom Server dazu.
 const TUN = { feld_kaufen: (i) => feldKaufen(z, i), saeen: (i, s) => saeen(z, i, s), giessen: (i) => giessen(z, i), ernten: (i) => ernten(z, i), gewaechshaus_bauen: (i) => gewaechshausKaufen(z, i), verkaufen: (i, s, n) => verkaufen(z, s, n), traktor_kaufen: () => maschineKaufen(z, "traktor"), bewaesserung_kaufen: () => maschineKaufen(z, "bewaesserung"), warten: (i, s, n, std) => vergehen(z, std) };
 const NAME = { feld_kaufen: (f) => `Feld ${f} kaufen`, saeen: (f, s) => `${s} auf Feld ${f} säen`, giessen: (f) => `Feld ${f} giessen`, ernten: (f) => `Feld ${f} ernten`, gewaechshaus_bauen: (f) => `Gewächshaus auf Feld ${f} bauen`, verkaufen: (f, s, n) => `${n} Kisten ${s} verkaufen`, traktor_kaufen: () => "Nächsten Traktor kaufen", bewaesserung_kaufen: () => "Bessere Bewässerung kaufen", warten: (f, s, n, std) => `${std} Stunden warten` };
+const nenne = (a) => NAME[a.art](a.feld ?? "?", a.sorte ?? "?", a.kisten ?? "?", a.stunden ?? "?");
 const ausRunde = (r) => {
   return [
-    { fehl: [...new Set(r.aktionen.filter((a) => !a.ok).map((a) => a.ergebnis))].join(" "), text: r.ueberlegung, versuch: r.versuch, notiz: r.notiz, was: r.aktionen.length ? r.aktionen.map((a) => NAME[a.art](a.feld, a.sorte, a.kisten, a.stunden)).join(", ") : r.tagende ? "Nichts, den Tag beenden" : "Nichts", lesen: true },
-    ...r.aktionen.filter((a) => a.ok).map((a) => ({ i: a.feld ? a.feld - 1 : null, menue: 1, was: NAME[a.art](a.feld, a.sorte, a.kisten, a.stunden), text: a.warum, versuch: r.versuch, tun: () => TUN[a.art](a.feld - 1, a.sorte, a.kisten, a.stunden) })),
+    { fehl: [...new Set(r.aktionen.filter((a) => !a.ok).map((a) => a.ergebnis))].join(" "), text: r.ueberlegung, versuch: r.versuch, notiz: r.notiz, was: r.aktionen.length ? r.aktionen.map((a) => nenne(a)).join(", ") : r.tagende ? "Nichts, den Tag beenden" : "Nichts", lesen: true },
+    ...r.aktionen.filter((a) => a.ok).map((a) => ({ i: a.feld ? a.feld - 1 : null, menue: 1, was: nenne(a), text: a.warum, versuch: r.versuch, tun: () => TUN[a.art](a.feld - 1, a.sorte, a.kisten, a.stunden) })),
     { zeit: true, tagende: r.tagende, danach: r.danach },
   ];
 };
