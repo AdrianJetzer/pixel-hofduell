@@ -117,6 +117,8 @@ Sonnet 5.5 spielte Partie 2 mit den Schichten 1 bis 3 und seinem Schlusswort sam
 | 4 | Schichten 1 bis 3 | aus Partie 3 | pleite an Tag 23 |
 | 5 | Schichten 1 bis 3 | gewachsen, aus 3 und 4 | 557 Fr. |
 
+Alle fünf Partien spielte Sonnet 5.5.
+
 ## Fünfte Partie, mit gewachsenem Notizbuch (12. Dezember 2026)
 
 Sonnet 5.5 spielte Seed 3 mit den Lehren aus den Partien 3 und 4. Wiederholung: `hof-sonnet-partie5.html`.
@@ -127,6 +129,17 @@ Sonnet 5.5 spielte Seed 3 mit den Lehren aus den Partien 3 und 4. Wiederholung: 
 - **Ungenutzt:** kein Gewächshaus (44-mal wuchs ein Feld wegen Kälte nicht), kein Traktor, 8,5 freie Stunden pro Tag.
 - **Aufwand:** 4:27 Minuten, 1.22 Dollar Gegenwert.
 - **Für das Ziel:** Mit zwei Partien Erfahrung kommt es schon nahe an gute Spielweisen. Eine echte Knacknuss ist der Hof damit noch nicht.
+
+## Haiku 5.5 (low), erste Partie mit Läusen (12. Dezember 2026)
+
+Seed 1, alle vier Schichten, ohne Notizbuch. Wiederholung: `hof-haiku-low-partie1.html`.
+
+- **Ergebnis:** 244 Fr. nach 100 Tagen. Zwei feste Spielweisen kommen mit diesem Wetter und Läusen auf 197 (Marienkäfer) und 314 Fr. (Pestizid).
+- **Aufwand:** 4:45 Minuten, 0.11 Dollar Gegenwert, rund zehnmal billiger als Sonnet 5.5.
+- **Läuse gemeistert:** Alle fünf Befälle am ersten Morgen entdeckt und mit Marienkäfern gestoppt.
+- **Frost verwechselt:** An Tag 67 spritzte es wegen schwarzer Blattränder alle drei Felder mit Pestizid, 24 Fr. umsonst, und schrieb das als Regel ins Notizbuch.
+- **Traktor nicht verstanden:** Es kaufte ihn an Tag 11, rechnete aber weiter mit 6 Stunden und beschränkte sich deshalb auf zwei bis drei Felder. 9,6 von 12 Stunden blieben frei.
+- **Gut für Zuschauer:** Es erklärt in ganzen Sätzen und schrieb 16 Notizen.
 
 ## Offen
 

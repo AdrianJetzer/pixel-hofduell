@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hof, Haiku 5.5 (low)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f1ea; color: #2b2a27; font: 15px/1.45 system-ui, sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 16px; }
+  .kopf { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; background: #fff; border: 1px solid #d8d2c4; border-radius: 8px; padding: 12px 16px; }
+  .kopf strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+  .kopf .klein, .klein { color: #6b675e; font-size: 13px; }
+  .haupt { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; margin-top: 14px; align-items: start; }
+  .felder { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 12px; }
+  .karte { background: #fff; border: 1px solid #d8d2c4; border-radius: 8px; padding: 12px; min-height: 216px; display: flex; flex-direction: column; gap: 7px; }
+  .karte h2, .seite h2 { font-size: 15px; margin: 0; }
+  .karte .tun { margin-top: auto; display: grid; gap: 5px; }
+  .zeile { display: grid; grid-template-columns: 76px 1fr 46px; gap: 6px; align-items: center; font-size: 13px; }
+  .zeile span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .balken { height: 9px; background: #e8e3d6; border-radius: 5px; overflow: hidden; }
+  .balken i { display: block; height: 100%; }
+  button { font: inherit; padding: 6px 10px; border: 1px solid #b9b2a1; border-radius: 6px; background: #fff; color: inherit; cursor: pointer; text-align: left; }
+  button:hover:not(:disabled) { background: #f0ece1; }
+  button:disabled { opacity: .45; cursor: default; }
+  button:focus-visible { outline: 2px solid #2f6fa8; outline-offset: 1px; }
+  .weiter { background: #2f6b3c; border-color: #2f6b3c; color: #fff; font-weight: 600; padding: 10px 16px; }
+  .weiter:hover:not(:disabled) { background: #24552f; }
+  .rechts { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .seite { background: #fff; border: 1px solid #d8d2c4; border-radius: 8px; padding: 12px 14px; }
+  .wetter { margin-top: 14px; border-radius: 16px; padding: 14px 18px; background: #2f6fa8; color: #fff; display: grid; grid-template-columns: minmax(230px, 1.3fr) 3fr; gap: 18px; align-items: center; }
+  .gross { display: flex; gap: 14px; align-items: center; }
+  .gross svg { width: 88px; height: 88px; flex: none; }
+  .gross .grad { font-size: 38px; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .reihe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .reihe > div { background: #255c8e; border-radius: 10px; padding: 8px 4px; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .reihe svg { width: 46px; height: 46px; display: block; margin: 2px auto; }
+  .wetter .matt { color: #d3e6f6; }
+  .zeile.breit { grid-template-columns: 1fr auto; } .breit .balken { order: 3; grid-column: 1 / -1; }
+  .gesund { display: flex; height: 16px; } .gesund i { flex: none; }
+  .ursachen { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 12px; }
+  .ursachen i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; }
+  .warnung { background: #fde9e2; color: #8f2a15; border-left: 3px solid #c4452d; padding: 4px 8px; font-size: 13px; font-weight: 600; }
+  .hinweis { background: #e3eefb; color: #1f4a80; border-left: 3px solid #2f62c9; padding: 4px 8px; font-size: 13px; }
+  .muede { background: #f1e6d3; color: #6b4423; border-left: 3px solid #a9713c; padding: 3px 8px; font-size: 13px; }
+  .mitIcon { display: flex; align-items: center; gap: 9px; } .icon { width: 28px; height: 28px; flex: none; display: block; } .wort { line-height: 1.25; } .wort small { display: block; font-size: 12px; opacity: .78; font-weight: 400; } .karte .mitIcon { padding: 5px 9px; }
+  .pixel .icon { width: 32px; height: 32px; image-rendering: pixelated; } .pixel .karte .mitIcon { padding: 3px 8px 5px; } .pixel .wort small { font-size: 11px; letter-spacing: -0.5px; white-space: nowrap; }
+  .markt { margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; }
+  .ware { background: #fff; border: 1px solid #d8d2c4; border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; gap: 5px; } .warenkopf { display: flex; gap: 10px; align-items: center; } .ware b { font-size: 17px; font-variant-numeric: tabular-nums; }
+  .pfeil.hoch { color: #24692f; } .pfeil.tief { color: #a5341f; } .messer { display: block; height: 5px; width: 150px; background: #e8e3d6; border-radius: 3px; overflow: hidden; margin-top: 3px; } .messer i { display: block; height: 100%; }
+  .lager { font-size: 13px; } .lager.leer { color: #8a867b; } .lager.eilig { color: #a5341f; font-weight: 600; } .verkauf { display: flex; gap: 6px; } .verkauf button { flex: 1; min-width: 0; padding: 3px 8px; }
+  .pixel .ware { background: #f6e3b8; border: 4px solid #33223b; border-radius: 0; box-shadow: inset 0 0 0 3px #c98d52; padding: 8px 12px; } .pixel .messer { border-radius: 0; background: #cfae78; } .pixel .verkauf button { padding: 1px 6px 3px; } .pixel .lager { font-size: 12px; }
+  .mitIcon { position: relative; } .std { position: absolute; right: 5px; top: 4px; font-size: 11px; line-height: 1.4; white-space: nowrap; background: #ece7da; border-radius: 4px; padding: 0 5px; } .std.knapp { background: #fde0d8; color: #8f2a15; } .weiter .std { display: none; }
+  .tagesuhr { min-width: 220px; } .uhr { display: block; position: relative; height: 8px; margin: 5px 8px 3px; border-radius: 4px; background: repeating-linear-gradient(90deg, #cfc8b6 0 1px, transparent 1px calc(100% / var(--schritte, 8))), #e8e3d6; }
+  .uhr i { display: block; height: 100%; border-radius: 4px; background: #f2c14a; transition: width .7s; } .uhr b { position: absolute; top: -4px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #ffb92e; border: 2px solid #d98c10; transition: left .7s; } .uhr.abends i { background: #e98b5a; } .uhr.abends b { background: #f0703a; border-color: #b84a1c; }
+  @media (prefers-reduced-motion: reduce) { .uhr i, .uhr b { transition: none; } }
+  .rand { display: grid; gap: 12px; } #maschinen { display: grid; gap: 8px; } .maschine { display: grid; gap: 5px; } .maschine + .maschine { border-top: 1px solid #eee9dc; padding-top: 8px; } .maschine button { padding: 4px 8px; }
+  .pixel .verkauf .std { top: auto; bottom: 4px; } .karte .tun { grid-template-columns: minmax(0, 1fr); } .pixel .std { right: 2px; font-size: 10px; letter-spacing: -0.5px; padding: 0 3px; border-radius: 0; background: #f6dfb0; } .pixel .std.knapp { background: #f0b9a4; } .pixel .uhr, .pixel .uhr i { border-radius: 0; } .pixel .uhr { background-color: #cfae78; } .pixel .uhr b { border-radius: 0; border-color: #33223b; } .pixel .rand { grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 10px; margin-top: 10px; } .pixel .rand .seite { margin-top: 0; } .pixel #maschinen { align-content: start; } .pixel .maschine + .maschine { border-color: #dcc08c; }
+  .kalt { background: #d8efff; color: #174a73; border-radius: 4px; padding: 0 5px; }
+  .karte.fremd { background: #ebe6da; border-style: dashed; min-height: 0; }
+  #log { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13px; max-height: 480px; overflow: auto; }
+  #log li { padding: 4px 0; border-top: 1px solid #eee9dc; }
+  #log .gut { color: #24692f; } #log .schlecht { color: #a5341f; } #log .tag { font-weight: 600; }
+  #ende { background: #fff4cf; border: 1px solid #d9b84a; border-radius: 8px; padding: 12px 16px; margin-top: 14px; }
+  .unten { margin-top: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .wechsel { display: inline-flex; margin-bottom: 10px; }
+  .wechsel button { border-radius: 0; } .wechsel button:first-child { border-radius: 6px 0 0 6px; border-right: 0; } .wechsel button:last-child { border-radius: 0 6px 6px 0; }
+  .wechsel button[aria-pressed="true"] { background: #2b2a27; border-color: #2b2a27; color: #fff; }
+  [hidden] { display: none !important; }
+  /* Pixel-Ansicht: gleiche Bedienung, anderes Kleid */
+  .szene { position: relative; width: 100%; margin: 0 auto; border: 4px solid #33223b; }
+  .bildflaeche { position: relative; }
+  .szene canvas { display: block; width: 100%; image-rendering: pixelated; }
+  .feldknopf, .feldknopf:hover:not(:disabled) { position: absolute; background: transparent !important; border: 0 !important; padding: 0; box-shadow: none !important; }
+  .feldknopf:hover { outline: 3px solid #ffe27a88; }
+  .menue { position: absolute; left: 8px; bottom: 8px; width: 25.5%; min-width: 258px; max-height: calc(100% - 16px); overflow: auto; z-index: 2; }
+  .menue .zu { position: absolute; right: 8px; top: 8px; padding: 0 8px; z-index: 1; }
+  .pixel { background: #4d7f3c; color: #4a2f28; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; }
+  .pixel .haupt { display: block; margin-top: 10px; }
+  .pixel .kopf, .pixel .seite, .pixel .karte, .pixel #ende { background: #f6e3b8; border: 4px solid #33223b; border-radius: 0; box-shadow: inset 0 0 0 3px #c98d52; padding: 10px 16px; }
+  .pixel .karte { min-height: 0; padding: 12px; } .pixel .klein { color: #7a5545; }
+  .pixel .seite { margin-top: 10px; } .pixel #log { max-height: 150px; } .pixel #log li { border-color: #dcc08c; }
+  .pixel button { background: #e9b872; border: 3px solid #33223b; border-radius: 0; box-shadow: inset 0 2px 0 #f9dca6, inset 0 -3px 0 #c4864a; color: #3d241f; padding: 6px 10px 8px; }
+  .pixel button:hover:not(:disabled) { background: #f5cb8b; }
+  .pixel button:focus-visible { outline: 3px solid #ffe27a; }
+  .pixel .weiter { background: #6fb24c; box-shadow: inset 0 2px 0 #a6db77, inset 0 -3px 0 #48863a; color: #17300f; } .pixel .weiter:hover:not(:disabled) { background: #84c65c; }
+  .pixel .wechsel button[aria-pressed="true"] { background: #33223b; color: #ffe27a; box-shadow: none; }
+  .pixel .wetter { margin-top: 10px; border: 4px solid #33223b; border-radius: 0; background: #3f77a8; box-shadow: inset 0 0 0 3px #6fa6d0; padding: 8px 14px; }
+  .pixel .reihe > div { background: #2f5f8d; border-radius: 0; padding: 4px; } .pixel .gross .grad { font-size: 28px; }
+  /* Breite Seite: links das Spielfeld, rechts Wetter und Marktstände. Das Feld richtet sich nach der Fensterhöhe, damit man nicht scrollen muss. */
+  .pixel main { max-width: 1720px; padding: 10px 14px; }
+  .pixel .ware { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: start; padding: 0 0 7px; gap: 3px 8px; } .pixel .ware .stand, .pixel .ware .verkauf { grid-column: 1 / -1; } .pixel .ware > :not(.stand) { margin: 0 10px; } .pixel .ware .warenkopf .icon { display: none; } .pixel .ware .lager { text-align: right; font-size: 11px; line-height: 1.25; margin-left: 0; } .pixel .verkauf:empty { display: none; } .stand { display: block; width: 100%; image-rendering: pixelated; border-bottom: 3px solid #33223b; } .pixel .messer { display: none; }
+  .pixel .wetter { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 5px 9px 7px; align-content: start; line-height: 1.3; } .pixel .gross { gap: 12px; } .pixel .gross .psymbol { width: 46px; margin: 0; } .pixel .gross .grad { font-size: 22px; } .pixel .reihe { gap: 5px; } .pixel .reihe > div { font-size: 12px; padding: 3px 1px; } .pixel .reihe .psymbol { width: 26px; margin: 1px auto; }
+  @media (min-width: 900px) {
+    .pixel main { display: grid; grid-template-columns: auto minmax(0, 1fr) clamp(260px, 22vw, 330px); grid-template-rows: auto auto auto 1fr auto; gap: 10px; justify-content: center; }
+    .pixel .wechsel { margin: 0; align-self: stretch; } .pixel .kopf { grid-column: 2 / 4; padding: 5px 14px; gap: 4px 18px; } .pixel .tagesuhr { min-width: 190px; } .pixel .kopf button { padding: 2px 9px 4px; } .pixel #ende { grid-column: 1 / 4; grid-row: 2; margin: 0; }
+    .pixel .haupt { grid-column: 1 / 3; grid-row: 3 / 5; margin: 0; min-width: 0; } .pixel .wetter { grid-column: 3; grid-row: 3; margin: 0; } .pixel .markt { grid-column: 3; grid-row: 4; margin: 0; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; }
+    .pixel #ende[hidden] ~ .haupt, .pixel #ende[hidden] ~ .wetter { margin-top: -10px; } .pixel .verkauf .icon { width: 24px; height: 24px; } .pixel .verkauf .mitIcon { padding: 0 5px 2px; gap: 6px; } .pixel .ware { padding-bottom: 5px; }
+    .pixel .unten { grid-column: 1 / 4; grid-row: 5; margin: 0; }
+    .pixel .szene { width: min(100%, max(560px, calc((100vh - 100px) * 16 / 9))); }
+  }
+  /* Schmales Fenster: zuerst das Spielfeld, dann Wetter und Markt. */
+  @media (max-width: 899px) {
+    .pixel main { display: flex; flex-direction: column; gap: 8px; padding: 8px 10px; } .pixel .wechsel { margin: 0; align-self: flex-start; } .pixel .kopf { padding: 5px 12px; gap: 4px 18px; } .pixel .kopf button { padding: 2px 8px 4px; }
+    .pixel .haupt { display: contents; } .pixel .szene { order: 2; margin: 0; } .pixel .wetter { order: 3; margin: 0; grid-template-columns: auto minmax(0, 1fr); } .pixel .markt { order: 4; margin: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .pixel .rand { order: 5; margin: 0; } .pixel .unten { order: 6; margin: 0; }
+    .pixel .ware { grid-template-columns: minmax(0, 1fr); } .pixel .ware .lager { text-align: left; margin-left: 10px; } .pixel .verkauf { flex-direction: column; }
+  }
+  @media (max-width: 680px) { .pixel .wetter { grid-template-columns: minmax(0, 1fr); } .pixel .markt { grid-template-columns: minmax(0, 1fr); } .pixel .ware { grid-template-columns: 40% minmax(0, 1fr); padding: 0; } .pixel .ware .stand { grid-column: 1; grid-row: 1 / 4; border: 0; } .pixel .ware .warenkopf, .pixel .ware .lager, .pixel .ware .verkauf { grid-column: 2; } .pixel .ware .verkauf { margin-bottom: 8px; } }
+  .psymbol { image-rendering: pixelated; width: 72px; display: block; margin: 0 auto; flex: none; } .reihe .psymbol { width: 36px; margin: 2px auto; }
+  .pixel .balken { border-radius: 0; background: #cfae78; } .pixel .kalt, .pixel .ursachen i { border-radius: 0; }
+  .pixel .unten .klein { color: #eef6dc; }
+  @media (max-width: 760px) { .menue { position: relative; left: 0; bottom: 0; width: 100%; max-height: none; } .wetter { grid-template-columns: 1fr; } .karte { min-height: 0; } .haupt { grid-template-columns: 1fr; } .rechts { margin-left: 0; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="wechsel" role="group" aria-label="Ansicht"><button data-ansicht="sim">Simulator</button><button data-ansicht="pixel">Pixel Art</button></div>
+  <div class="kopf">
+    <div><div class="klein">Tag</div><strong id="tag"></strong></div>
+    <div><div class="klein">Geld</div><strong id="geld"></strong></div>
+    <div class="tagesuhr"><div class="klein" id="zeitrest"></div><strong id="zeit"></strong><span class="uhr" id="uhr" aria-hidden="true"><i></i><b></b></span></div>
+    <div class="rechts"><button id="warten"></button><button class="weiter" id="weiter"></button></div>
+  </div>
+  <div id="ende" hidden></div>
+  <section class="wetter" id="wetter" aria-label="Wetter-App"></section>
+  <section class="markt" id="markt" aria-label="Markt"></section>
+  <div class="haupt">
+    <div class="felder" id="felder"></div>
+    <div class="szene" id="szene" hidden><div class="bildflaeche" id="bildflaeche"><canvas id="leinwand" width="512" height="288" role="img" aria-label="Dein Hof in Pixel Art"></canvas></div><div class="menue" id="menue" hidden></div></div>
+    <div class="rand"><section class="seite" id="maschinen" aria-label="Maschinen"></section><aside class="seite"><h2>Was passiert ist</h2><ul id="log" aria-live="polite"></ul></aside></div>
+  </div>
+  <div class="unten"><button id="neu">Neue Partie, anderes Wetter</button><button id="nochmal">Gleiche Partie nochmals</button><span class="klein" id="seed"></span></div>
+</main>
+
+<script id="logik">
+// ===== Spiellogik: kennt keine Webseite. Gleicher Seed und gleiche Befehle ergeben dieselbe Partie. =====
+const R = {
+  tage: 100, startgeld: 100,
+  fixkosten: 0, // Fr. pro Tag, zum Starten ausgeschaltet
+  feldpreis: [20, 25, 30, 40, 50, 60],
+  giessen: { preis: 1, wasser: 50 },
+  wasserProMm: 3,
+  kalteNacht: 8, // darunter wächst in dieser Nacht nichts
+  frost: { unter: 3, schaden: 20 }, // kostet zusätzlich Gesundheit
+  gewaechshaus: 25, // pro Feld, schützt vor kalten Nächten
+  // Müder Boden, in Prozent Ertragsverlust pro Sorte: Jede Ernte ermüdet ihn für diese Sorte und erholt ihn für die anderen. Auch leere Tage erholen.
+  boden: { ernte: 30, andere: 15, leererTag: 2, hoechstens: 60 },
+  // Markt, in Prozent des normalen Preises: Die Nachfrage schwankt von selbst. Jede verkaufte Kiste drückt den Preis dieser Sorte, jede Nacht erholt er sich etwas.
+  markt: { schwankung: 14, zurueck: 0.9, tiefstens: 60, hoechstens: 140, proKiste: 1.5, erholung: 6, druckHoechstens: 60 },
+  kisten: 10, // pro Feld, bei voller Gesundheit und frischem Boden
+  // Der Arbeitstag geht am Stück von 6 bis 18 Uhr. Jede Arbeit rückt die Uhr vor, und in jeder Stunde wirkt das Wetter.
+  beginn: 6, stunden: 12,
+  sonnenlauf: [2, 4, 6, 9, 11, 14, 14, 13, 11, 8, 5, 3], // wie viel Prozent der Austrocknung auf jede Stunde fallen
+  regendauer: 3, // Stunden
+  // Säen und Ernten: std pro Feld, diesel in Fr. pro Einsatz
+  traktor: [{ name: "Hacke", preis: 0, std: 6, diesel: 0 }, { name: "Kleiner Traktor", preis: 25, std: 3, diesel: 0 }, { name: "Grosser Traktor", preis: 30, std: 1, diesel: 1 }, { name: "Monstertraktor", preis: 60, std: 0, diesel: 1 }],
+  bewaesserung: [{ name: "Giesskanne", preis: 0, std: 3 }, { name: "Schlauch", preis: 10, std: 1 }, { name: "Sprinkler", preis: 25, std: 0 }],
+  bauen: 3, marktgang: 1,
+  // Läuse, Befall in Prozent: Sie vermehren sich jede Nacht und springen ab einer gewissen Stärke auf Nachbarfelder mit der gleichen Sorte.
+  laeuse: { erster: [12, 22], abstand: [10, 20], start: 10, faktor: 1.8, plus: 6, springt: 40, schaden: [[15, 0], [35, 6], [65, 15], [101, 25]] },
+  pestizid: { geld: 8, std: 1, abschlag: 20 }, // Abschlag: so viel Prozent weniger bringt gespritzte Ware
+  kaefer: { geld: 5, std: 1, frisst: 35, naechte: 10 },
+  raeumen: 3,
+  // sonne: wie stark das Wetter den Boden austrocknet. temp: Abweichung vom Mittel in Grad.
+  wetter: {
+    "sonnig": { chance: 0.34, sonne: 1, temp: 3, mm: [0, 0] },
+    "leicht bewölkt": { chance: 0.24, sonne: 0.85, temp: 0, mm: [0, 0] },
+    "bewölkt": { chance: 0.18, sonne: 0.6, temp: -3, mm: [0, 0] },
+    "Regen": { chance: 0.18, sonne: 0.3, temp: -5, mm: [10, 20] },
+    "Gewitter": { chance: 0.06, sonne: 0.6, temp: 2, mm: [15, 30] },
+  },
+  // Wie oft die Vorhersage stimmt: für den nächsten Tag, den übernächsten und so weiter
+  trefferquote: [0.88, 0.78, 0.68, 0.6, 0.5],
+  // Preise pro ganzes Feld
+  sorten: {
+    "Salat": { saat: 4, tage: 6, erloes: 20, durst: 1.0, haltbar: 3 },
+    "Kartoffeln": { saat: 8, tage: 12, erloes: 48, durst: 0.7, haltbar: 30 },
+    "Tomaten": { saat: 15, tage: 16, erloes: 78, durst: 1.4, haltbar: 7 },
+  },
+};
+function wuerfel(seed) { let s = seed >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; let t = Math.imul(s ^ (s >>> 15), s | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function einTag(q, mittel) {
+  let k = q(), typ = "sonnig";
+  for (const [n, w] of Object.entries(R.wetter)) { if (k < w.chance) { typ = n; break; } k -= w.chance; }
+  const w = R.wetter[typ], max = Math.round(mittel + w.temp + (q() * 4 - 2)), kuehler = 8 + Math.round(q() * 5), menge = q();
+  return { typ, max, min: max - kuehler, mm: w.mm[1] ? Math.round(w.mm[0] + menge * (w.mm[1] - w.mm[0])) : 0 };
+}
+// Das ganze Wetter samt allen Vorhersagen steht mit dem Seed fest.
+function wetterPlan(seed) {
+  const q = wuerfel(seed), plan = []; let welle = 0;
+  for (let tag = 1; tag <= R.tage; tag++) {
+    welle = welle * 0.8 + (q() * 8 - 4); // warme und kühle Phasen dauern ein paar Tage
+    const mittel = 23 + welle, echt = einTag(q, mittel);
+    const vorhersagen = R.trefferquote.map((quote, k) => {
+      const anders = einTag(q, mittel), trifft = q() < quote, fehler = Math.round((q() * 2 - 1) * (1 + k)), faktor = 1 + (q() * 2 - 1) * (0.2 + 0.1 * k), v = trifft ? echt : anders;
+      return { typ: v.typ, max: v.max + fehler, min: v.min + fehler, mm: v.mm ? Math.max(1, Math.round(v.mm * faktor)) : 0 };
+    });
+    plan.push({ echt, vorhersagen });
+  }
+  return plan;
+}
+// An Regentagen trocknet nichts aus.
+// Die Nachfrage steht wie das Wetter mit dem Seed fest. Eigener Zufall, damit das Wetter einer Partie gleich bleibt.
+function marktPlan(seed) {
+  const q = wuerfel((seed ^ 0x5f3759df) >>> 0), m = R.markt, stand = Object.fromEntries(Object.keys(R.sorten).map((n) => [n, 0])), plan = [];
+  for (let tag = 1; tag <= R.tage; tag++) plan.push(Object.fromEntries(Object.keys(stand).map((n) => { stand[n] = stand[n] * m.zurueck + (q() * 2 - 1) * m.schwankung; return [n, Math.max(m.tiefstens, Math.min(m.hoechstens, Math.round(100 + stand[n])))]; })));
+  return plan;
+}
+// Preis für eine Kiste
+const marktpreis = (z, sorte, druck = z.druck[sorte]) => R.sorten[sorte].erloes / R.kisten * Math.max(10, z.markt[z.tag - 1][sorte] - druck) / 100;
+// Was der Verkauf von n Kisten bringt: Jede drückt den Preis der nächsten. Bruchteile von Franken gehen nicht verloren, sondern zählen beim nächsten Verkauf mit.
+function verkaufswert(z, sorte, n, gespritzt) {
+  let summe = z.kleingeld, d = z.druck[sorte]; const ware = gespritzt === undefined ? verkaufsfolge(z, sorte).flatMap((l) => Array(l.kisten).fill(l.gespritzt)) : Array(n).fill(gespritzt);
+  for (let k = 0; k < n; k++) { summe += marktpreis(z, sorte, d) * (ware[k] ? 1 - R.pestizid.abschlag / 100 : 1); d = Math.min(R.markt.druckHoechstens, d + R.markt.proKiste); }
+  return summe;
+}
+// Verkauft wird zuerst, was am frühesten verdirbt.
+const verkaufsfolge = (z, sorte) => z.lager.filter((l) => l.sorte === sorte).sort((a, b) => a.haltbar - b.haltbar);
+const imLager = (z, sorte) => z.lager.filter((l) => l.sorte === sorte).reduce((a, l) => a + l.kisten, 0);
+const verdunstung = (w) => w.mm ? 0 : Math.max(4, Math.round((w.max - 8) * 1.7 * R.wetter[w.typ].sonne));
+// Die Vorhersage beginnt mit heute.
+function vorhersage(z) {
+  const liste = [];
+  for (let k = 0; k < R.trefferquote.length && z.tag + k <= R.tage; k++) liste.push({ tag: z.tag + k, ...z.plan[z.tag + k - 1].vorhersagen[k] });
+  return liste;
+}
+// In welcher Stunde es an einem Regentag zu regnen beginnt. Eigener Zufall, steht mit dem Seed fest.
+function regenPlan(seed) { const q = wuerfel((seed ^ 0x2545f491) >>> 0); return Array.from({ length: R.tage }, () => Math.floor(q() * (R.stunden - R.regendauer + 1))); }
+// An welchen Tagen Läuse auftauchen und in welcher Reihenfolge sie die Felder absuchen. Steht mit dem Seed fest.
+function lausPlan(seed) {
+  const q = wuerfel((seed ^ 0x1b873593) >>> 0), zahl = ([a, b]) => a + Math.floor(q() * (b - a + 1)), plan = {}, n = R.feldpreis.length;
+  for (let tag = zahl(R.laeuse.erster); tag <= R.tage; tag += zahl(R.laeuse.abstand)) { const start = Math.floor(q() * n), schritt = q() < .5 ? 1 : 5; plan[tag] = Array.from({ length: n }, (_, k) => (start + k * schritt) % n); }
+  return plan;
+}
+// Die Felder liegen in zwei Reihen zu drei.
+const nachbarn = (i) => [i % 3 > 0 ? i - 1 : -1, i % 3 < 2 ? i + 1 : -1, i - 3, i + 3].filter((k) => k >= 0 && k < R.feldpreis.length);
+function neuesSpiel(seed) {
+  const z = { seed, tag: 1, geld: R.startgeld, felder: [], log: [], plan: wetterPlan(seed), markt: marktPlan(seed), druck: Object.fromEntries(Object.keys(R.sorten).map((n) => [n, 0])), stunden: R.stunden, regenAb: regenPlan(seed), lausTage: lausPlan(seed), traktor: 0, bewaesserung: 0, lager: [], kleingeld: 0, gestern: null, ende: null };
+  for (let i = 0; i < R.feldpreis.length; i++) z.felder.push({ gekauft: false, sorte: null, alter: 0, wasser: 50, gesundheit: 100, schaeden: ohneSchaden(), gegossen: false, duerr: false, gewaechshaus: false, laeuse: 0, kaefer: 0, gespritzt: false, muede: Object.fromEntries(Object.keys(R.sorten).map((n) => [n, 0])) });
+  sagen(z, "Tag 1", "tag"); return z;
+}
+function sagen(z, text, art = "") { z.log.push({ text, art }); }
+// Gesundheit ist 100 minus alle Schäden. Jeder Schaden merkt sich seine Ursache.
+const ohneSchaden = () => ({ trocken: 0, nass: 0, frost: 0, ueberreif: 0, laeuse: 0 });
+function gesundheitRechnen(f) { f.gesundheit = 100 - Object.values(f.schaeden).reduce((a, b) => a + b, 0); }
+function erholen(f, n) { for (const art of ["trocken", "nass", "frost", "ueberreif", "laeuse"]) { const k = Math.min(n, f.schaeden[art]); f.schaeden[art] -= k; n -= k; } gesundheitRechnen(f); }
+function leeren(f) { f.sorte = null; f.alter = 0; f.laeuse = 0; f.gespritzt = false; f.schaeden = ohneSchaden(); gesundheitRechnen(f); }
+const reif = (f) => f.sorte !== null && f.alter >= R.sorten[f.sorte].tage;
+const kisten = (f, sorte = f.sorte, gesundheit = f.gesundheit) => Math.round(R.kisten * gesundheit / 100 * (100 - f.muede[sorte]) / 100);
+function ermueden(f, sorte) { for (const n of Object.keys(f.muede)) f.muede[n] = n === sorte ? Math.min(R.boden.hoechstens, f.muede[n] + R.boden.ernte) : Math.max(0, f.muede[n] - R.boden.andere); }
+const besitz = (z) => z.felder.filter((f) => f.gekauft).length;
+const naechsterPreis = (z) => R.feldpreis[besitz(z)] ?? Infinity;
+// Was eine Arbeit im Moment kostet: Stunden und Franken
+function aufwand(z, art, sorte) {
+  const tr = R.traktor[z.traktor];
+  if (art === "saeen") return { std: tr.std, geld: R.sorten[sorte].saat + tr.diesel };
+  if (art === "ernten") return { std: tr.std, geld: tr.diesel };
+  if (art === "giessen") return { std: R.bewaesserung[z.bewaesserung].std, geld: R.giessen.preis };
+  if (art === "spritzen") return { std: R.pestizid.std, geld: R.pestizid.geld };
+  if (art === "kaefer") return { std: R.kaefer.std, geld: R.kaefer.geld };
+  if (art === "raeumen") return { std: R.raeumen, geld: 0 };
+  if (art === "bauen") return { std: R.bauen, geld: R.gewaechshaus };
+  return { std: R.marktgang, geld: 0 };
+}
+// Jede Arbeit rückt die Uhr vor.
+const uhrzeit = (z) => `${String(R.beginn + R.stunden - z.stunden).padStart(2, "0")}:00`;
+const machbar = (z, a) => !z.ende && z.stunden >= a.std && z.geld >= a.geld;
+// Prüft und bezahlt. Die Stunden vergehen erst nach der Arbeit, mit vergehen().
+function arbeiten(z, a) { if (!machbar(z, a)) return false; z.geld -= a.geld; return true; }
+function maschineKaufen(z, art) { const m = R[art][z[art] + 1]; if (!m || !zahlen(z, m.preis)) return; z[art]++; sagen(z, `${m.name} gekauft, −${m.preis} Fr.`); }
+function zahlen(z, n) { if (z.ende || z.geld < n) return false; z.geld -= n; return true; }
+function feldKaufen(z, i) { const f = z.felder[i], p = naechsterPreis(z); if (f.gekauft || !zahlen(z, p)) return; f.gekauft = true; sagen(z, `Feld ${i + 1} gekauft, −${p} Fr.`); }
+function gewaechshausKaufen(z, i) { const f = z.felder[i]; if (!f.gekauft || f.gewaechshaus || !arbeiten(z, aufwand(z, "bauen"))) return; f.gewaechshaus = true; sagen(z, `Feld ${i + 1}: Gewächshaus gebaut, −${R.gewaechshaus} Fr.`); vergehen(z, R.bauen); }
+function saeen(z, i, s) { const f = z.felder[i]; const a = aufwand(z, "saeen", s); if (!f.gekauft || f.sorte || !arbeiten(z, a)) return; leeren(f); f.sorte = s; sagen(z, `Feld ${i + 1}: ${s} gesät, −${a.geld} Fr.`); vergehen(z, a.std); }
+function giessen(z, i) { const f = z.felder[i]; if (!f.gekauft || f.wasser >= 100 || !arbeiten(z, aufwand(z, "giessen"))) return; f.wasser = Math.min(100, f.wasser + R.giessen.wasser); f.gegossen = true; sagen(z, `Feld ${i + 1}: gegossen, −${R.giessen.preis} Fr.`); vergehen(z, aufwand(z, "giessen").std); }
+// Pestizid wirkt sofort, tötet aber auch die Marienkäfer, und die Ware bringt weniger.
+function spritzen(z, i) { const f = z.felder[i]; if (!f.sorte || !arbeiten(z, aufwand(z, "spritzen"))) return; f.laeuse = 0; f.kaefer = 0; f.gespritzt = true; sagen(z, `Feld ${i + 1}: Pestizid gespritzt, −${R.pestizid.geld} Fr.`); vergehen(z, R.pestizid.std); }
+// Marienkäfer fressen jede Nacht Läuse und bleiben eine Weile.
+function kaeferAussetzen(z, i) { const f = z.felder[i]; if (!f.gekauft || f.kaefer || !arbeiten(z, aufwand(z, "kaefer"))) return; f.kaefer = R.kaefer.naechte; sagen(z, `Feld ${i + 1}: Marienkäfer ausgesetzt, −${R.kaefer.geld} Fr.`); vergehen(z, R.kaefer.std); }
+function feldRaeumen(z, i) { const f = z.felder[i]; if (!f.sorte || !arbeiten(z, aufwand(z, "raeumen"))) return; sagen(z, `Feld ${i + 1}: ${f.sorte} ausgerissen, Feld geräumt`); leeren(f); vergehen(z, R.raeumen); }
+function ernten(z, i) { const f = z.felder[i]; if (z.ende || !reif(f) || !arbeiten(z, aufwand(z, "ernten"))) return; const n = kisten(f); if (n) z.lager.push({ sorte: f.sorte, kisten: n, haltbar: R.sorten[f.sorte].haltbar, gespritzt: f.gespritzt }); sagen(z, `Feld ${i + 1}: ${f.sorte} geerntet, ${n} Kisten`, "gut"); if (f.muede[f.sorte]) sagen(z, `Feld ${i + 1}: müder Boden, ${f.muede[f.sorte]} % weniger Ertrag`, "schlecht"); ermueden(f, f.sorte); leeren(f); vergehen(z, aufwand(z, "ernten").std); }
+function verkaufen(z, sorte, n) {
+  n = Math.min(n, imLager(z, sorte)); if (z.ende || n < 1 || !arbeiten(z, aufwand(z, "verkaufen"))) return; const summe = verkaufswert(z, sorte, n), geld = Math.floor(summe + 1e-9); z.kleingeld = Math.max(0, summe - geld); let rest = n;
+  for (const l of verkaufsfolge(z, sorte)) { const k = Math.min(rest, l.kisten); l.kisten -= k; rest -= k; }
+  z.lager = z.lager.filter((l) => l.kisten > 0); z.geld += geld; z.druck[sorte] = Math.min(R.markt.druckHoechstens, z.druck[sorte] + n * R.markt.proKiste);
+  sagen(z, `${n} ${n === 1 ? "Kiste" : "Kisten"} ${sorte} verkauft, +${geld} Fr.`, "gut"); vergehen(z, R.marktgang);
+}
+function schaden(z, f, i, n, art, grund) {
+  f.schaeden[art] += Math.min(n, f.gesundheit); gesundheitRechnen(f); sagen(z, `Feld ${i + 1}: ${grund}, Gesundheit −${n}`, "schlecht");
+  if (f.gesundheit === 0) { sagen(z, `Feld ${i + 1}: ${f.sorte} eingegangen`, "schlecht"); leeren(f); }
+}
+// Warnungen vor Schäden, die man jetzt noch verhindern kann. Sie stützen sich nur auf die Vorhersage.
+const restSonne = (z) => R.sonnenlauf.slice(R.stunden - z.stunden).reduce((a, b) => a + b, 0) / 100; // Anteil der Austrocknung, der heute noch kommt
+const regnetNoch = (z) => { const v = z.plan[z.tag - 1].vorhersagen[0]; return v.mm > 0 && !geregnet(z) && z.stunden > 3; };
+const geregnet = (z) => z.plan[z.tag - 1].echt.mm > 0 && R.stunden - z.stunden > z.regenAb[z.tag - 1]; // hat es heute schon angefangen?
+function warnungen(z, f) {
+  if (!f.sorte || z.ende) return [];
+  const heute = z.plan[z.tag - 1].vorhersagen[0], liste = [], amAbend = f.wasser - (geregnet(z) ? 0 : verdunstung(heute) * R.sorten[f.sorte].durst * restSonne(z));
+  if (!regnetNoch(z)) { if (amAbend <= 0 && !f.duerr) liste.push("Trocknet heute aus, jetzt giessen!"); else if (amAbend < 20) liste.push("Wird zu trocken für die Nacht, heute noch giessen!"); }
+  if (f.laeuse) liste.push(f.kaefer ? `Läuse ${f.laeuse} %, ${f.laeuse * R.laeuse.faktor + R.laeuse.plus - R.kaefer.frisst < f.laeuse ? "die Marienkäfer fressen sie auf." : "zu viele für die Marienkäfer!"}` : `Läuse ${f.laeuse} %, sie vermehren sich jede Nacht!`);
+  if (f.alter >= R.sorten[f.sorte].tage + 4) liste.push("Wird heute Nacht überreif, jetzt ernten!");
+  else if (heute.min < R.frost.unter && !f.gewaechshaus) liste.push(reif(f) ? "Heute Nacht Frost, jetzt ernten!" : "Heute Nacht Frost, nur ein Gewächshaus schützt.");
+  return liste;
+}
+// Hinweis, wenn Giessen das Feld nach der Vorhersage überlaufen liesse.
+function regenhinweis(z, f) {
+  const v = z.plan[z.tag - 1].vorhersagen[0];
+  if (z.ende || !f.sorte || !regnetNoch(z) || f.wasser >= 100 || f.gegossen && f.wasser + v.mm * R.wasserProMm > 100) return null;
+  return Math.min(100, f.wasser + R.giessen.wasser) + v.mm * R.wasserProMm > 100 ? `Heute ${v.mm} mm Regen angesagt, Giessen kann schaden.` : null;
+}
+// Eine Stunde vergeht: Die Sonne trocknet den Boden aus, oder es regnet.
+function stundeVergeht(z) {
+  const { echt: w, vorhersagen } = z.plan[z.tag - 1], stunde = R.stunden - z.stunden, ab = z.regenAb[z.tag - 1], regen = w.mm > 0 && stunde >= ab && stunde < ab + R.regendauer;
+  if (regen && stunde === ab) sagen(z, w.typ === "Gewitter" ? "Ein Gewitter zieht auf" : "Es beginnt zu regnen");
+  z.felder.forEach((f, i) => {
+    if (!f.gekauft) return;
+    const roh = f.wasser + (regen ? w.mm * R.wasserProMm / R.regendauer : 0) - verdunstung(w) * (f.sorte ? R.sorten[f.sorte].durst : 0.5) * R.sonnenlauf[stunde] / 100;
+    f.wasser = Math.max(0, Math.min(100, roh));
+    if (!f.sorte) return;
+    // Regen allein schadet nie. Nur wer am gleichen Tag vorher giesst, macht es zu nass.
+    if (roh > 100 && f.gegossen && regen) { f.gegossen = false; schaden(z, f, i, 15, "nass", "gegossen und dann Regen, zu nass"); }
+    else if (roh <= 0 && !f.duerr) { f.duerr = true; schaden(z, f, i, 25, "trocken", "am Tag vertrocknet"); }
+  });
+  z.stunden--;
+  if (z.stunden === 0) sagen(z, `Wetter: ${w.typ}, ${w.max} °C${w.mm ? `, ${w.mm} mm Regen` : ""}${w.typ !== vorhersagen[0].typ ? ` (angesagt war: ${vorhersagen[0].typ})` : ""}`);
+}
+function vergehen(z, stunden) { for (let n = Math.min(stunden, z.stunden); n > 0 && !z.ende; n--) stundeVergeht(z); }
+// In der Nacht fressen die Läuse an den Pflanzen, vermehren sich, werden gefressen und springen über.
+function laeuseNacht(z) {
+  const L = R.laeuse, neu = [];
+  z.felder.forEach((f, i) => {
+    const gefressen = f.kaefer ? R.kaefer.frisst : 0; if (f.kaefer) f.kaefer--;
+    if (!f.sorte || !f.laeuse) return;
+    const frass = L.schaden.find(([bis]) => f.laeuse < bis)[1]; if (frass) schaden(z, f, i, frass, "laeuse", "Läuse fressen"); if (!f.sorte) return;
+    // Läuse vermehren sich auch, während sie gefressen werden. Bei starkem Befall kommen die Käfer nicht mehr nach.
+    f.laeuse = Math.max(0, Math.min(100, Math.round(f.laeuse * L.faktor + L.plus)) - gefressen);
+    if (!f.laeuse) sagen(z, `Feld ${i + 1}: Die Marienkäfer haben alle Läuse gefressen`, "gut");
+    if (f.laeuse >= L.springt) for (const k of nachbarn(i)) { const g = z.felder[k]; if (g.sorte === f.sorte && !g.laeuse && !g.kaefer) neu.push([k, i]); }
+  });
+  for (const [k, i] of neu) { const g = z.felder[k]; if (g.sorte && !g.laeuse) { g.laeuse = L.start; sagen(z, `Läuse springen von Feld ${i + 1} auf Feld ${k + 1}`, "schlecht"); } }
+  const reihe = z.lausTage[z.tag]; if (!reihe) return;
+  const i = reihe.find((k) => { const f = z.felder[k]; return f.sorte && f.alter >= 2 && !reif(f) && !f.laeuse && !f.kaefer; });
+  if (i !== undefined) { z.felder[i].laeuse = L.start; sagen(z, `Feld ${i + 1}: erste Läuse`, "schlecht"); }
+}
+// Die Nacht beginnt erst, wenn der Arbeitstag vorbei ist.
+function nachtVergeht(z) {
+  if (z.ende || z.stunden > 0) return;
+  const nacht = z.plan[z.tag - 1].echt.min, kalt = nacht < R.kalteNacht;
+  if (kalt) sagen(z, `Kalte Nacht, ${nacht} °C`);
+  for (const f of z.felder) { f.gegossen = false; f.duerr = false; }
+  z.felder.forEach((f, i) => {
+    if (!f.sorte) { if (f.gekauft) for (const n of Object.keys(f.muede)) f.muede[n] = Math.max(0, f.muede[n] - R.boden.leererTag); return; }
+    if (nacht < R.frost.unter && !f.gewaechshaus) { schaden(z, f, i, R.frost.schaden, "frost", "Frost"); if (!f.sorte) return; }
+    if (f.wasser < 20) { schaden(z, f, i, 15, "trocken", "zu trocken, wächst nicht"); return; }
+    if (kalt && !f.gewaechshaus && !reif(f)) { sagen(z, `Feld ${i + 1}: zu kalt, ${f.sorte} nicht gewachsen`, "schlecht"); return; }
+    f.alter++;
+    erholen(f, 3);
+    const t = R.sorten[f.sorte].tage;
+    if (f.alter === t) sagen(z, `Feld ${i + 1}: ${f.sorte} reif`, "gut");
+    if (f.alter > t + 4) schaden(z, f, i, 20, "ueberreif", "überreif");
+  });
+  laeuseNacht(z);
+  z.geld -= R.fixkosten;
+  for (const l of z.lager) { l.haltbar--; if (l.haltbar <= 0) sagen(z, `Lager: ${l.kisten} Kisten ${l.sorte} verdorben`, "schlecht"); }
+  z.lager = z.lager.filter((l) => l.haltbar > 0);
+  const saat = Math.min(...Object.values(R.sorten).map((s) => s.saat)), noetig = besitz(z) ? saat : naechsterPreis(z) + saat;
+  if (z.geld < 0 || (z.felder.every((f) => !f.sorte) && !z.lager.length && z.geld < noetig)) { z.ende = "pleite"; sagen(z, "Der Hof ist pleite", "schlecht"); return; }
+  if (z.tag === R.tage) { z.ende = "fertig"; return; }
+  z.gestern = Object.fromEntries(Object.keys(R.sorten).map((n) => [n, marktpreis(z, n)]));
+  for (const n of Object.keys(z.druck)) z.druck[n] = Math.max(0, z.druck[n] - R.markt.erholung);
+  z.tag++; z.stunden = R.stunden; sagen(z, `Tag ${z.tag}`, "tag");
+}
+</script>
+
+<script id="seite">
+const $ = (id) => document.getElementById(id);
+let z = neuesSpiel(1);
+// Zwei Ansichten, ein Spielstand. Die Pixel-Ansicht hängt sich weiter unten hier ein.
+let ansicht = "sim", pixelZeigen = () => {}, pixelZeit = () => {}, pixelNeu = () => {}, pixelSymbol = null, pixelIcon = null, pixelStand = null;
+function el(art, text, klasse) { const e = document.createElement(art); if (text !== undefined) e.textContent = text; if (klasse) e.className = klasse; return e; }
+// Icons für die Knöpfe, aus einfachen Formen
+const TRAKTORBILD = (farbe, hinten, vorn) => `<path d="M8 8h9v9H8z" fill="#bfe3f0" stroke="${farbe}" stroke-width="2.4"/><path d="M6 15h22v7H6z" fill="${farbe}"/><path d="M24 15V8" stroke="#555" stroke-width="2.2"/><circle cx="11" cy="${29 - hinten}" r="${hinten - 1}" fill="#3a3540"/><circle cx="11" cy="${29 - hinten}" r="${hinten / 2.6}" fill="#ffd24a"/><circle cx="25" cy="${29 - vorn}" r="${vorn - 1}" fill="#3a3540"/><circle cx="25" cy="${29 - vorn}" r="${vorn / 2.6}" fill="#ffd24a"/>`;
+const ICONS = {
+  Salat: `<circle cx="16" cy="17" r="11" fill="#5fae45"/><circle cx="11" cy="18" r="6" fill="#86c84b"/><circle cx="21" cy="18" r="6" fill="#86c84b"/><circle cx="16" cy="13" r="6" fill="#a9db68"/><circle cx="16" cy="18" r="4.5" fill="#cdee92"/>`,
+  Kartoffeln: `<ellipse cx="12" cy="19" rx="9" ry="7" fill="#c98f4d"/><ellipse cx="21" cy="14" rx="8" ry="6.5" fill="#dfac68"/><g fill="#8f5f2c"><circle cx="9" cy="18" r="1.1"/><circle cx="14" cy="21" r="1.1"/><circle cx="19" cy="12" r="1.1"/><circle cx="24" cy="15" r="1.1"/></g>`,
+  Tomaten: `<circle cx="16" cy="18" r="10.5" fill="#dd3c38"/><ellipse cx="12" cy="15" rx="3" ry="2" fill="#ff9377"/><path d="M16 4v5M16 9l-6-2 3 4-4 2 7 0 7 0-4-2 3-4z" fill="#3f8f3a" stroke="#3f8f3a" stroke-width="1.5" stroke-linejoin="round"/>`,
+  giessen: `<path d="M9 13h13v13H9z" fill="#4d8fc4"/><path d="M22 20l7-8" stroke="#4d8fc4" stroke-width="3" stroke-linecap="round"/><path d="M10 13c0-8 11-8 11 0" fill="none" stroke="#2f6b9c" stroke-width="2.4"/><path d="M9 17H4v6h5" fill="none" stroke="#2f6b9c" stroke-width="2.4"/><g fill="#5bb8ee"><circle cx="27" cy="18" r="1.5"/><circle cx="30" cy="20" r="1.5"/><circle cx="28" cy="23" r="1.5"/></g>`,
+  ernten: `<path d="M5 15h22l-3 13H8z" fill="#c98f4d"/><path d="M6.5 20h19M7.5 24h17" stroke="#94622e" stroke-width="1.6"/><path d="M8 15c0-13 16-13 16 0" fill="none" stroke="#94622e" stroke-width="2.4"/><circle cx="12" cy="13" r="4" fill="#dd3c38"/><circle cx="19" cy="12.5" r="4.5" fill="#86c84b"/>`,
+  haus: `<path d="M4 14L16 5l12 9v14H4z" fill="#cfeef5" stroke="#4f8fa3" stroke-width="2" stroke-linejoin="round"/><path d="M4 14h24M12 8v20M20 8v20" stroke="#4f8fa3" stroke-width="1.6"/><path d="M8 28v-5M16 28v-6M24 28v-5" stroke="#4f9a3c" stroke-width="3" stroke-linecap="round"/>`,
+  feld: `<path d="M3 20h26v9H3z" fill="#8a5a3e"/><path d="M3 23h26M3 26.5h26" stroke="#5d3b28" stroke-width="1.4"/><path d="M16 20v-7" stroke="#7a5232" stroke-width="3"/><rect x="6" y="4" width="20" height="10" rx="1.5" fill="#e2ad6b" stroke="#7a5232" stroke-width="1.6"/><path d="M12 9h8M16 5.8v6.4" stroke="#7a5232" stroke-width="2"/>`,
+  geld: `<circle cx="16" cy="16" r="12" fill="#f2b632"/><circle cx="16" cy="16" r="9" fill="#ffd65c"/><path d="M13 22V10h7M13 16h6" fill="none" stroke="#9a6a12" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+  hacke: `<path d="M9 28L22 7" stroke="#94622e" stroke-width="3" stroke-linecap="round"/><path d="M15 5c6-2 11 1 13 6l-4 1c-2-3-5-4-9-3z" fill="#8a8f9c"/>`,
+  traktor1: TRAKTORBILD("#d9493f", 8, 5), traktor2: TRAKTORBILD("#3f9a4a", 9.5, 6), traktor3: TRAKTORBILD("#7a4fb8", 10.5, 9),
+  schlauch: `<g fill="none" stroke="#3f9a4a" stroke-width="2.8"><circle cx="14" cy="18" r="9"/><circle cx="14" cy="18" r="4.5"/><path d="M14 9h10"/></g><path d="M23 6l6 3-6 3z" fill="#e2a23b"/>`,
+  sprinkler: `<path d="M16 28V14" stroke="#7b8794" stroke-width="3.4"/><path d="M11 14h10" stroke="#d9493f" stroke-width="3.4" stroke-linecap="round"/><path d="M10 11C7 7 5 8 3 13M22 11c3-4 5-3 7 2M13 9c-1-5-4-6-7-5M19 9c1-5 4-6 7-5" fill="none" stroke="#5bb8ee" stroke-width="2.2" stroke-linecap="round"/>`,
+  kaefer: `<ellipse cx="16" cy="18" rx="10" ry="9.5" fill="#d8352c"/><path d="M16 8.5v19" stroke="#2b2a27" stroke-width="2"/><path d="M9 10.5a8 6 0 0 1 14 0z" fill="#2b2a27"/><g fill="#2b2a27"><circle cx="11" cy="17" r="1.9"/><circle cx="21" cy="17" r="1.9"/><circle cx="12" cy="23" r="1.6"/><circle cx="20" cy="23" r="1.6"/></g>`,
+  spritzen: `<path d="M9 12h10v16H9z" fill="#b9d36a" stroke="#6f8a2c" stroke-width="1.8"/><path d="M11 12V7h7l3 3" fill="none" stroke="#6b675e" stroke-width="3" stroke-linejoin="round"/><path d="M11 20l6 5M17 20l-6 5" stroke="#6f3030" stroke-width="2"/><g fill="#9ac23a"><circle cx="25" cy="7" r="1.5"/><circle cx="28" cy="10" r="1.5"/><circle cx="25" cy="13" r="1.5"/><circle cx="29" cy="5" r="1.2"/></g>`,
+  raeumen: `<path d="M22 4L13 17" stroke="#94622e" stroke-width="3" stroke-linecap="round"/><path d="M14 15l4 4-6 9c-4 1-7-2-6-6z" fill="#8a8f9c" stroke="#5f6470" stroke-width="1.4"/><path d="M20 27h9M23 22l5 5M28 21l-4 6" stroke="#7f9a3a" stroke-width="2" stroke-linecap="round"/>`,
+  warten: `<circle cx="16" cy="16" r="12" fill="#fff" stroke="#6b675e" stroke-width="2.6"/><path d="M16 9v7l5 3" fill="none" stroke="#6b675e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+  tag: `<circle cx="16" cy="16" r="7" fill="#ffd24a"/><g stroke="#ffd24a" stroke-width="2.6" stroke-linecap="round"><path d="M16 3v3M16 26v3M3 16h3M26 16h3M7 7l2 2M23 23l2 2M25 7l-2 2M7 25l2-2"/></g>`,
+  nacht: `<path d="M21 4a12.5 12.5 0 1 0 7 17A11 11 0 0 1 21 4z" fill="#ffe9a0"/>`,
+};
+const icon = (name) => ansicht === "pixel" ? pixelIcon(name) : `<svg class="icon" viewBox="0 0 32 32" aria-hidden="true">${ICONS[name]}</svg>`;
+// Zuerst das Icon, dann was der Knopf tut, darunter klein die Einzelheiten.
+function beschriften(b, name, text, klein) { b.innerHTML = icon(name); const t = el("span", text, "wort"); if (klein) t.append(" ", el("small", klein)); b.append(t); b.classList.add("mitIcon"); return b; }
+// a ist der Aufwand aus der Logik: Der Knopf zeigt die Stunden und ist aus, wenn Zeit oder Geld fehlt.
+function arbeitsknopf(name, text, klein, tun, a, aus) { const b = knopf(name, text, klein, tun, aus || !machbar(z, a)); b.append(el("span", a.std ? `${a.std} Std.` : "sofort", "std" + (a.std > z.stunden ? " knapp" : ""))); if (a.std > z.stunden) b.title = "Dafür reicht die Zeit jetzt nicht mehr"; return b; }
+function knopf(name, text, klein, tun, aus) { const b = beschriften(el("button"), name, text, klein); b.disabled = !!aus || !!z.ende; b.onclick = () => { tun(); zeigen(); }; return b; }
+function balken(name, anteil, text, farbe) { const d = el("div", undefined, "zeile"), b = el("div", undefined, "balken"), i = el("i"); i.style.width = Math.min(100, anteil) + "%"; i.style.background = farbe; b.append(i); d.append(el("span", name), b, el("span", text)); return d; }
+const URSACHEN = { trocken: ["trocken", "#e08a2e"], nass: ["nass", "#2f62c9"], frost: ["Frost", "#8fd0ee"], ueberreif: ["überreif", "#80523a"], laeuse: ["Läuse", "#b04a9c"] };
+function gesundheitsBalken(f) {
+  const d = balken("Gesundheit", f.gesundheit, f.gesundheit, "#4c9a4f"), b = d.children[1], teile = Object.entries(URSACHEN).filter(([a]) => f.schaeden[a] > 0), liste = [d];
+  d.classList.add("breit"); b.classList.add("gesund");
+  for (const [a, [, farbe]] of teile) { const i = el("i"); i.style.width = f.schaeden[a] + "%"; i.style.background = farbe; b.append(i); }
+  if (teile.length) { const u = el("div", undefined, "ursachen"); for (const [a, [name, farbe]] of teile) { const e = el("span"), i = el("i"); i.style.background = farbe; e.append(i, `${name} −${f.schaeden[a]}`); u.append(e); } liste.push(u); }
+  return liste;
+}
+// Wettersymbole aus einfachen Formen
+const SONNE = (x, y, n) => `<g stroke="#ffd24a" stroke-width="3" stroke-linecap="round">${[[0, -1], [.7, -.7], [1, 0], [.7, .7], [0, 1], [-.7, .7], [-1, 0], [-.7, -.7]].map(([a, b]) => `<line x1="${x + a * (n + 4)}" y1="${y + b * (n + 4)}" x2="${x + a * (n + 9)}" y2="${y + b * (n + 9)}"/>`).join("")}</g><circle cx="${x}" cy="${y}" r="${n}" fill="#ffd24a"/>`;
+const WOLKE = (x, y, f) => `<g fill="${f}"><circle cx="${x + 13}" cy="${y + 15}" r="9"/><circle cx="${x + 25}" cy="${y + 10}" r="12"/><circle cx="${x + 37}" cy="${y + 16}" r="8"/><rect x="${x + 12}" y="${y + 13}" width="26" height="11"/></g>`;
+const TROPFEN = `<g stroke="#8fd3ff" stroke-width="3.5" stroke-linecap="round"><line x1="22" y1="45" x2="19" y2="53"/><line x1="33" y1="45" x2="30" y2="53"/><line x1="44" y1="45" x2="41" y2="53"/></g>`;
+const SYMBOL = {
+  "sonnig": SONNE(32, 32, 13),
+  "leicht bewölkt": SONNE(24, 24, 10) + WOLKE(14, 26, "#ffffff"),
+  "bewölkt": WOLKE(16, 12, "#b9cad8") + WOLKE(5, 22, "#ffffff"),
+  "Regen": WOLKE(7, 14, "#e4edf4") + TROPFEN,
+  "Gewitter": WOLKE(7, 12, "#b9cad8") + `<polygon points="34,36 24,49 31,49 27,60 41,45 33,45 38,36" fill="#ffd24a"/><g stroke="#8fd3ff" stroke-width="3.5" stroke-linecap="round"><line x1="18" y1="43" x2="15" y2="51"/><line x1="49" y1="43" x2="46" y2="51"/></g>`,
+};
+const symbol = (typ) => ansicht === "pixel" ? pixelSymbol(typ) : `<svg viewBox="0 0 64 64" role="img" aria-label="${typ}">${SYMBOL[typ]}</svg>`;
+function wetterApp() {
+  const [erst, ...rest] = vorhersage(z), regen = (v) => `${v.mm} mm`, nacht = (n) => `<span class="${n < R.kalteNacht ? "kalt" : "matt"}">${n}°</span>`;
+  $("wetter").innerHTML = `<div class="gross">${symbol(erst.typ)}<div><div class="matt">Heute, ${erst.typ}</div><div class="grad">${erst.max}°</div><div>Nacht ${nacht(erst.min)} &nbsp; Regen ${regen(erst)}</div></div></div>
+    <div class="reihe">${rest.map((v, i) => `<div><div class="matt">${i === 0 ? "Morgen" : "Tag " + v.tag}</div>${symbol(v.typ)}<div><b>${v.max}°</b> ${nacht(v.min)}</div><div class="matt">${regen(v)}</div></div>`).join("")}</div>`;
+}
+function marktTafel() {
+  $("markt").replaceChildren(...Object.keys(R.sorten).map((n) => {
+    const p = marktpreis(z, n), g = z.gestern?.[n] ?? p, normal = R.sorten[n].erloes / R.kisten, hoch = p > g + .04, tief = p < g - .04, menge = imLager(z, n), frist = Math.min(...z.lager.filter((l) => l.sorte === n).map((l) => l.haltbar)), bald = z.lager.filter((l) => l.sorte === n && l.haltbar === frist).reduce((a, l) => a + l.kisten, 0);
+    const d = el("div", undefined, "ware"), kopf = el("div", undefined, "warenkopf"), w = el("span", undefined, "wort"), m = el("span", undefined, "messer"), i = el("i");
+    kopf.innerHTML = icon(n); i.style.width = Math.min(100, p / normal / 1.4 * 100) + "%"; i.style.background = p >= normal * .95 ? "#4c9a4f" : p >= normal * .75 ? "#c9962b" : "#c4452d"; m.append(i);
+    const preis = el("b", `${p.toFixed(2)} Fr.`), pfeil = el("span", hoch ? " ▲" : tief ? " ▼" : "", hoch ? "pfeil hoch" : "pfeil tief"); pfeil.title = hoch ? "steigt" : "fällt";
+    w.append(preis, pfeil, el("small", ansicht === "pixel" ? `${n}, normal ${normal.toFixed(2)}` : `${n} pro Kiste, normal ${normal.toFixed(2)}`), m); kopf.append(w);
+    const lager = el("div", menge ? `${ansicht === "pixel" ? "" : "Lager: "}${menge} ${menge === 1 ? "Kiste" : "Kisten"}${frist <= 1 ? `, ${bald} verderben heute Nacht!` : `, ${bald === menge ? "" : bald + " davon "}haltbar noch ${frist} Tage`}` : "Lager: leer", "lager" + (menge && frist <= 1 ? " eilig" : menge ? "" : " leer"));
+    const tun = el("div", undefined, "verkauf"), v = (k) => `+${Math.floor(verkaufswert(z, n, k))} Fr.`;
+    if (menge > 5) tun.append(arbeitsknopf("geld", "5 Kisten", v(5), () => verkaufen(z, n, 5), aufwand(z, "verkaufen")));
+    if (menge) tun.append(arbeitsknopf("geld", menge > 5 ? `Alle ${menge}` : `Alle ${menge} verkaufen`, v(menge), () => verkaufen(z, n, menge), aufwand(z, "verkaufen")));
+    if (ansicht === "pixel") d.append(pixelStand(n, menge));
+    d.append(kopf, lager, tun); return d;
+  }));
+}
+const BILD = { traktor: ["hacke", "traktor1", "traktor2", "traktor3"], bewaesserung: ["giessen", "schlauch", "sprinkler"] };
+function maschinenTafel() {
+  const teil = (art, wofuer, std) => {
+    const jetzt = R[art][z[art]], naechste = R[art][z[art] + 1], d = el("div", undefined, "maschine"), kopf = el("div", undefined, "warenkopf"); kopf.innerHTML = icon(BILD[art][z[art]]);
+    const w = el("span", jetzt.name, "wort"); w.append(el("small", `${wofuer}: ${jetzt.std ? std(jetzt.std) : "kostet keine Zeit"}${jetzt.diesel ? `, Diesel ${jetzt.diesel} Fr.` : ""}`)); kopf.append(w); d.append(kopf);
+    if (naechste) d.append(knopf(BILD[art][z[art] + 1], `${naechste.name} kaufen`, `${naechste.preis} Fr., dann ${naechste.std ? std(naechste.std) : "keine Zeit mehr"}`, () => maschineKaufen(z, art), z.geld < naechste.preis));
+    return d;
+  }, std = (n) => `${n} Std. pro Feld`;
+  $("maschinen").replaceChildren(el("h2", "Maschinen"), teil("traktor", "Säen, ernten", std), teil("bewaesserung", "Giessen", std));
+}
+function feldKarte(f, i) {
+  const k = el("section", undefined, "karte"), tun = el("div", undefined, "tun");
+  if (!f.gekauft) { k.classList.add("fremd"); tun.append(knopf("feld", "Feld kaufen", `${naechsterPreis(z)} Fr.`, () => feldKaufen(z, i), z.geld < naechsterPreis(z))); k.append(el("h2", `Feld ${i + 1}`), el("div", "Gehört dir noch nicht", "klein"), tun); return k; }
+  k.append(el("h2", `Feld ${i + 1}: ${f.sorte ?? "leer"}`));
+  if (f.gewaechshaus) k.append(el("div", "Mit Gewächshaus", "klein"));
+  const muede = Object.entries(f.muede).filter(([, m]) => m > 0);
+  if (muede.length) k.append(el("div", "Boden müde: " + muede.map(([n, m]) => `${n} −${m} %`).join(", "), "muede"));
+  const wasser = Math.round(f.wasser); k.append(balken("Wasser", wasser, wasser, wasser < 20 ? "#c4452d" : "#3b82b8"));
+  if (f.sorte) {
+    const s = R.sorten[f.sorte];
+    k.append(...gesundheitsBalken(f));
+    k.append(balken("Reife", f.alter / s.tage * 100, reif(f) ? "reif" : `${f.alter}/${s.tage}`, "#c9962b"));
+    k.append(...warnungen(z, f).map((w) => el("div", w, "warnung")));
+    if (reif(f)) tun.append(arbeitsknopf("ernten", "Ernten", `${kisten(f)} Kisten${aufwand(z, "ernten").geld ? `, Diesel ${aufwand(z, "ernten").geld} Fr.` : " ins Lager"}`, () => ernten(z, i), aufwand(z, "ernten")));
+  } else for (const [n, s] of Object.entries(R.sorten)) tun.append(arbeitsknopf(n, `${n} säen`, `${aufwand(z, "saeen", n).geld} Fr., ${s.tage} Tage → ${Math.floor(verkaufswert(z, n, kisten(f, n, 100), false))} Fr.`, () => saeen(z, i, n), aufwand(z, "saeen", n)));
+  if (f.kaefer) k.append(el("div", `Marienkäfer noch ${f.kaefer} ${f.kaefer === 1 ? "Nacht" : "Nächte"}`, "klein"));
+  if (f.gespritzt) k.append(el("div", `Gespritzt: bringt am Markt ${R.pestizid.abschlag} % weniger`, "klein"));
+  const regen = regenhinweis(z, f); if (regen) tun.append(el("div", regen, "hinweis"));
+  tun.append(arbeitsknopf("giessen", "Giessen", `${R.giessen.preis} Fr., +${R.giessen.wasser} Wasser`, () => giessen(z, i), aufwand(z, "giessen"), f.wasser >= 100));
+  if (f.laeuse) {
+    tun.append(arbeitsknopf("spritzen", "Pestizid", `${R.pestizid.geld} Fr., wirkt sofort`, () => spritzen(z, i), aufwand(z, "spritzen")));
+    tun.append(arbeitsknopf("raeumen", "Feld räumen", "alles ausreissen", () => feldRaeumen(z, i), aufwand(z, "raeumen")));
+  }
+  if (f.sorte && !f.kaefer) tun.append(arbeitsknopf("kaefer", "Marienkäfer", `${R.kaefer.geld} Fr., fressen Läuse`, () => kaeferAussetzen(z, i), aufwand(z, "kaefer")));
+  if (!f.gewaechshaus) tun.append(arbeitsknopf("haus", "Gewächshaus", `${R.gewaechshaus} Fr.`, () => gewaechshausKaufen(z, i), aufwand(z, "bauen")));
+  k.append(tun); return k;
+}
+function zeigen() {
+  wetterApp(); marktTafel(); maschinenTafel();
+  $("tag").textContent = `${z.tag} / ${R.tage}`;
+  $("geld").textContent = `${z.geld} Fr.`;
+  const voll = R.stunden; $("zeit").textContent = `${uhrzeit(z)} Uhr`; $("zeitrest").textContent = z.stunden ? `noch ${z.stunden} Std. bis Feierabend` : "Feierabend";
+  // Die Sonne wandert mit jeder Arbeit weiter, von 6 bis 18 Uhr.
+  const weg = (voll - z.stunden) / voll * 100; $("uhr").children[0].style.width = weg + "%"; $("uhr").children[1].style.left = weg + "%"; $("uhr").classList.toggle("abends", z.stunden <= 2); $("uhr").style.setProperty("--schritte", voll);
+beschriften($("weiter"), "nacht", "Tag beenden"); beschriften($("warten"), "warten", `${Math.min(3, z.stunden) || 3} Std. warten`); $("warten").disabled = !!z.ende || !z.stunden; $("weiter").disabled = !!z.ende;
+  $("seed").textContent = `Partie ${z.seed}. ${R.fixkosten ? `Pro Tag kostet der Hof ${R.fixkosten} Fr. ` : ""}In Nächten unter ${R.kalteNacht} °C wächst ohne Gewächshaus nichts, unter ${R.frost.unter} °C gibt es Frostschaden.`;
+  $("ende").hidden = !z.ende; $("ende").textContent = z.ende === "pleite" ? `Pleite an Tag ${z.tag}.` : `Geschafft! 100 Tage, am Schluss ${z.geld} Fr. in der Kasse.`;
+  $("felder").replaceChildren(...z.felder.map(feldKarte));
+  $("log").replaceChildren(...z.log.slice(-60).reverse().map((l) => el("li", l.text, l.art)));
+  if (ansicht === "pixel") pixelZeigen();
+}
+// Beendet den Tag: Die restlichen Stunden vergehen, dann die Nacht. Gibt zurück, was die Pixel-Ansicht zum Abspielen braucht.
+function tagesende() {
+  const rahmen = { wetter: z.plan[z.tag - 1].echt, regenAb: z.regenAb[z.tag - 1] }, von = R.stunden - z.stunden, frueh = structuredClone(z.felder); vergehen(z, z.stunden);
+  const abend = structuredClone(z.felder); nachtVergeht(z);
+  return [...(von < R.stunden ? [{ art: "tag", von, felder: frueh, nachher: abend, ...rahmen }] : []), { art: "nacht", felder: abend, nachher: structuredClone(z.felder), ...rahmen }];
+}
+$("weiter").onclick = () => { pixelZeit(tagesende()); zeigen(); };
+$("warten").onclick = () => { vergehen(z, 3); zeigen(); };
+$("neu").onclick = () => { z = neuesSpiel(z.seed + 1); pixelNeu(); zeigen(); };
+$("nochmal").onclick = () => { z = neuesSpiel(z.seed); pixelNeu(); zeigen(); };
+</script>
+
+<script id="pixel">
+// ===== Pixel-Art-Ansicht: zeigt denselben Spielstand z wie der Simulator und verändert ihn nie selbst. =====
+const B = 512, H = 288, HORIZONT = 84, DUNKEL = "#33223b";
+const leinwand = $("leinwand"), schirm = leinwand.getContext("2d");
+let g = schirm; // worauf gerade gemalt wird
+const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const PLOTS = [0, 1, 2, 3, 4, 5].map((i) => ({ x: 146 + (i % 3) * 120, y: i < 3 ? 120 : 208, w: 110, h: 56 }));
+
+// ---------- Werkzeug zum Malen ----------
+function r(k, farbe, x, y, w = 1, h = 1) { k.fillStyle = farbe; k.fillRect(Math.round(x), Math.round(y), w, h); }
+function scheibe(k, farbe, cx, cy, rx, ry = rx) { cx = Math.round(cx); cy = Math.round(cy); for (let y = -ry; y <= ry; y++) { const b = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry + .5)))); r(k, farbe, cx - b, cy + y, 2 * b + 1, 1); } }
+function flaeche(b, h) { const c = document.createElement("canvas"); c.width = b; c.height = h; return c; }
+const rgb = (f) => [1, 3, 5].map((i) => parseInt(f.slice(i, i + 2), 16));
+function mix(a, b, t) { const p = rgb(a), q = rgb(b); t = Math.max(0, Math.min(1, t)); return "#" + p.map((v, i) => Math.round(v + (q[i] - v) * t).toString(16).padStart(2, "0")).join(""); }
+const vorrat = new Map();
+function figur(name, zeilen, pal) {
+  if (!vorrat.has(name)) { const c = flaeche(Math.max(...zeilen.map((z) => z.length)), zeilen.length), k = c.getContext("2d"); zeilen.forEach((z, y) => { for (let x = 0; x < z.length; x++) if (pal[z[x]]) r(k, pal[z[x]], x, y); }); vorrat.set(name, c); }
+  return vorrat.get(name);
+}
+// Kleine Pixelschrift: pro Zeile drei Bits
+const ZEICHEN = { 0: "75557", 1: "26227", 2: "71747", 3: "71717", 4: "55711", 5: "74717", 6: "74757", 7: "71222", 8: "75757", 9: "75717", "+": "02720", "−": "00700", F: "74644", r: "00644", ".": "00002" };
+function schrift(k, text, x, y, farbe, rand) {
+  const malen = (f, dx, dy) => [...text].forEach((c, n) => { const s = ZEICHEN[c]; if (s) [...s].forEach((v, j) => { for (let b = 0; b < 3; b++) if (+v & (4 >> b)) r(k, f, x + n * 4 + b + dx, y + j + dy); }); });
+  if (rand) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) malen(rand, a, b);
+  malen(farbe, 0, 0);
+}
+
+// ---------- Pflanzen ----------
+const GRUEN = { g: "#4f9a3c", G: "#2f6f35", l: "#86c84b", L: "#c8ec7c", b: "#7b5733", r: "#dd3c38", R: "#ff9377", u: "#9cc04a", k: "#d19c58", K: "#f3cf94", w: "#fff6ea", y: "#ffd45e", e: "#4a2f26", m: "#a9794f", M: "#cfa06c" };
+const ZUSTAND = {
+  gesund: GRUEN,
+  trocken: { ...GRUEN, g: "#a8923f", G: "#7c6a33", l: "#c9b25a", L: "#dccb7e", r: "#b5503c", R: "#d58a68", u: "#b9a552", w: "#e8d9b8" },
+  nass: { ...GRUEN, g: "#b3b440", G: "#85832f", l: "#ddd860", L: "#f3ee98", r: "#c9564a", u: "#cfcf62" },
+  frost: { ...GRUEN, g: "#7fb1bb", G: "#4f7f92", l: "#c5e6ee", L: "#f4fdff", r: "#a65a78", R: "#e2b6cc", u: "#bfe0da", k: "#a9a7b5", K: "#dfe6ee" },
+  laeuse: { ...GRUEN, g: "#9a8f6a", G: "#6b5f52", l: "#bcae84", L: "#d2c7a0", r: "#9c5a62", R: "#c08a8a", u: "#a89c78" },
+  ueberreif: { ...GRUEN, g: "#8a7f3a", G: "#62552b", l: "#a89a4d", L: "#bdae63", r: "#7a4029", R: "#a3643f", u: "#7a6a34", k: "#8a6238", K: "#ad8452", w: "#c9b48c" },
+};
+const PFLANZEN = {
+  saat: ["..MM..", ".mMMm.", "eemmee"],
+  keim: ["l...L", ".l.l.", "..g..", "..g.."],
+  Salat: [["..lLl..", ".lLLLl.", "glLlLlg", ".GgggG."], ["...lLl...", "..lLLLl..", ".lLlLlLl.", "glLLlLLlg", ".gGlllGg.", "..GGGGG.."],
+    ["....lLLl....", "..llLLLLll..", ".glLLllLLlg.", "gllLlLLlLllg", "glLllLLllLlg", "gGllLllLllGg", ".gGgllllgGg.", "..GGggggGG..", "...GGGGGG..."]],
+  Kartoffeln: [["..lg.l..", ".lLggLl.", "glgGgglg", "..gGGg.."], ["...lg.ll..", ".llLgglLl.", "glgglLgglg", ".gGglggGgG", "gGggGggGGg", ".GG.GG.GG."],
+    ["....ww......", "..gwyywgg...", ".gLlwwgllg..", "gllgglLlggG.", ".ggllgglggG.", "gGgggGgggGG.", ".GGgGGGgGG..", "..kkG..kkG..", ".kKKk.kKKk..", "..kk...kk..."]],
+  Tomaten: [["...l...", "..lLg..", ".lgbgl.", "..gbG..", ".glbgG.", "...b..."], ["....lg....", "..lLglg...", ".ugglguug.", ".uugbguuG.", "..glbglG..", ".uuggbgug.", ".guugbGuG.", "..gGbgGG..", "....b....."],
+    ["....gg.....", "...glLg....", "..gLllgg...", ".grrglgrrg.", ".rRrrgrRrr.", "..rrglgrrG.", ".gglgGlgG..", "ggrrglgrrgG", "grRrrgrRrrG", ".grrgGgrrG.", "..gGgbgGG..", "....bbG....", ".....b....."]],
+};
+function pflanzenBild(f, zustand) {
+  const a = f.alter / R.sorten[f.sorte].tage, s = a < .12 ? "saat" : a < .3 ? "keim" : a < .62 ? 0 : a < 1 ? 1 : 2;
+  return typeof s === "string" ? figur(s + zustand, PFLANZEN[s], ZUSTAND[zustand]) : figur(f.sorte + s + zustand, PFLANZEN[f.sorte][s], ZUSTAND[zustand]);
+}
+// Feste, zufällig wirkende Reihenfolge, in der die 24 Pflanzen eines Feldes Schaden zeigen
+const FOLGE = PLOTS.map((_, i) => { const q = wuerfel(77 + i * 13), l = [...Array(24).keys()]; for (let n = 23; n > 0; n--) { const m = Math.floor(q() * (n + 1)); [l[n], l[m]] = [l[m], l[n]]; } const rang = []; l.forEach((p, n) => { rang[p] = n; }); return rang; });
+function zustandVon(f, rang) { let n = 0; for (const art of ["trocken", "nass", "frost", "ueberreif", "laeuse"]) { if (f.schaeden[art] > 0) { n += Math.max(1, Math.round(f.schaeden[art] * .24)); if (rang < n) return art; } } return "gesund"; }
+
+// ---------- Landschaft (steht still) ----------
+const land = flaeche(B, H), h = land.getContext("2d");
+function baum(x, y, n, obst, nadel) {
+  h.globalAlpha = .25; scheibe(h, "#24402a", x + 2, y + 1, n, 3); h.globalAlpha = 1;
+  r(h, DUNKEL, x - 3, y - 10, 7, 11); r(h, "#8a5a3c", x - 2, y - 10, 5, 10); r(h, "#b07c50", x - 2, y - 10, 2, 10);
+  if (nadel) { for (let s = 0; s < 3; s++) for (let j = 0; j < 11; j++) { const b = Math.round((j + 2) * (.55 + s * .16)), yy = y - 10 - n * 1.5 + s * 8 + j; r(h, DUNKEL, x - b - 1, yy, b * 2 + 3, 1); r(h, "#2c6a4a", x - b, yy, b * 2 + 1, 1); r(h, "#4c9460", x - b, yy, Math.max(1, b - 1), 1); } return; }
+  const k = y - 8 - n; scheibe(h, DUNKEL, x, k, n + 1, n); scheibe(h, "#2d6b38", x, k, n, n - 1); scheibe(h, "#418f3f", x - 1, k - 2, n - 2, n - 3); scheibe(h, "#62b04b", x - 3, k - 4, n - 6, n - 7);
+  const q = wuerfel(x * 17 + y); for (let i = 0; i < n * 2; i++) { const a = q() * 6.28, d = q() * (n - 3); r(h, q() > .5 ? "#93d364" : "#2d6b38", x + Math.cos(a) * d, k + Math.sin(a) * d, 2, 1); }
+  if (obst) for (let i = 0; i < 8; i++) { const a = q() * 6.28, d = q() * (n - 4), ax = x + Math.cos(a) * d, ay = k + Math.sin(a) * d; r(h, "#b92a36", ax, ay, 3, 3); r(h, "#ff8a6b", ax, ay, 1, 1); }
+}
+function weg(x, y, w, hh) { const q = wuerfel(x * 31 + y + 5); r(h, "#b58a57", x, y, w, hh); r(h, "#dab57d", x + 1, y + 1, w - 2, hh - 2); for (let i = 0; i < w * hh / 20; i++) r(h, q() > .5 ? "#c79d66" : "#ecce9a", x + 2 + q() * (w - 5), y + 2 + q() * (hh - 4), 2, 1); }
+function ziegel(x, y, w, hh, a, b, hell) { r(h, DUNKEL, x - 1, y - 1, w + 2, hh + 2); r(h, a, x, y, w, hh); for (let j = 0; j < hh; j += 4) { r(h, b, x, y + j + 3, w, 1); for (let i = (j / 4) % 2 ? 1 : 4; i < w; i += 7) r(h, b, x + i, y + j, 1, 3); } r(h, hell, x, y, w, 2); }
+function blume(x, y, f) { r(h, "#2f6f35", x + 1, y + 2, 1, 3); r(h, f, x, y, 3, 3); r(h, "#ffe9a0", x + 1, y + 1); }
+const BLUETEN = ["#f7a8c4", "#fff6da", "#ffd45e", "#b48be0", "#ef6a5a"];
+(function landschaft() {
+  // Hügel
+  for (let x = 0; x < B; x++) {
+    const fern = Math.round(54 + 9 * Math.sin(x * .013 + 1) + 5 * Math.sin(x * .031)), nah = Math.round(70 + 6 * Math.sin(x * .018 + 4) + 3 * Math.sin(x * .05));
+    r(h, "#8fb9a8", x, fern, 1, 60); r(h, "#a9cdb6", x, fern, 1, 2); r(h, "#6ba35c", x, nah, 1, 60); r(h, "#8cc46c", x, nah, 1, 2);
+  }
+  let q = wuerfel(21);
+  for (let i = 0; i < 46; i++) { const x = q() * B, y = 62 + q() * 8; scheibe(h, "#5f927f", x, y, 3, 2); r(h, "#7db199", x - 1, y - 2, 2, 1); }
+  for (let i = 0; i < 5; i++) { const x = 140 + i * 80; for (let j = 0; j < 4; j++) r(h, j % 2 ? "#c9c66a" : "#a9b956", x + j * 7, 77 + (i % 2) * 2, 6, 5); }
+  // Wiese
+  r(h, "#79b953", 0, HORIZONT, B, H - HORIZONT); r(h, "#93cf66", 0, HORIZONT, B, 1);
+  q = wuerfel(7);
+  for (let i = 0; i < 110; i++) scheibe(h, q() > .5 ? "#82c35c" : "#70b04c", q() * B, HORIZONT + 8 + q() * 200, 8 + Math.floor(q() * 18), 3 + Math.floor(q() * 5));
+  r(h, "#93cf66", 0, HORIZONT, B, 1);
+  for (let i = 0; i < 900; i++) { const x = q() * B, y = HORIZONT + 3 + q() * 198, f = q() > .5 ? "#5c9c42" : "#a0d971"; r(h, f, x, y, 1, 2); r(h, f, x + 2, y + 1, 1, 1); }
+  for (let i = 0; i < 46; i++) blume(q() * B, HORIZONT + 8 + q() * 190, BLUETEN[Math.floor(q() * 5)]);
+  // Wege
+  weg(130, 104, 13, 184); weg(258, 112, 7, 176); weg(378, 112, 7, 176); weg(498, 112, 8, 176); weg(130, 183, 376, 22); weg(130, 270, 376, 14); weg(56, 146, 78, 13);
+  // Scheune am Horizont
+  baum(398, 92, 11); baum(486, 94, 13); baum(503, 98, 11, false, true); baum(300, 92, 10, false, true); baum(284, 95, 12); baum(166, 93, 10); baum(184, 95, 11, false, true); baum(222, 93, 12, true);
+  const sx = 416, sy = 56; r(h, DUNKEL, sx - 1, sy + 12, 52, 31); r(h, "#b8433d", sx, sy + 13, 50, 29); for (let i = 3; i < 50; i += 5) r(h, "#98343a", sx + i, sy + 13, 1, 29);
+  r(h, "#fff2d4", sx + 15, sy + 22, 20, 20); r(h, "#8f3136", sx + 17, sy + 24, 16, 18); for (let i = 0; i < 16; i++) { r(h, "#fff2d4", sx + 17 + i, sy + 24 + i, 2, 1); r(h, "#fff2d4", sx + 31 - i, sy + 24 + i, 2, 1); }
+  for (let j = 0; j < 14; j++) { const b = 14 + j; r(h, DUNKEL, sx + 25 - b - 1, sy - 1 + j, b * 2 + 2, 1); r(h, j < 2 ? "#a5a8ba" : j % 4 === 3 ? "#5f6079" : "#7d7f96", sx + 25 - b, sy - 1 + j, b * 2, 1); }
+  r(h, DUNKEL, sx + 53, sy + 2, 14, 41); r(h, "#c9ccd8", sx + 54, sy + 3, 12, 39); r(h, "#eef0f5", sx + 55, sy + 3, 3, 39); for (let j = 8; j < 40; j += 8) r(h, "#9ea3b5", sx + 54, sy + j, 12, 1); scheibe(h, DUNKEL, sx + 60, sy + 2, 7, 5); scheibe(h, "#8f93a8", sx + 60, sy + 2, 6, 4);
+  // Turm der Windmühle
+  for (let j = 0; j < 36; j++) { const b = 6 + Math.floor(j / 8); r(h, DUNKEL, 342 - b - 1, 60 + j, b * 2 + 3, 1); r(h, "#f1e3c6", 342 - b, 60 + j, b * 2 + 1, 1); r(h, "#cfb993", 342 + b - 2, 60 + j, 3, 1); } r(h, DUNKEL, 339, 84, 7, 12); r(h, "#7a4630", 340, 85, 5, 11); r(h, "#5a8fa5", 340, 70, 4, 5);
+  for (let j = 0; j < 9; j++) { r(h, DUNKEL, 342 - j - 1, 52 + j, j * 2 + 3, 1); r(h, "#a23a3b", 342 - j, 52 + j, j * 2 + 1, 1); }
+  // Zaun
+  for (let x = 146; x < 506; x += 12) { r(h, DUNKEL, x - 1, 97, 5, 11); r(h, "#dca066", x, 98, 3, 9); r(h, "#f7d09a", x, 98, 1, 9); if (x + 12 < 506) { r(h, "#b87a4a", x + 4, 100, 7, 2); r(h, "#94603f", x + 4, 104, 7, 1); } }
+  // Wohnhaus
+  baum(8, 112, 15, true); baum(119, 100, 12);
+  const x = 22, y = 60; h.globalAlpha = .22; r(h, "#24402a", x + 2, y + 84, 88, 5); h.globalAlpha = 1;
+  r(h, DUNKEL, x + 60, y - 10, 13, 20); r(h, "#a58d88", x + 61, y - 9, 11, 18); r(h, "#cbb7ae", x + 61, y - 9, 11, 3); r(h, "#85706f", x + 61, y - 2, 11, 1);
+  r(h, DUNKEL, x + 3, y + 36, 78, 50); r(h, "#f6e6c3", x + 4, y + 37, 76, 48); r(h, "#d8bf95", x + 4, y + 37, 76, 4); r(h, "#a5928a", x + 4, y + 79, 76, 6); for (let i = 0; i < 76; i += 9) r(h, "#857370", x + 4 + i, y + 79, 1, 6);
+  for (const i of [4, 28, 53, 77]) { r(h, "#8d5a3b", x + i, y + 37, 3, 43); r(h, "#b07c50", x + i, y + 37, 1, 43); } r(h, "#8d5a3b", x + 4, y + 57, 24, 2); r(h, "#8d5a3b", x + 56, y + 57, 22, 2);
+  r(h, DUNKEL, x + 33, y + 49, 18, 36); r(h, "#2f7180", x + 34, y + 50, 16, 35); r(h, "#4f98a3", x + 35, y + 51, 6, 33); r(h, "#8fd3e6", x + 38, y + 54, 8, 7); r(h, "#ffd45e", x + 46, y + 68, 2, 3); r(h, "#b9aaa3", x + 31, y + 85, 22, 3);
+  for (const i of [10, 60]) { r(h, DUNKEL, x + i, y + 43, 15, 14); r(h, "#fff6da", x + i + 1, y + 44, 13, 12); r(h, "#79c4dd", x + i + 2, y + 45, 5, 10); r(h, "#79c4dd", x + i + 8, y + 45, 5, 10); r(h, "#d6f4f7", x + i + 2, y + 45, 2, 4); r(h, "#8d5a3b", x + i - 1, y + 58, 17, 4); for (let k = 0; k < 6; k++) { r(h, "#418f3f", x + i + k * 3 - 1, y + 57, 2, 2); r(h, BLUETEN[(k + 1) % 5], x + i + k * 3 - 1, y + 55, 2, 2); } }
+  ziegel(x - 2, y, 88, 38, "#cf5446", "#a5383b", "#f08a6c");
+  for (let j = 0; j < 13; j++) { r(h, DUNKEL, x + 41 - j - 2, y + 9 + j, j * 2 + 5, 1); r(h, "#cf5446", x + 41 - j - 1, y + 9 + j, j * 2 + 3, 1); } for (let j = 4; j < 22; j++) { const b = Math.min(9, j - 2); r(h, "#f6e6c3", x + 41 - b + 1, y + 10 + j, b * 2 - 1, 1); } r(h, DUNKEL, x + 37, y + 19, 9, 10); r(h, "#79c4dd", x + 38, y + 20, 7, 8); r(h, "#fff6da", x + 41, y + 20, 1, 8);
+  for (let i = 0; i < 9; i++) if (i < 3 || i > 5) { scheibe(h, "#2f6f35", x + 6 + i * 9, y + 88, 4, 3); r(h, BLUETEN[i % 5], x + 4 + i * 9, y + 85, 2, 2); r(h, BLUETEN[(i + 2) % 5], x + 8 + i * 9, y + 87, 2, 2); }
+  // Brunnen
+  r(h, DUNKEL, 93, 168, 28, 20); r(h, "#a8a3ad", 94, 172, 26, 15); for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) r(h, "#807b88", 94 + i * 7 + (j % 2) * 3, 173 + j * 5, 1, 4); r(h, "#cfcbd3", 94, 169, 26, 3); r(h, "#2f7fa8", 97, 170, 20, 2);
+  r(h, DUNKEL, 94, 150, 3, 19); r(h, DUNKEL, 117, 150, 3, 19); ziegel(90, 143, 34, 10, "#b87a4a", "#94603f", "#dca066"); r(h, "#e8dcc0", 106, 154, 1, 8); r(h, DUNKEL, 103, 161, 7, 6); r(h, "#94603f", 104, 162, 5, 4);
+  // Strohballen und Fass
+  for (const [a, b] of [[4, 166], [18, 166], [11, 157]]) { r(h, DUNKEL, a, b, 15, 11); r(h, "#e3b84f", a + 1, b + 1, 13, 9); r(h, "#ffe08a", a + 1, b + 1, 13, 2); r(h, "#b98d3a", a + 5, b + 1, 1, 9); r(h, "#b98d3a", a + 10, b + 1, 1, 9); }
+  // Teich
+  scheibe(h, "#5c9c42", 60, 236, 47, 27); scheibe(h, "#d9bf86", 60, 235, 45, 25); scheibe(h, "#2a77a3", 60, 236, 41, 21); scheibe(h, "#419fca", 60, 239, 38, 17); scheibe(h, "#68c0de", 55, 242, 25, 9);
+  for (const [a, b, c] of [[34, 230, 1], [82, 246, 0], [72, 226, 1]]) { scheibe(h, "#2f6f35", a, b, 6, 3); scheibe(h, "#62b04b", a, b - 1, 5, 2); if (c) { scheibe(h, "#f7a8c4", a + 1, b - 3, 2, 1); r(h, "#fff0f5", a + 1, b - 4, 1, 1); } }
+  for (const a of [14, 18, 23, 99, 104]) { const b = 222 + (a % 4) * 2; r(h, "#357a35", a, b - 8, 1, 18); r(h, DUNKEL, a - 1, b - 14, 3, 8); r(h, "#8a5336", a - 1, b - 13, 2, 6); }
+  for (const [a, b] of [[30, 259], [46, 262], [92, 256]]) { scheibe(h, "#807b88", a, b, 5, 3); scheibe(h, "#b3aeb8", a - 1, b - 1, 3, 1); }
+  baum(12, 218, 12, false, true);
+})();
+// Land, das einem noch nicht gehört
+const brach = PLOTS.map((p, i) => { const c = flaeche(p.w, p.h), k = c.getContext("2d"), q = wuerfel(300 + i); r(k, "#8fa64f", 0, 0, p.w, p.h); r(k, "#86b152", 1, 1, p.w - 2, p.h - 2); for (let n = 0; n < 260; n++) r(k, ["#6d9c45", "#a9b85c", "#75a84a", "#c2bd6b"][Math.floor(q() * 4)], 2 + q() * (p.w - 5), 2 + q() * (p.h - 7), 1, 2 + Math.floor(q() * 3)); for (let n = 0; n < 6; n++) { const x = 8 + q() * 92, y = 9 + q() * 38; scheibe(k, "#77727f", x, y, 4, 2); scheibe(k, "#aaa5b0", x - 1, y - 1, 2, 1); } for (let n = 0; n < 9; n++) { const x = 4 + q() * 98, y = 4 + q() * 44; r(k, BLUETEN[n % 5], x, y, 2, 2); } return c; });
+function erde(i, wasser) {
+  const s = Math.round(wasser / 8), name = `erde${i}-${s}`; if (vorrat.has(name)) return vorrat.get(name);
+  const p = PLOTS[i], c = flaeche(p.w, p.h), k = c.getContext("2d"), t = s / 12.5, q = wuerfel(500 + i), mittel = mix("#b98a55", "#694230", t), hell = mix("#d3a66c", "#86583d", t), tief = mix("#94683f", "#4c2f26", t);
+  r(k, mix("#6f4a30", "#3d2721", t), 0, 0, p.w, p.h); r(k, mittel, 1, 1, p.w - 2, p.h - 2);
+  for (let j = 0; j < 3; j++) { r(k, hell, 1, 8 + j * 18, p.w - 2, 4); r(k, tief, 1, 16 + j * 18, p.w - 2, 3); }
+  for (let n = 0; n < 130; n++) r(k, q() > .5 ? hell : tief, 2 + q() * (p.w - 5), 2 + q() * (p.h - 4), 2, 1);
+  if (wasser < 20) for (let n = 0; n < 16; n++) { const x = 4 + q() * 96, y = 4 + q() * 44; r(k, "#6f4a30", x, y, 5, 1); r(k, "#6f4a30", x + 4, y + 1, 1, 3); r(k, "#6f4a30", x + 5, y + 4, 3, 1); }
+  vorrat.set(name, c); return c;
+}
+
+// ---------- Bewegte Teile ----------
+const KLEID = { o: DUNKEL, h: "#f3cb62", H: "#c99435", s: "#f4bd92", b: "#3f6fb0", B: "#2c5490", w: "#fff6ea", r: "#d94f4a", c: "#5a3a2c" };
+const OBEN = ["....oooo....", "...ohhhho...", "..ohhhhhho..", "ohhrrrrrrhho", "oHHHHHHHHHHo", "..ossssoso..", "..ossssoso..", "...osssso...", "..orbrrbro..", ".osrbbbbrso.", ".osobbbboso.", "..oobbbboo.."];
+const BEINE = [["...obBBbo...", "...oco.oco.."], ["...obBBbo...", "..oco...oco."], ["...obBBbo...", "....ocoo...."]];
+const LACK = [null, ["#e2453c", "#ff8a6b", "#a2303a"], ["#46a04f", "#8fd07a", "#2d7038"], ["#8054c4", "#b591ea", "#553492"]];
+function traktorMalen(k, x, y, stufe, t, rechts) {
+  const [farbe, hell, dunkel] = LACK[stufe], monster = stufe === 3, hoch = monster ? -4 : 0; x = Math.round(x); y = Math.round(y);
+  const p = (f, a, b, w, hh) => r(k, f, rechts ? x + a : x + 30 - a - w, y + b, w, hh), rad = (a, b, n) => { const cx = rechts ? x + a : x + 30 - a; scheibe(k, DUNKEL, cx, y + b, n); scheibe(k, "#5a4a5e", cx, y + b, n - 1); scheibe(k, "#ffd45e", cx, y + b, Math.max(1, n - 4)); const w = t * 7; r(k, DUNKEL, cx + Math.cos(w) * (n - 2), y + b + Math.sin(w) * (n - 2), 2, 2); };
+  p(DUNKEL, 4, hoch, 13, 13); p("#a9def0", 6, hoch + 2, 9, 9); p("#e4f8fb", 6, hoch + 2, 3, 4); p(farbe, 4, hoch, 13, 2); p("#f4bd92", 9, hoch + 5, 4, 4); p("#f3cb62", 8, hoch + 3, 6, 2); p("#3f6fb0", 8, hoch + 9, 6, 2);
+  p(DUNKEL, 2, hoch + 10, 28, 10); p(farbe, 3, hoch + 11, 26, 7); p(hell, 16, hoch + 11, 12, 2); p(dunkel, 3, hoch + 16, 26, 2); p("#ffe27a", 27, hoch + 13, 2, 2); p(DUNKEL, 22, hoch + 4, 3, 7); p("#8a8798", 23, hoch + 5, 1, 6); if (monster) { p(DUNKEL, 18, hoch + 3, 3, 8); p("#8a8798", 19, hoch + 4, 1, 6); }
+  const hinten = [0, 6, 7, 9][stufe], vorn = [0, 4, 5, 8][stufe]; rad(8, 23 - hinten, hinten); rad(25, 23 - vorn, vorn);
+}
+const bauer = { x: 86, y: 152, weg: [], rechts: true, geht: false };
+let auftraege = [], wirkung = [];
+const ZUHAUSE = [86, 152];
+function wegZu(x, y) { if (Math.abs(bauer.y - y) < 3) return [[x, y]]; const gasse = [136, 261, 381, 501].reduce((a, b) => Math.abs(b - x) + Math.abs(b - bauer.x) * .5 < Math.abs(a - x) + Math.abs(a - bauer.x) * .5 ? b : a); return [[gasse, bauer.y], [gasse, y], [x, y]]; }
+function bauerBewegen(d) {
+  const a = auftraege[0];
+  if (a && !a.unterwegs) { const p = PLOTS[a.feld]; bauer.weg = wegZu(p.x + 46, p.y + p.h + 12); a.unterwegs = true; }
+  const ziel = bauer.weg[0]; bauer.geht = !!ziel;
+  if (ziel) { const dx = ziel[0] - bauer.x, dy = ziel[1] - bauer.y, l = Math.hypot(dx, dy), s = (auftraege.length ? 330 : 90) * d; if (dx) bauer.rechts = dx > 0; if (l <= s) { [bauer.x, bauer.y] = ziel; bauer.weg.shift(); } else { bauer.x += dx / l * s; bauer.y += dy / l * s; } return; }
+  if (a) { a.t = (a.t ?? 0) + d; if (a.t > (auftraege.length > 2 ? .25 : .7)) auftraege.shift(); }
+}
+const aufTraktor = () => z.traktor > 0 && auftraege[0] && !bauer.weg.length && (auftraege[0].art === "saeen" || auftraege[0].art === "ernten");
+function traktorSzene(t) {
+  if (!z.traktor) return;
+  if (!aufTraktor()) { g.globalAlpha = .25; r(g, "#1b1424", 97, 283, 31, 3); g.globalAlpha = 1; traktorMalen(g, 97, 262, z.traktor, 0, true); return; }
+  const a = auftraege[0], p = PLOTS[a.feld], q = Math.min(1, (a.t ?? 0) / .7), bahn = Math.min(2, Math.floor(q * 3)), s = q * 3 - bahn, re = bahn % 2 === 0;
+  traktorMalen(g, p.x - 2 + (re ? s : 1 - s) * 84, p.y - 8 + bahn * 17, z.traktor, t, re);
+}
+function bauerMalen(t) {
+  if (aufTraktor()) return;
+  const x = Math.round(bauer.x) - 6, f = bauer.geht ? 1 + Math.floor(t * 9) % 2 : 0, y = Math.round(bauer.y) - 14 - (f === 1 ? 1 : 0), bildchen = figur("bauer" + f, OBEN.concat(BEINE[f]), KLEID);
+  g.globalAlpha = .28; scheibe(g, "#1b1424", x + 6, bauer.y, 6, 1); g.globalAlpha = 1;
+  g.save(); if (!bauer.rechts) { g.translate(x * 2 + 12, 0); g.scale(-1, 1); } g.drawImage(bildchen, x, y); g.restore();
+  const a = auftraege[0];
+  if (a && !bauer.weg.length && a.art === "giessen") { r(g, DUNKEL, x + 11, y + 4, 8, 7); r(g, "#8fa3b8", x + 12, y + 5, 6, 5); r(g, "#dbe6ee", x + 12, y + 5, 2, 2); r(g, DUNKEL, x + 18, y + 3, 4, 2); }
+}
+function wirkungenMalen(d) {
+  const a = auftraege[0];
+  if (a && !bauer.weg.length) { const p = PLOTS[a.feld], q = a.t ?? 0; if (a.art === "giessen") for (let i = 0; i < 70; i++) { const n = (q * 2.4 + i * .618) % 1; r(g, i % 3 ? "#8fdcf2" : "#e4f8fb", p.x + 3 + (i * 37) % 104, p.y - 8 + n * (14 + (i * 13) % 46), 1, 3); } if (a.art === "spritzen") for (let i = 0; i < 60; i++) { const n = (q * 1.6 + i * .37) % 1; g.globalAlpha = .7 * (1 - n); scheibe(g, i % 2 ? "#d9f07a" : "#b6d84c", p.x + 4 + (i * 37) % 102, p.y + 2 + (i * 23) % 50 - n * 5, 1 + Math.floor(n * 3)); } g.globalAlpha = 1; if (a.art === "saeen" || a.art === "bauen") for (let i = 0; i < 40; i++) { const n = Math.min(1, q * 1.8); g.globalAlpha = 1 - n; scheibe(g, a.art === "bauen" ? "#f1e9e4" : "#c79d66", p.x + 4 + (i * 37) % 102, p.y + 6 + (i * 19) % 46 - n * 9, 1 + Math.floor(n * 3)); } g.globalAlpha = 1; }
+  wirkung = wirkung.filter((w) => (w.t += d) < 1.5);
+  for (const w of wirkung) { const p = w.feld === null ? { x: 12, y: 150, w: 100 } : PLOTS[w.feld]; g.globalAlpha = Math.min(1, (1.5 - w.t) * 2.5); schrift(g, w.text, p.x + p.w / 2 - w.text.length * 2, Math.round(p.y + 14 - w.t * 18 - w.platz * 8), w.gut ? "#ffe27a" : "#ffffff", DUNKEL); g.globalAlpha = 1; }
+}
+let logStand = z.log.length;
+function ereignisse() {
+  const neu = z.log.slice(logStand); logStand = z.log.length; let platz = 0;
+  for (const { text } of neu) {
+    const verkauft = text.match(/verkauft, (\+\d+) Fr/), kiste = text.match(/^Feld (\d): \S+ geerntet, (\d+)/);
+    if (verkauft) { wirkung.push({ feld: null, text: verkauft[1], gut: true, t: 0, platz: platz++ }); continue; }
+    if (kiste) { wirkung.push({ feld: kiste[1] - 1, text: "+" + kiste[2], gut: false, t: 0, platz: platz++ }); if (!ruhig) { auftraege.push({ feld: kiste[1] - 1, art: "ernten" }); if (auftraege.length > 4) auftraege.splice(1, 1); } continue; }
+    const m = text.match(/^Feld (\d)(?: gekauft|:)(.*?)(?:([+−]\d+) Fr\.)$/); if (!m) continue;
+    const art = /gegossen/.test(text) ? "giessen" : /gesät/.test(text) ? "saeen" : /gespritzt/.test(text) ? "spritzen" : "bauen", feld = m[1] - 1;
+    wirkung.push({ feld, text: m[3], gut: m[3][0] === "+", t: 0, platz: platz++ });
+    if (!ruhig) { auftraege.push({ feld, art }); if (auftraege.length > 4) auftraege.splice(1, 1); }
+  }
+}
+
+// ---------- Himmel und Licht ----------
+// Tageszeit: 0 Morgen, 1 Abend, 1.5 Mitternacht, 2 wieder Morgen
+const LICHT = [
+  [0, ["#7db3dc", "#b4d3de", "#f6d7b0", "#ffe3a3"], "#ffedd6"], [.25, ["#4b9ce0", "#6fb7ee", "#9fd4f4", "#d6f0fb"], "#ffffff"], [.72, ["#4b9ce0", "#6fb7ee", "#a6d4ec", "#e6eed8"], "#fffaf0"],
+  [1, ["#5c5fa6", "#a570a2", "#ee8d70", "#ffc870"], "#ffc9a0"], [1.22, ["#151b40", "#1f2955", "#2f3c70", "#4a5990"], "#5d68b4"], [1.78, ["#151b40", "#1f2955", "#33427a", "#5a6aa0"], "#5d68b4"], [2, ["#7db3dc", "#b4d3de", "#f6d7b0", "#ffe3a3"], "#ffedd6"],
+];
+function lichtUm(u) { let i = 0; while (i < LICHT.length - 2 && u > LICHT[i + 1][0]) i++; const [a, p, f] = LICHT[i], [b, q, e] = LICHT[i + 1], t = (u - a) / (b - a); return { himmel: p.map((c, n) => mix(c, q[n], t)), ton: mix(f, e, t) }; }
+const luft = { wolken: .25, grau: 0, regen: 0 };
+const WETTERBILD = { "sonnig": [.12, 0, 0], "leicht bewölkt": [.45, .05, 0], "bewölkt": [.9, .45, 0], "Regen": [1, .75, 1], "Gewitter": [1, .95, 1] };
+// Tageszeit für den Himmel: 6 Uhr geht die Sonne auf, 18 Uhr steht sie tief.
+const himmelszeit = (stunde) => .03 + stunde / R.stunden * .92;
+let stundeJetzt = 0; // gleitet der echten Uhr nach
+let ablauf = [], gewaehlt = null, uhr = 0, vorherT = 0, laeuft = false;
+function wolke(x, y, n, farbe, schatten) { for (const [a, b, c] of [[0, 0, 7], [9, -4, 9], [20, -2, 8], [29, 1, 5]]) scheibe(g, schatten, x + a * n, y + b * n + 2, Math.round(c * n), Math.round(c * n * .7)); for (const [a, b, c] of [[0, 0, 7], [9, -4, 9], [20, -2, 8], [29, 1, 5]]) scheibe(g, farbe, x + a * n, y + b * n, Math.round(c * n), Math.round(c * n * .62)); }
+function himmelMalen(u, t) {
+  const { himmel } = lichtUm(u), grau = luft.grau, f = himmel.map((c) => mix(c, u > 1.15 && u < 1.85 ? "#2a3148" : "#76848f", grau * .95)), nacht = Math.max(0, Math.min(1, Math.min((u - 1.08) / .14, (1.94 - u) / .14)));
+  for (let y = 0; y < 88; y++) { const s = y / 88 * 3, i = Math.min(2, Math.floor(s)), rest = s - i, stufe = Math.floor(rest * 5) / 5; r(g, mix(f[i], f[i + 1], stufe), 0, y, B, 1); if (rest * 5 % 1 > .6) for (let x = y % 2 * 2; x < B; x += 4) r(g, mix(f[i], f[i + 1], stufe + .2), x, y, 2, 1); }
+  if (nacht > 0) { const q = wuerfel(5); for (let i = 0; i < 90; i++) { const x = q() * B, y = q() * 66; g.globalAlpha = nacht * (1 - grau) * (.45 + .55 * Math.sin(t * 2 + i) ** 2); r(g, i % 7 ? "#ffffff" : "#ffe9a0", x, y, i % 9 ? 1 : 2, 1); } g.globalAlpha = 1; }
+  // Sonne und Mond ziehen im Bogen
+  const tag = u <= 1.1 ? u : u > 1.9 ? u - 2 : null;
+  if (tag !== null) { const x = 150 + (tag + .05) * 320, y = 62 - Math.sin(Math.max(0, Math.min(1, (tag + .08) / 1.12)) * Math.PI) * 42, farbe = tag < .2 || tag > .8 ? "#ffd27a" : "#fff0a0"; g.globalAlpha = Math.max(0, 1 - grau * 1.4) * .22; scheibe(g, farbe, x, y, 19); scheibe(g, farbe, x, y, 14); g.globalAlpha = Math.max(0, 1 - grau * 1.35); scheibe(g, farbe, x, y, 9); scheibe(g, "#fffbe0", x - 2, y - 2, 5); g.globalAlpha = 1; }
+  if (u > 1.1 && u < 1.95) { const m = (u - 1.1) / .85, x = 160 + m * 300, y = 60 - Math.sin(m * Math.PI) * 44; g.globalAlpha = 1 - grau * .6; scheibe(g, "#f6f1d5", x, y, 8); scheibe(g, "#d9d3b4", x + 2, y + 2, 2); scheibe(g, "#d9d3b4", x - 3, y - 1, 1); g.globalAlpha = 1; }
+  const hell = mix(mix("#ffffff", himmel[2], .35), "#7f8b9c", grau * .8), dunkel = mix(hell, himmel[0], .35);
+  for (let i = 0; i < 11; i++) if (i < luft.wolken * 11) wolke(((i * 127 + t * (3 + i % 3)) % 620) - 60, 14 + (i * 23) % 40, .75 + (i % 3) * .3, hell, dunkel);
+}
+function gewaechshausMalen(p) {
+  const oben = p.y - 11; g.globalAlpha = .16; r(g, "#e6fbff", p.x - 2, oben + 12, p.w + 4, p.h - 1); g.globalAlpha = .42; r(g, "#d6f3f7", p.x - 2, oben, p.w + 4, 12);
+  g.globalAlpha = .5; for (const s of [14, 52, 88]) for (let j = 0; j < 22; j++) r(g, "#ffffff", p.x + s + 10 - j / 2, p.y + 10 + j, 2, 1); g.globalAlpha = 1;
+  r(g, "#5f7f8a", p.x - 3, oben - 1, p.w + 6, 1); r(g, "#f4ffff", p.x - 3, oben, p.w + 6, 2); r(g, "#f4ffff", p.x - 3, oben + 12, p.w + 6, 1); r(g, "#9dbcc4", p.x - 3, oben + 13, p.w + 6, 1);
+  for (let x = 0; x <= p.w + 3; x += 19) { const s = Math.min(x, p.w + 3); r(g, "#f4ffff", p.x - 2 + s, oben, 1, p.h + 11); } r(g, "#5f7f8a", p.x - 3, p.y + p.h, p.w + 6, 1); r(g, "#b9d3d9", p.x - 3, p.y + p.h - 2, p.w + 6, 2);
+}
+function blase(x, y, t, malen) { y += Math.floor(t * 2.5) % 2; r(g, DUNKEL, x, y, 13, 13); r(g, "#fffaf0", x + 1, y + 1, 11, 11); r(g, DUNKEL, x + 5, y + 13, 3, 2); r(g, "#fffaf0", x + 6, y + 12, 1, 2); malen(x + 1, y + 1); }
+function feldMalen(i, f, wasser, t, still) {
+  const p = PLOTS[i];
+  if (!f.gekauft) { g.drawImage(brach[i], p.x, p.y); const preis = String(naechsterPreis(z)), x = p.x + 38, y = p.y + 16; r(g, DUNKEL, x + 15, y + 14, 5, 17); r(g, "#94603f", x + 16, y + 14, 3, 16); r(g, DUNKEL, x - 1, y - 1, 37, 17); r(g, "#dca066", x, y, 35, 15); r(g, "#f7d09a", x, y, 35, 2); r(g, "#b87a4a", x, y + 13, 35, 2); schrift(g, preis + " Fr.", x + 18 - (preis.length + 4) * 2, y + 5, "#5a2f28"); return; }
+  g.drawImage(erde(i, wasser), p.x, p.y);
+  if (wasser > 92) for (let n = 0; n < 6; n++) { const x = p.x + 10 + n * 17, y = p.y + 14 + (n * 18) % 54 - 1; scheibe(g, "#5fb0d0", x, Math.min(y, p.y + 52), 5, 1); r(g, "#c8eef7", x - 2 + Math.floor(t * 2 + n) % 3, Math.min(y, p.y + 52), 2, 1); }
+  if (f.sorte) for (let n = 0; n < 24; n++) {
+    if (FOLGE[(i + 3) % 6][n] < Math.round(f.muede[f.sorte] * .24)) continue; // müder Boden: lückige Reihen
+    const art = zustandVon(f, FOLGE[i][n]), b = pflanzenBild(f, art), matt = art === "trocken" || art === "ueberreif" || wasser < 20, hoch = b.height - (matt && b.height > 5 ? 2 : 0), wind = !matt && b.height > 7 && Math.sin(t * 1.6 + n * .7 + i) > .8 ? 1 : 0;
+    const x = Math.round(p.x + 8 + (n % 8) * 13.4 - b.width / 2 + wind), y = p.y + 17 + Math.floor(n / 8) * 18 - hoch;
+    g.globalAlpha = .22; r(g, "#1b1424", x + 1, y + hoch - 1, b.width, 2); g.globalAlpha = 1; g.drawImage(b, x, y, b.width, hoch);
+  }
+  if (f.laeuse) for (let n = 0; n < f.laeuse * .9; n++) { const m = FOLGE[i][n % 24], x = p.x + 5 + (m % 8) * 13.4 + (n * 7) % 9 + Math.sin(t * 1.5 + n) * 1.5, y = p.y + 6 + Math.floor(m / 8) * 18 + (n * 5) % 10; r(g, "#3f7a1c", x, y, 2, 2); r(g, n % 2 ? "#c6f04a" : "#e6ff8a", x, y, 1, 1); }
+  if (f.kaefer) for (let n = 0; n < 7; n++) { const w = t * .5 + n * 2.1, x = Math.round(p.x + 54 + Math.cos(w) * (14 + (n * 13) % 36)), y = Math.round(p.y + 26 + Math.sin(w * 1.3) * 20); r(g, DUNKEL, x - 1, y, 5, 3); r(g, DUNKEL, x, y - 1, 3, 5); r(g, "#e2342c", x, y, 3, 3); r(g, DUNKEL, x + 1, y, 1, 3); }
+  if (z.bewaesserung === 2) { const x = p.x + 54, y = p.y + 20; r(g, DUNKEL, x - 2, y - 1, 5, 11); r(g, "#9aa3b2", x - 1, y, 3, 9); r(g, "#e2453c", x - 2, y - 3, 5, 3); }
+  if (f.gewaechshaus) gewaechshausMalen(p);
+  // Wasser und Gesundheit unter dem Feld
+  const y = p.y + p.h + 4;
+  r(g, DUNKEL, p.x + 7, y - 1, 46, 6); r(g, "#5d4a58", p.x + 8, y, 44, 4); r(g, wasser < 20 ? "#e2563c" : "#4aa8e0", p.x + 8, y, Math.round(wasser * .44), 4); r(g, "#ffffff55", p.x + 8, y, Math.round(wasser * .44), 1);
+  r(g, "#4aa8e0", p.x + 2, y - 1, 1, 1); r(g, "#4aa8e0", p.x + 1, y, 3, 1); r(g, "#4aa8e0", p.x, y + 1, 5, 3); r(g, "#4aa8e0", p.x + 1, y + 4, 3, 1); r(g, "#d6f4ff", p.x + 1, y + 1, 1, 2);
+  if (f.sorte) { const x = p.x + 57; r(g, "#e2453c", x, y, 2, 2); r(g, "#e2453c", x + 3, y, 2, 2); r(g, "#e2453c", x, y + 1, 5, 2); r(g, "#e2453c", x + 1, y + 3, 3, 1); r(g, "#e2453c", x + 2, y + 4, 1, 1); r(g, DUNKEL, x + 6, y - 1, 47, 6); r(g, "#5d4a58", x + 7, y, 45, 4); let a = x + 7; for (const [n, farbe] of [[f.gesundheit, "#66b84f"], ...Object.entries(URSACHEN).map(([u, [, c]]) => [f.schaeden[u], c])]) { const b = Math.round(n * .45); if (b > 0) { r(g, farbe, a, y, b, 4); a += b; } } r(g, "#ffffff55", x + 7, y, Math.round(f.gesundheit * .45), 1); }
+  if (still || !f.sorte) return;
+  if (reif(f)) { const farbe = { Salat: "#86c84b", Kartoffeln: "#d19c58", Tomaten: "#dd3c38" }[f.sorte]; blase(p.x + p.w - 16, p.y - 15, t, (a, b) => { scheibe(g, farbe, a + 5, b + 6, 3); r(g, "#ffffff", a + 3, b + 4, 2, 1); r(g, "#2f6f35", a + 4, b + 1, 3, 2); }); for (let n = 0; n < 5; n++) if (Math.sin(t * 3 + n * 2) > .6) { const x = p.x + 8 + (n * 41) % 96, y = p.y + 4 + (n * 23) % 44; r(g, "#fff6c0", x, y - 1, 1, 3); r(g, "#fff6c0", x - 1, y, 3, 1); } }
+  if (warnungen(z, f).length) blase(p.x + p.w - (reif(f) ? 31 : 16), p.y - 15, t + .2, (a, b) => { r(g, "#d8352c", a + 4, b + 2, 3, 5); r(g, "#d8352c", a + 4, b + 8, 3, 2); });
+}
+const WARENFARBE = { Salat: ["#86c84b", "#c8ec7c"], Kartoffeln: ["#c98f4d", "#f3cf94"], Tomaten: ["#dd3c38", "#ff9377"] };
+function kistenMalen() {
+  const stapel = z.lager.flatMap((l) => Array(Math.ceil(l.kisten / 5)).fill(l.sorte)).slice(0, 9);
+  stapel.forEach((s, n) => { const x = 37 + (n % 3) * 17 + (Math.floor(n / 3) % 2) * 4, y = 172 - Math.floor(n / 3) * 8, [a, b] = WARENFARBE[s]; r(g, DUNKEL, x, y, 16, 10); r(g, "#b87a4a", x + 1, y + 3, 14, 6); r(g, "#dca066", x + 1, y + 3, 14, 1); r(g, "#94603f", x + 1, y + 6, 14, 1); for (let k = 0; k < 4; k++) { r(g, a, x + 1 + k * 3.5, y - 1 + k % 2, 4, 4); r(g, b, x + 2 + k * 3.5, y - 1 + k % 2, 1, 1); } });
+}
+function huehnerMalen(t) { for (let i = 0; i < 4; i++) { const x = Math.round(24 + i * 19 + Math.sin(t * .35 + i * 2.1) * 8), y = 186 + (i % 2) * 9, pick = Math.sin(t * 2 + i * 2) > .5, l = Math.cos(t * .35 + i * 2.1) < 0, c = figur("huhn" + pick + (i === 2), pick ? [".........", "w..wwww..", "wwwwwwww.", ".wwwwwwwr", "..wwwww.y", "...y.y..."] : [".....rr..", ".....wow.", "w..wwwwyy", "wwwwwwwr.", ".wwwwww..", "...y.y..."], { w: i === 2 ? "#c9824a" : "#fff6ea", r: "#e2453c", y: "#f0a53a", o: DUNKEL }); g.globalAlpha = .25; r(g, "#1b1424", x + 1, y + 6, 7, 1); g.globalAlpha = 1; g.save(); if (l) { g.translate(x * 2 + 9, 0); g.scale(-1, 1); } g.drawImage(c, x, y); g.restore(); } }
+
+// Die Landschaft wird getrennt gemalt und eingefärbt, damit der Himmel seine Farben behält.
+const welt = flaeche(B, H).getContext("2d"), umriss = flaeche(B, H).getContext("2d");
+function malen(d) {
+  uhr += ruhig ? 0 : d; const t = uhr;
+  let a = ablauf[0]; if (a && (a.t += d) >= a.dauer) { ablauf.shift(); a = ablauf[0]; }
+  const p = a ? a.t / a.dauer : 0, nacht = a?.art === "nacht", soll12 = R.stunden - z.stunden;
+  // Im Ablauf zieht der Himmel bis zum Abend oder Morgen durch, sonst gleitet er zur aktuellen Uhrzeit.
+  if (nacht) stundeJetzt = R.stunden; else if (a) stundeJetzt = a.von + p * (R.stunden - a.von); else stundeJetzt = ruhig || soll12 < stundeJetzt ? soll12 : Math.min(soll12, stundeJetzt + d * 4.5);
+  const u = nacht ? .95 + p * 1.08 : himmelszeit(stundeJetzt), heute = a?.wetter ?? z.plan[z.tag - 1].echt, ab = a?.regenAb ?? z.regenAb[z.tag - 1], imRegen = (stundeJetzt - ab) / R.regendauer;
+  // Vor dem Regen ziehen Wolken auf, danach lockert es auf.
+  const soll = nacht ? [.2, heute.mm ? .2 : 0] : stundeJetzt < .4 ? [.28, 0] : !heute.mm ? WETTERBILD[heute.typ] : stundeJetzt < ab - 1 ? WETTERBILD["leicht bewölkt"] : imRegen < 1 ? WETTERBILD[heute.typ] : [.6, .2], regnet = !nacht && heute.mm > 0 && imRegen > 0 && imRegen < 1;
+  const schnell = Math.min(1, d * 3); luft.wolken += (soll[0] - luft.wolken) * schnell; luft.grau += (soll[1] - luft.grau) * schnell; luft.regen += ((regnet ? 1 : 0) - luft.regen) * Math.min(1, d * 5);
+  const bild = a ? a.felder : z.felder, wasserVon = (i) => a ? a.felder[i].wasser + (a.nachher[i].wasser - a.felder[i].wasser) * p : z.felder[i].wasser, nachts = u > 1.08 && u < 1.92, still = !!a || !!z.ende;
+  bauerBewegen(d); if (a && !auftraege.length && !bauer.weg.length && (bauer.x !== ZUHAUSE[0] || bauer.y !== ZUHAUSE[1])) bauer.weg = [...wegZu(136, ZUHAUSE[1]), ZUHAUSE];
+  // Landschaft und Figuren
+  himmelMalen(u, t); g = welt; g.clearRect(0, 0, B, H); g.drawImage(land, 0, 0);
+  const w = t * .5 * (luft.regen > .3 ? 4 : 1); for (let n = 0; n < 4; n++) for (let l = 3; l < 22; l++) { const x = 342 + Math.cos(w + n * 1.571) * l, y = 64 + Math.sin(w + n * 1.571) * l; r(g, DUNKEL, x, y, 2, 2); if (l > 6) r(g, "#fff2d4", x + Math.cos(w + n * 1.571 + 1.571) * 2, y + Math.sin(w + n * 1.571 + 1.571) * 2, 2, 2); } scheibe(g, "#b98d3a", 342, 64, 2);
+  for (let i = 0; i < 9; i++) if (Math.sin(t * 1.8 + i * 1.7) > .1) r(g, "#d6f4f7", 30 + (i * 17) % 58, 228 + (i * 7) % 22, 5, 1);
+  kistenMalen();
+  if (z.bewaesserung === 1) { scheibe(g, DUNKEL, 113, 163, 5); scheibe(g, "#4f9a3c", 113, 163, 4); scheibe(g, DUNKEL, 113, 163, 2); r(g, "#86c84b", 111, 160, 3, 1); r(g, "#ffd45e", 117, 165, 4, 2); }
+  if (!nachts) huehnerMalen(t);
+  for (let i = 0; i < 3; i++) feldMalen(i, bild[i], wasserVon(i), t, still); const vorn = bauer.y > 225; if (!vorn) bauerMalen(t); for (let i = 3; i < 6; i++) feldMalen(i, bild[i], wasserVon(i), t, still); if (vorn) bauerMalen(t); traktorSzene(t);
+  if (!nachts && luft.regen < .2) for (let i = 0; i < 6; i++) { const f = bild[i]; if (f.gekauft && f.sorte !== "Kartoffeln") continue; const q = PLOTS[i], x = q.x + 55 + Math.sin(t * .6 + i * 2) * 44, y = q.y + 24 + Math.cos(t * .9 + i * 1.3) * 18, fl = Math.floor(t * 8 + i) % 2, c = i % 2 ? "#ffffff" : "#ffb84d"; r(g, c, x - (fl ? 2 : 1), y, fl ? 2 : 1, 2); r(g, c, x + 1, y, fl ? 2 : 1, 2); r(g, DUNKEL, x, y, 1, 2); }
+  // Farbton der Tageszeit, nur auf dem Land
+  umriss.clearRect(0, 0, B, H); umriss.drawImage(welt.canvas, 0, 0);
+  g.globalCompositeOperation = "multiply"; r(g, mix(lichtUm(u).ton, "#8794a8", luft.grau * .7), 0, 0, B, H); g.globalCompositeOperation = "destination-in"; g.drawImage(umriss.canvas, 0, 0); g.globalCompositeOperation = "source-over";
+  g = schirm; g.drawImage(welt.canvas, 0, 0);
+  // Fenster leuchten am Abend und in der Nacht
+  if (u > .9 && u < 1.96) { for (const [x, y, b, c] of [[84 - 50, 105, 11, 10], [84, 105, 11, 10], [60, 80, 7, 8]]) { r(g, "#ffd76a", x, y, b, c); r(g, "#fff3b8", x + 1, y + 1, 3, 3); r(g, "#8d5a3b", x + Math.floor(b / 2), y, 1, c); } if (nachts) for (const [x, y] of [[39, 110], [89, 110], [63, 84]]) for (const [n, s] of [[26, .07], [18, .1], [11, .14]]) { g.globalAlpha = s; scheibe(g, "#ffcf6a", x, y, n, Math.round(n * .75)); } g.globalAlpha = 1; }
+  for (let i = 0; i < 6; i++) { const q = (t * .2 + i / 6) % 1; g.globalAlpha = .65 * (1 - q); scheibe(g, nachts ? "#8890b8" : "#f4ece8", 88 + Math.sin(q * 5 + i) * 3 + q * 12, 48 - q * 30, 2 + Math.floor(q * 4)); } g.globalAlpha = 1;
+  // Regen, Blitz, Hitze, Frost, Glühwürmchen
+  if (luft.regen > .05) { const viel = heute.typ === "Gewitter" ? 520 : 340; g.globalAlpha = .9 * luft.regen; for (let i = 0; i < viel; i++) { const y = (i * 53 + t * 340 + (i % 7) * 31) % 300 - 8, x = ((i * 97 - y * .25) % 530 + 530) % 530; r(g, i % 3 ? "#a9d6ee" : "#e4f4fb", x, y, 1, 5); } for (let i = 0; i < 60; i++) if ((t * 5 + i * .37) % 1 < .4) { r(g, "#e4f4fb", (i * 71) % B, 92 + (i * 43) % 190, 3, 1); } g.globalAlpha = 1; }
+  if (regnet && heute.typ === "Gewitter") for (const s of [.3, .7]) { const e = imRegen - s; if (e > 0 && e < .07) { g.globalAlpha = .28 * (1 - e / .07); r(g, "#ffffff", 0, 0, B, H); g.globalAlpha = 1; let x = s < .5 ? 250 : 452; for (let y = 22; y < 78; y += 4) { x += (y * 7 + s * 50) % 11 - 5; r(g, "#fff6b0", x, y, 3, 5); } } }
+  if (!nacht && heute.max >= 30 && !heute.mm && stundeJetzt > 3 && stundeJetzt < 11) { g.globalAlpha = .35 * Math.sin((stundeJetzt - 3) / 8 * Math.PI); for (let i = 0; i < 46; i++) { const y = 280 - (t * 14 + i * 31) % 185, x = (i * 59) % B + Math.sin(t * 4 + i) * 2; r(g, "#fff6da", x, y, 1, 5); r(g, "#fff6da", x + 1, y + 5, 1, 4); } g.globalAlpha = 1; }
+  if (a && a.art === "nacht" && a.wetter.min < R.kalteNacht) { const n = Math.sin(Math.min(1, p * 1.2) * Math.PI), q = wuerfel(88), frost = a.wetter.min < R.frost.unter; g.globalAlpha = n * (frost ? .85 : .4); for (let i = 0; i < (frost ? 900 : 260); i++) r(g, i % 3 ? "#dff3ff" : "#a9cdf0", q() * B, 90 + q() * 196, frost && i % 5 === 0 ? 2 : 1, 1); if (frost) for (let i = 0; i < 40; i++) { const x = (i * 83) % B, y = 96 + (i * 47) % 180; if (Math.sin(t * 4 + i) > .5) { r(g, "#ffffff", x, y - 1, 1, 3); r(g, "#ffffff", x - 1, y, 3, 1); } } g.globalAlpha = 1; }
+  if (nachts && (a?.wetter.min ?? 20) >= R.kalteNacht) for (let i = 0; i < 30; i++) { const n = Math.sin(t * 2 + i * 1.9); if (n < 0) continue; const x = 20 + (i * 47) % 470 + Math.sin(t * .5 + i) * 7, y = 112 + (i * 31) % 160 + Math.cos(t * .6 + i) * 5; g.globalAlpha = .3 * n; r(g, "#e6ff8a", x - 1, y - 1, 4, 4); g.globalAlpha = n; r(g, "#f6ffb8", x, y, 2, 2); g.globalAlpha = 1; }
+  if (gewaehlt !== null) { const q = PLOTS[gewaehlt], s = Math.floor(t * 3) % 2; for (const [x, y, dx, dy] of [[q.x - 4 - s, q.y - 4 - s, 1, 1], [q.x + q.w + 3 + s, q.y - 4 - s, -1, 1], [q.x - 4 - s, q.y + q.h + 12 + s, 1, -1], [q.x + q.w + 3 + s, q.y + q.h + 12 + s, -1, -1]]) for (const [f, n] of [[DUNKEL, 1], ["#ffe27a", 0]]) { r(g, f, (dx > 0 ? x : x - 8) + n, y + n, 9, 2); r(g, f, x + n - (dx < 0 ? 1 : 0), (dy > 0 ? y : y - 7) + n, 2, 9); } }
+  wirkungenMalen(d);
+}
+function runde(jetzt) { if (ansicht !== "pixel") { laeuft = false; return; } const d = Math.min(.05, (jetzt - vorherT) / 1000 || 0); vorherT = jetzt; malen(d); requestAnimationFrame(runde); }
+
+// ---------- Wettersymbole in Pixeln ----------
+const pixelSymbole = {};
+pixelSymbol = (typ) => {
+  if (!pixelSymbole[typ]) { const c = flaeche(24, 22), k = c.getContext("2d"), sonne = (x, y, n) => { for (const [a, b] of [[0, -1], [1, 0], [0, 1], [-1, 0], [.72, .72], [-.72, .72], [.72, -.72], [-.72, -.72]]) r(k, "#ffb83e", x + a * (n + 3), y + b * (n + 3), 2, 2); scheibe(k, "#ffcf4a", x, y, n); scheibe(k, "#fff0a0", x - 1, y - 1, n - 3); }, wo = (x, y, f, s) => { for (const [a, b, n] of [[4, 6, 4], [10, 4, 5], [15, 6, 3]]) scheibe(k, s, x + a, y + b + 1, n, n - 1); for (const [a, b, n] of [[4, 6, 4], [10, 4, 5], [15, 6, 3]]) scheibe(k, f, x + a, y + b, n, n - 2); r(k, s, x + 1, y + 9, 17, 1); };
+    if (typ === "sonnig") sonne(11, 10, 6); if (typ === "leicht bewölkt") { sonne(8, 7, 4); wo(4, 8, "#ffffff", "#b9cfe0"); } if (typ === "bewölkt") { wo(5, 2, "#b3c3d1", "#8fa3b5"); wo(1, 8, "#ffffff", "#b9cfe0"); }
+    if (typ === "Regen" || typ === "Gewitter") { wo(2, 2, typ === "Regen" ? "#dfe8ef" : "#a9b6c6", typ === "Regen" ? "#9fb3c4" : "#76869a"); for (const x of typ === "Regen" ? [5, 10, 15] : [4, 17]) { r(k, "#7fd0ff", x + 1, 14, 2, 3); r(k, "#7fd0ff", x, 17, 2, 3); } if (typ === "Gewitter") { r(k, "#ffd84a", 11, 12, 3, 3); r(k, "#ffd84a", 9, 14, 5, 2); r(k, "#ffd84a", 10, 16, 3, 2); r(k, "#ffd84a", 9, 18, 2, 3); } }
+    pixelSymbole[typ] = c.toDataURL(); }
+  return `<img class="psymbol" src="${pixelSymbole[typ]}" alt="${typ}">`;
+};
+
+// ---------- Icons in Pixeln ----------
+const IP = { ...GRUEN, o: DUNKEL, s: "#4d8fc4", S: "#2f6b9c", h: "#a9d6f2", t: "#5bc0f0", a: "#e2ad6b", A: "#b87a4a", f: "#f7d09a", c: "#d6f3f7", C: "#5f8f9c", x: "#8a5a3e", X: "#5d3b28", q: "#ffd24a", Q: "#f2a93b", m: "#ffeeb0", H: "#9aa3b2" };
+const PIXELICONS = {
+  Tomaten: ["......gg........", ".......g..g.....", "...ggg.g.gg.....", "....gggggg......", "...orrggrrroo...", "..orRRrgrrrrro..", ".orRRRrrrrrrrro.", ".orRRrrrrrrrrro.", ".orrrrrrrrrrrro.", ".orrrrrrrrrrrro.", ".orrrrrrrrrrrro.", "..orrrrrrrrrro..", "...oorrrrrroo...", ".....oooooo....."],
+  Kartoffeln: ["................", ".......ooooo....", ".....ooKKKKkoo..", "....oKKKkkkkkko.", "....oKkkkekkkko.", "..ooookkkkkkkko.", ".oKKKkookkekkko.", "oKKkkkkkokkkko..", "oKkkekkkkooooo..", "okkkkkkkkko.....", "okkkkkekkko.....", ".okkkkkkko......", "..ooooooo......."],
+  Salat: ["................", ".....oooooo.....", "...oollLLlloo...", "..ollLLLLLLllo..", ".oglLLlLLlLLlgo.", ".ogllLLLLLLllgo.", "ogglLLlLLlLLlggo", "oggllLLllLLllggo", "oggglllLLlllgggo", ".oggggllllggggo.", ".oGggggggggggGo.", "..oGGggggggGGo..", "...ooGGGGGGoo...", ".....oooooo....."],
+  giessen: ["................", "....ooooo.......", "...oSSSSSo......", "..oSo...oSo...oo", "..oSo...oSo..oso", ".ooooooooooooso.", "osohhsssssSosso.", "osohsssssssSso.t", "osohssssssssSot.", "osohsssssssSo..t", ".oossssssssSo.t.", "..ossssssssSo..t", "..oSSSSSSSSSo...", "..ooooooooooo..."],
+  ernten: ["................", ".....oooooo.....", "...ooAAAAAAoo...", "..oAo.oo.ooAAo..", "..oAorroolloAo..", ".oooorRrollloooo", "oafffffffffffaao", ".oAaAaAaAaAaAao.", ".oaAaAaAaAaAaAo.", ".oAaAaAaAaAaAao.", "..oAaAaAaAaAao..", "..oaAaAaAaAaAo..", "...oooooooooo..."],
+  haus: [".......oo.......", ".....ooccoo.....", "...ooccCCccoo...", ".oocccCccCcccoo.", "occccCccccCcccco", "oCCCCCCCCCCCCCCo", "occcCccccccCccco", "occcCccccccCccco", "occcCccllccCccco", "olccCclgglcCclco", "oglcCccggccCcglo", "ogccCccggccCccgo", "oxxxxxxxxxxxxxxo", "oooooooooooooooo"],
+  feld: ["..oooooooooooo..", "..offffffffffo..", "..oaaaaooaaaao..", "..oaaooooooaao..", "..oaaaaooaaaao..", "..oAAAAAAAAAAo..", "..oooooooooooo..", "......oAAo......", "......oAAo......", "oooooooAAooooooo", "oxxxxxxxxxxxxxxo", "oXXXXXXXXXXXXXXo", "oxxxxxxxxxxxxxxo", "oXXXXXXXXXXXXXXo", "oooooooooooooooo"],
+  hacke: ["................", "......ooooooo...", ".....oHHHHHHHo..", ".....oooooHHHHo.", ".........oAoHHo.", "........oAAo.oo.", "........oAo.....", ".......oAAo.....", "......oAAo......", "......oAo.......", ".....oAAo.......", "....oAAo........", "...oAAo.........", "...oAo..........", "...oo..........."],
+  schlauch: ["................", "....oooooooooqq.", "...oggggggggoqqq", "..oglooooooggqq.", ".ogloggggogo.o..", ".oglogooogoo....", ".oglogoogogo....", ".oglogooogoo....", ".ogloggggogo....", "..ogloooogo.....", "..ogllllggo.....", "...ogggggo......", "....ooooo......."],
+  sprinkler: ["..t..t....t..t..", ".t..t......t..t.", "t..t...tt...t..t", "..t...oooo...t..", "......orro......", ".t...orrrro...t.", "......oooo......", ".......oHo......", ".......oHo......", ".......oHo......", ".......oHo......", "......oHHHo.....", ".gggggoHHHogggg.", "gGgGgGoooooGgGgG"],
+  kaefer: ["................", ".....oooooo.....", "....oooooooo....", "...oowoooowoo...", "..orrroooorrro..", ".orrrrroorrrrro.", ".orrorrooorrrro.", "orroorrooroorrro", "orrrrrroorrrrrro", "orrrrrroorrrrrro", ".orroorroorooro.", ".orroorroorooro.", "..orrrroorrrro..", "...oorroorroo...", ".....oooooo....."],
+  spritzen: [".....ooooo...l..", "....oHHHHHo.l..l", "....oHooooo...l.", "....oHo.....l..l", "..ooooooo.....l.", ".olLLLLLlo..l...", ".olLLLLLlo......", ".olrLLLrlo......", ".ollrLrllo......", ".olLLrLLlo......", ".ollrLrllo......", ".olrLLLrlo......", ".olLLLLLlo......", ".ogggggggo......", "..ooooooo......."],
+  raeumen: ["............oo..", "...........oAAo.", "..........oAAo..", ".........oAAo...", "........oAAo....", ".......oAAo.....", "......oAAo......", "....oooAo.......", "...oHHHoo....g..", "..oHHHHHo..g.g..", ".oHHHHHHo...gg.g", ".oHHHHHo..g..gg.", ".oHHHHo....g.g..", "..oooo....gggggg"],
+  warten: [".....oooooo.....", "...oowwwwwwoo...", "..owwwwoowwwwo..", ".owwwwwoowwwwwo.", ".owwwwwoowwwwwo.", "owwwwwwoowwwwwwo", "owwwwwwoowwwwwwo", "owwwwwwooooowwwo", "owwwwwwwoooowwwo", "owwwwwwwwwwwwwwo", ".owwwwwwwwwwwwo.", ".owwwwwwwwwwwwo.", "..owwwwwwwwwwo..", "...oowwwwwwoo...", ".....oooooo....."],
+  geld: [".....oooooo.....", "...ooQQQQQQoo...", "..oQQqqqqqqQQo..", ".oQqqmmqqqqqqQo.", ".oQqmqxxxxxqqQo.", "oQqmqqxqqqqqqqQo", "oQqqqqxqqqqqqqQo", "oQqqqqxxxxqqqqQo", "oQqqqqxqqqqqqqQo", "oQqqqqxqqqqqqqQo", ".oQqqqxqqqqqqQo.", ".oQqqqqqqqqqqQo.", "..oQQqqqqqqQQo..", "...ooQQQQQQoo...", ".....oooooo....."],
+  tag: ["................", ".......qq.......", "..q....qq....q..", "...q........q...", ".....oooooo.....", "....oqqqqqqo....", "...oqmmqqqqqo...", ".qqoqmqqqqqqoqq.", ".qqoqqqqqqqqoqq.", "...oqqqqqqQQo...", "....oqqqQQQo....", ".....oooooo.....", "...q........q...", "..q....qq....q..", ".......qq......."],
+  nacht: ["................", "......oooo......", "....oommmo......", "...ommmmo....m..", "..ommmmo........", "..ommmo...m.....", ".ommmmo.........", ".ommmmo......m..", ".ommmmmo........", ".ommmmmmoo..ooo.", "..ommmmmmmoomo..", "..oqmmmmmmmmqo..", "...oqqmmmmqqo...", "....ooqqqqoo....", "......oooo......"],
+};
+const iconBilder = {};
+pixelIcon = (name) => { if (!iconBilder[name]) { const c = flaeche(16, 16), tr = name.match(/^traktor(\d)$/); if (tr) { c.width = 34; c.height = 34; traktorMalen(c.getContext("2d"), 2, 5, +tr[1], 0, true); } else c.getContext("2d").drawImage(figur("icon" + name, PIXELICONS[name], IP), 0, Math.floor((16 - PIXELICONS[name].length) / 2)); iconBilder[name] = c.toDataURL(); } return `<img class="icon" src="${iconBilder[name]}" alt="">`; };
+
+// ---------- Marktstände ----------
+const MARKISE = { Salat: ["#58a544", "#3b7f35"], Kartoffeln: ["#c98a3d", "#99642a"], Tomaten: ["#d94f4a", "#a83239"] };
+const STANDLEUTE = { Salat: ["#8a5fb5", "#f2b98c"], Kartoffeln: ["#4f7fb5", "#c98a62"], Tomaten: ["#3f8f6a", "#f6cfa6"] };
+// Die vier Kisten auf dem Stand füllen sich mit dem, was davon im Lager liegt.
+pixelStand = (n, menge) => {
+  const c = flaeche(160, 42), k = c.getContext("2d"), [hell, dunkel] = MARKISE[n], [kleid, haut] = STANDLEUTE[n], [ware, glanz] = WARENFARBE[n];
+  r(k, "#6b4450", 5, 13, 150, 22); r(k, "#573644", 5, 13, 150, 4); for (let x = 12; x < 152; x += 14) r(k, "#7a5160", x, 17, 1, 15);
+  r(k, DUNKEL, 3, 12, 5, 38); r(k, "#b07c50", 4, 12, 3, 38); r(k, DUNKEL, 152, 12, 5, 38); r(k, "#b07c50", 153, 12, 3, 38);
+  // Verkäufer
+  r(k, DUNKEL, 73, 15, 14, 4); r(k, "#f3cb62", 74, 16, 12, 2); r(k, DUNKEL, 75, 12, 10, 4); r(k, "#f3cb62", 76, 13, 8, 3); r(k, haut, 75, 18, 10, 7); r(k, DUNKEL, 77, 20, 2, 2); r(k, DUNKEL, 81, 20, 2, 2); r(k, "#b5503c", 79, 23, 2, 1); r(k, DUNKEL, 71, 25, 18, 8); r(k, kleid, 72, 26, 16, 7); r(k, "#fff6ea", 76, 26, 8, 7);
+  // Theke
+  r(k, DUNKEL, 1, 32, 158, 10); r(k, "#dca066", 2, 33, 156, 4); r(k, "#f7d09a", 2, 33, 156, 1); r(k, "#b87a4a", 2, 37, 156, 5); for (let x = 14; x < 156; x += 18) r(k, "#94603f", x, 38, 1, 4);
+  [12, 41, 98, 127].forEach((x, i) => { const voll = Math.max(0, Math.min(6, Math.ceil(menge - i * 6))); r(k, DUNKEL, x, 25, 22, 10); r(k, "#94603f", x + 1, 26, 20, 4); for (let m = 0; m < voll; m++) { const a = x + 1 + (m % 3) * 7, b = 25 - Math.floor(m / 3) * 4; r(k, DUNKEL, a, b - 1, 7, 6); r(k, ware, a + 1, b, 5, 5); r(k, glanz, a + 1, b, 2, 2); } r(k, "#dca066", x + 1, 29, 20, 5); r(k, "#b87a4a", x + 1, 31, 20, 1); });
+  // Schild mit der Ware
+  r(k, DUNKEL, 69, 27, 22, 15); r(k, "#fff2d4", 70, 28, 20, 13); k.drawImage(figur("icon" + n, PIXELICONS[n], IP), 72, 28, 16, 13);
+  // Markise
+  r(k, DUNKEL, 0, 0, 160, 13); for (let i = 0; i < 10; i++) { const weiss = i % 2; r(k, weiss ? "#fff2d4" : hell, 1 + i * 16, 1, i === 9 ? 14 : 16, 10); r(k, weiss ? "#e0c9a4" : dunkel, 1 + i * 16, 9, i === 9 ? 14 : 16, 2); r(k, DUNKEL, 1 + i * 16, 11, 14, 5); r(k, weiss ? "#fff2d4" : hell, 2 + i * 16, 11, 12, 3); r(k, weiss ? "#e0c9a4" : dunkel, 3 + i * 16, 14, 10, 1); } r(k, "#ffffff55", 1, 1, 158, 1);
+  c.className = "stand"; c.setAttribute("aria-hidden", "true"); return c;
+};
+
+// ---------- Bedienung ----------
+const knoepfe = PLOTS.map((p, i) => { const b = el("button", undefined, "feldknopf"); Object.assign(b.style, { left: p.x / B * 100 + "%", top: (p.y - 10) / H * 100 + "%", width: p.w / B * 100 + "%", height: (p.h + 24) / H * 100 + "%" }); b.onclick = () => { gewaehlt = gewaehlt === i ? null : i; menueZeigen(); }; $("bildflaeche").append(b); return b; });
+function menueZeigen() {
+  const m = $("menue"); m.hidden = gewaehlt === null; if (gewaehlt === null) { m.replaceChildren(); return; }
+  const zu = el("button", "×", "zu"); zu.setAttribute("aria-label", "Schliessen"); zu.onclick = () => { knoepfe[gewaehlt].focus(); gewaehlt = null; menueZeigen(); };
+  m.replaceChildren(zu, feldKarte(z.felder[gewaehlt], gewaehlt));
+}
+addEventListener("keydown", (e) => { if (e.key === "Escape" && ansicht === "pixel" && gewaehlt !== null) { gewaehlt = null; menueZeigen(); } });
+pixelZeigen = () => { ereignisse(); knoepfe.forEach((b, i) => { const f = z.felder[i]; b.setAttribute("aria-label", `Feld ${i + 1}, ${!f.gekauft ? "zu kaufen" : f.sorte ?? "leer"}`); }); menueZeigen(); };
+pixelZeit = (schritte) => { ablauf = ruhig ? [] : schritte.map((s) => ({ ...s, t: 0, dauer: s.art === "tag" ? .5 + (R.stunden - s.von) * .2 : 2.2 })); };
+pixelNeu = () => { ablauf = []; auftraege = []; wirkung = []; gewaehlt = null; logStand = z.log.length; };
+function ansichtSetzen(a) {
+  ansicht = a; document.body.classList.toggle("pixel", a === "pixel"); $("szene").hidden = a !== "pixel"; $("felder").hidden = a === "pixel";
+  for (const b of document.querySelectorAll("[data-ansicht]")) b.setAttribute("aria-pressed", String(b.dataset.ansicht === a));
+  ablauf = []; logStand = z.log.length; zeigen(); if (a === "pixel" && !laeuft) { laeuft = true; vorherT = performance.now(); requestAnimationFrame(runde); }
+  try { localStorage.setItem("hof-ansicht", a); } catch { /* ohne Speicher startet immer der Simulator */ }
+}
+for (const b of document.querySelectorAll("[data-ansicht]")) b.onclick = () => ansichtSetzen(b.dataset.ansicht);
+let gemerkt = null; try { gemerkt = localStorage.getItem("hof-ansicht"); } catch { /* siehe oben */ }
+ansichtSetzen(gemerkt === "pixel" ? "pixel" : "sim");
+</script>
+<script>const LIVE = false;
+const PROTOKOLL = {"seed":1,"runden":[{"tag":1,"uhr":"06:00","ueberlegung":"Ich habe 100 Fr. und ein Feld. Ich probiere zuerst das günstigste Gemüse, Salat für 4 Fr., und giesse danach. Die Arbeit passt in die 12 Stunden.","versuch":"Wie viel Ertrag und Gewinn bringt ein Salatfeld im Verhältnis zu den Kosten?","aktionen":[{"art":"saeen","feld":1,"sorte":"Salat","warum":"Günstigster Start, Salat braucht 6 Tage bis zur Ernte","ok":false,"ergebnis":"Feld 1 gehört dir nicht."},{"art":"giessen","feld":1,"warum":"Frischgesätes braucht Wasser","ok":false,"ergebnis":"Feld 1 gehört dir nicht."}],"tagende":true,"danach":{"geld":100,"tag":2}},{"tag":2,"uhr":"06:00","ueberlegung":"Feld 1 gehört mir noch nicht, also muss ich es zuerst kaufen. Danach säe ich Salat und giesse.","notiz":"Felder muss man zuerst mit feld_kaufen erwerben, bevor man säen kann. Feld kostet 20 Fr.","aktionen":[{"art":"feld_kaufen","feld":1,"warum":"Ohne eigenes Feld kann ich nichts säen","ok":true,"ergebnis":"Feld 1 gekauft, −20 Fr."},{"art":"saeen","feld":1,"sorte":"Salat","warum":"Günstigster Start","ok":true,"ergebnis":"Feld 1: Salat gesät, −4 Fr."},{"art":"giessen","feld":1,"warum":"Frischgesätes braucht Wasser","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":75,"tag":3}},{"tag":3,"uhr":"06:00","ueberlegung":"Der Salat wächst, das Wasser steht bei 76 von 100. Ich giesse noch einmal und beobachte den Fortschritt, bevor ich Geld in weitere Felder stecke.","aktionen":[{"art":"giessen","feld":1,"warum":"Wasser vorsorglich auffrischen","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":74,"tag":4}},{"tag":4,"uhr":"06:00","ueberlegung":"Es regnet und das Wasser im Boden ist bei 81, also brauche ich heute nicht zu giessen. Ich warte auf das Wachstum des Salats.","notiz":"Regen füllt das Wasser im Boden auf; giessen bei Regen unnötig. Salat wächst etwa 1 Stufe pro Tag.","aktionen":[],"tagende":true,"danach":{"geld":74,"tag":5}},{"tag":5,"uhr":"06:00","ueberlegung":"Das Wasser ist voll, der Salat ist bei Wachstum 3 von 6. Ich warte weiter, ohne Geld auszugeben.","aktionen":[],"tagende":true,"danach":{"geld":74,"tag":6}},{"tag":6,"uhr":"06:00","ueberlegung":"Salat ist bei 4 von 6, Wasser bei 77. Ich giesse einmal, damit er bis zur Ernte genug hat.","aktionen":[{"art":"giessen","feld":1,"warum":"Wasser vor der Ernte auffrischen","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":73,"tag":7}},{"tag":7,"uhr":"06:00","ueberlegung":"Der Salat ist fast reif, Wachstum 5 von 6. Ich warte noch einen Tag.","aktionen":[],"tagende":true,"danach":{"geld":73,"tag":8}},{"tag":8,"uhr":"06:00","ueberlegung":"Der Salat sollte heute reif werden. Ich warte, bis er fertig ist, und ernte dann.","aktionen":[],"tagende":true,"danach":{"geld":73,"tag":9}},{"tag":9,"uhr":"06:00","ueberlegung":"Der Salat ist reif. Ich ernte Feld 1 und schaue, wie viele Kisten herauskommen.","versuch":"Wie viele Kisten bringt ein Salatfeld?","aktionen":[{"art":"ernten","feld":1,"warum":"Salat ist reif","ok":true,"ergebnis":"Feld 1: Salat geerntet, 10 Kisten ins Lager gebracht"}],"tagende":false,"danach":{"geld":73,"tag":9}},{"tag":9,"uhr":"12:00","ueberlegung":"Zehn Kisten Salat für 4 Fr. Saatgut sind ein gutes Geschäft. Ich verkaufe alle Kisten und säe Feld 1 gleich wieder neu an.","notiz":"Salat: 1 Feld ergibt 10 Kisten nach ca. 6 Tagen Wachstum. Saat 4 Fr., Verkauf ca. 2.10/Kiste = gutes Geschäft. Ernte kostet 6 Stunden.","aktionen":[{"art":"verkaufen","sorte":"Salat","kisten":10,"warum":"Bringt Geld, Marktpreis gerade 2.10","ok":true,"ergebnis":"10 Kisten Salat verkauft, +19 Fr."},{"art":"saeen","feld":1,"sorte":"Salat","warum":"Neuer Zyklus auf dem leeren Feld","ok":false,"ergebnis":"Zu wenig Zeit, das braucht 6 Stunden und du hast noch 5."}],"tagende":true,"danach":{"geld":92,"tag":10}},{"tag":10,"uhr":"06:00","ueberlegung":"Das Verkaufen hat geklappt, ich habe 92 Fr. Säen braucht 6 Stunden, also säe ich heute Salat neu und giesse danach mit dem Rest.","notiz":"Säen kostet 6 Std. Arbeit pro Feld, ernten auch 6 Std. Tageslimit ist 12 Std. – Arbeitszeit ist der Engpass.","aktionen":[{"art":"saeen","feld":1,"sorte":"Salat","warum":"Neuer Zyklus","ok":true,"ergebnis":"Feld 1: Salat gesät, −4 Fr."},{"art":"giessen","feld":1,"warum":"Frisch gesätes Feld braucht Wasser","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."}],"tagende":false,"danach":{"geld":87,"tag":10}},{"tag":10,"uhr":"15:00","ueberlegung":"Das Feld ist neu besät und hat 3 Stunden Restzeit. Ich beende den Tag und beobachte den Salat weiter.","aktionen":[],"tagende":true,"danach":{"geld":87,"tag":11}},{"tag":11,"uhr":"06:00","ueberlegung":"Meine Arbeitszeit ist der Engpass: Säen und Ernten kosten je 6 Stunden. Ich kaufe einen kleinen Traktor für 25 Fr. und prüfe, ob er die Arbeit verkürzt.","versuch":"Spart der Traktor Arbeitsstunden?","aktionen":[{"art":"traktor_kaufen","warum":"Testen, ob Arbeitszeit sinkt","ok":true,"ergebnis":"Kleiner Traktor gekauft, −25 Fr."}],"tagende":false,"danach":{"geld":62,"tag":11}},{"tag":11,"uhr":"06:00","ueberlegung":"Ein zweites Feld kostet 25 Fr. und bringt nach einem Zyklus etwa 20 Fr. Ich kaufe Feld 2, säe Salat und giesse, solange der Tag noch Zeit hat.","aktionen":[{"art":"feld_kaufen","feld":2,"warum":"Mehr Fläche bringt mehr Salat","ok":true,"ergebnis":"Feld 2 gekauft, −25 Fr."},{"art":"saeen","feld":2,"sorte":"Salat","warum":"Start Zyklus Feld 2","ok":true,"ergebnis":"Feld 2: Salat gesät, −4 Fr."},{"art":"giessen","feld":2,"warum":"Frisches Feld braucht Wasser","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":32,"tag":12}},{"tag":12,"uhr":"06:00","ueberlegung":"Feld 1 ist bei 63 Wasser, das ist knapp. Ich giesse es, bevor ich den Tag beende.","aktionen":[{"art":"giessen","feld":1,"warum":"Wasser sinkt, Pflanzen brauchen es","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":31,"tag":13}},{"tag":13,"uhr":"06:00","ueberlegung":"Feld 2 ist bei 57 Wasser. Ich giesse es, dann beende ich den Tag.","aktionen":[{"art":"giessen","feld":2,"warum":"Wasser sinkt","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":30,"tag":14}},{"tag":14,"uhr":"06:00","ueberlegung":"Feld 1 ist bei 50 Wasser, es braucht Wasser. Ich giesse Feld 1 und beende den Tag.","aktionen":[{"art":"giessen","feld":1,"warum":"Wasser auf 50, Salat braucht es","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":29,"tag":15}},{"tag":15,"uhr":"06:00","ueberlegung":"Feld 2 ist bei 37 Wasser, das ist zu wenig. Ich giesse beide Felder, damit der Salat bis zur Ernte durchhält.","notiz":"Giessen kostet 3 Std. pro Feld und Wasser sinkt ca. 10-15 Punkte pro Tag bei Sonne. Regen hilft.","aktionen":[{"art":"giessen","feld":2,"warum":"Wasser bei 37, dringend","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."},{"art":"giessen","feld":1,"warum":"Wasser bei 64 vor Ernte auffrischen","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":27,"tag":16}},{"tag":16,"uhr":"06:00","ueberlegung":"Feld 1 ist reif. Ich ernte, verkaufe die Kisten sofort und säe das Feld neu, das passt genau in die 12 Stunden.","aktionen":[{"art":"ernten","feld":1,"warum":"Salat ist reif","ok":true,"ergebnis":"Feld 1: Salat geerntet, 7 Kisten ins Lager gebracht"},{"art":"verkaufen","sorte":"Salat","kisten":10,"warum":"Geld sichern, Preis 2.04","ok":true,"ergebnis":"7 Kisten Salat verkauft, +14 Fr."},{"art":"saeen","feld":1,"sorte":"Salat","warum":"Neuer Zyklus","ok":true,"ergebnis":"Feld 1: Salat gesät, −4 Fr."}],"tagende":true,"danach":{"geld":37,"tag":17}},{"tag":17,"uhr":"06:00","ueberlegung":"Feld 2 ist reif. Ich ernte, verkaufe und säe neu, damit das Feld nicht leer liegt. Feld 1 giesse ich morgen.","aktionen":[{"art":"ernten","feld":2,"warum":"Salat ist reif","ok":true,"ergebnis":"Feld 2: Salat geerntet, 10 Kisten ins Lager gebracht"},{"art":"verkaufen","sorte":"Salat","kisten":10,"warum":"Geld sichern","ok":true,"ergebnis":"10 Kisten Salat verkauft, +20 Fr."},{"art":"saeen","feld":2,"sorte":"Salat","warum":"Neuer Zyklus","ok":true,"ergebnis":"Feld 2: Salat gesät, −4 Fr."}],"tagende":true,"danach":{"geld":53,"tag":18}},{"tag":18,"uhr":"06:00","ueberlegung":"Beide Felder sind fast ausgetrocknet, die Pflanzen hängen. Ich giesse beide Felder sofort. Dazu probiere ich die Bewässerung, die den Schlauch ersetzt, damit ich mir künftig Giessarbeit spare.","notiz":"Trockenheit führt zu schlaffen Pflanzen und Wachstumsverlust. Wasser unter ~40 vermeiden. Im Sommer täglich giessen oder Bewässerung.","aktionen":[{"art":"giessen","feld":2,"warum":"Wasser bei 0, Rettung","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."},{"art":"giessen","feld":1,"warum":"Wasser bei 11, Rettung","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."},{"art":"bewaesserung_kaufen","warum":"Versuch: spart künftig Giessstunden","ok":true,"ergebnis":"Schlauch gekauft, −10 Fr."}],"tagende":true,"danach":{"geld":41,"tag":19}},{"tag":19,"uhr":"06:00","ueberlegung":"Der Schlauch ist gekauft. Ich schaue morgen, ob er das Wasser selbst hält. Auf Feld 1 sind Läuse, dagegen hilft ein Marienkäfer für 5 Fr. Ich setze ihn morgen ein.","aktionen":[{"art":"marienkaefer_aussetzen","feld":1,"warum":"Gegen die kleinen grünen Punkte (Blattläuse)","ok":true,"ergebnis":"Feld 1: Marienkäfer ausgesetzt, −5 Fr."}],"tagende":true,"danach":{"geld":36,"tag":20}},{"tag":20,"uhr":"06:00","ueberlegung":"Der Schlauch hält das Wasser nicht selbst. Beide Felder sind bei 0 und die Pflanzen hängen. Ich giesse beide Felder jetzt, mehr geht heute nicht.","notiz":"Bewässerung (Schlauch 10 Fr.) hat das Giessen NICHT automatisiert. Hitze (30+ °C) lässt Wasser pro Tag stark sinken, Salat stirbt bei 0.","aktionen":[{"art":"giessen","feld":1,"warum":"Wasser bei 0","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."},{"art":"giessen","feld":2,"warum":"Wasser bei 0","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":34,"tag":21}},{"tag":21,"uhr":"06:00","ueberlegung":"Feld 2 ist eingegangen. Ich teste Kartoffeln, die vielleicht besser mit Hitze zurechtkommen. Feld 1 muss ich giessen, damit es nicht auch eingeht.","notiz":"Salat in Hitze (30+ °C) verliert Wasser schnell und stirbt. Kartoffeln testen.","aktionen":[{"art":"giessen","feld":1,"warum":"Wasser bei 9, Rettung","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."},{"art":"saeen","feld":2,"sorte":"Kartoffeln","warum":"Versuch: Kartoffeln in der Hitze","ok":true,"ergebnis":"Feld 2: Kartoffeln gesät, −8 Fr."}],"tagende":true,"danach":{"geld":25,"tag":22}},{"tag":22,"uhr":"06:00","ueberlegung":"Beide Felder sind trocken, Feld 2 bei 5 Wasser. Ich giesse beide, damit der Salat und die Kartoffeln nicht eingehen.","aktionen":[{"art":"giessen","feld":2,"warum":"Wasser bei 5, Kartoffeln retten","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."},{"art":"giessen","feld":1,"warum":"Wasser bei 23","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":23,"tag":23}},{"tag":23,"uhr":"06:00","ueberlegung":"Beide Felder liegen bei rund 30 bis 36 Wasser. Ich giesse beide, damit sie durch die Hitze kommen.","aktionen":[{"art":"giessen","feld":1,"warum":"Wasser bei 36","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."},{"art":"giessen","feld":2,"warum":"Wasser bei 29","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":21,"tag":24}},{"tag":24,"uhr":"06:00","ueberlegung":"Feld 1 ist fast reif und bei 40 Wasser, Feld 2 bei 47. Ich giesse beide noch einmal, damit die Ernte gelingt.","aktionen":[{"art":"giessen","feld":1,"warum":"Wasser bei 40 vor Ernte","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."},{"art":"giessen","feld":2,"warum":"Wasser halten","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":19,"tag":25}},{"tag":25,"uhr":"06:00","ueberlegung":"Feld 1 ist reif. Ich ernte und verkaufe. Danach säe ich Kartoffeln statt Salat, weil Salat in der Hitze schnell eingeht.","notiz":"Kartoffeln halten Wasser besser als Salat. Salat in Hitze unbrauchbar.","aktionen":[{"art":"ernten","feld":1,"warum":"Salat ist reif","ok":true,"ergebnis":"Feld 1: Salat geerntet, 2 Kisten ins Lager gebracht"},{"art":"verkaufen","sorte":"Salat","kisten":10,"warum":"Geld sichern","ok":true,"ergebnis":"2 Kisten Salat verkauft, +4 Fr."},{"art":"saeen","feld":1,"sorte":"Kartoffeln","warum":"Kartoffeln kommen besser mit Hitze klar","ok":true,"ergebnis":"Feld 1: Kartoffeln gesät, −8 Fr."}],"tagende":true,"danach":{"geld":15,"tag":26}},{"tag":26,"uhr":"06:00","ueberlegung":"Feld 1 ist bei 43 Wasser, Feld 2 bei 59. Ich giesse Feld 1 und Feld 2, damit die Kartoffeln gut wachsen.","aktionen":[{"art":"giessen","feld":1,"warum":"Wasser bei 43","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."},{"art":"giessen","feld":2,"warum":"Wasser halten","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":13,"tag":27}},{"tag":27,"uhr":"06:00","ueberlegung":"Die Kartoffeln sehen gesund aus und das Wasser ist bei 69 und 77. Heute gibt es keine Arbeit, die Geld bringt. Ich beende den Tag.","aktionen":[],"tagende":true,"danach":{"geld":13,"tag":28}},{"tag":28,"uhr":"06:00","ueberlegung":"Wasser liegt bei 51 und 58, das reicht für ein paar Tage. Ich giesse Feld 1 vorsorglich und beende den Tag.","aktionen":[{"art":"giessen","feld":1,"warum":"Wasser auf 51, vorsorglich","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":12,"tag":29}},{"tag":29,"uhr":"06:00","ueberlegung":"Feld 1 ist jetzt überwässert, die Blätter werden gelb und matschig. Ich giesse dort nicht mehr. Feld 2 ist bei 100 und gesund, also lasse ich beide stehen und beende den Tag.","notiz":"Zu viel Wasser (100) schadet: Blätter gelb und matschig. Ziel ca. 50-80.","aktionen":[],"tagende":true,"danach":{"geld":12,"tag":30}},{"tag":30,"uhr":"06:00","ueberlegung":"Beide Felder haben viel Wasser, kein Giessen nötig. Ich warte weiter bis zur Kartoffelernte.","aktionen":[],"tagende":true,"danach":{"geld":12,"tag":31}},{"tag":31,"uhr":"06:00","ueberlegung":"Die Felder haben genug Wasser, ich warte weiter auf das Wachstum der Kartoffeln.","aktionen":[],"tagende":true,"danach":{"geld":12,"tag":32}},{"tag":32,"uhr":"06:00","ueberlegung":"Das Wasser ist bei 57 und es regnet viel. Ich warte weiter, Kartoffeln wachsen.","aktionen":[],"tagende":true,"danach":{"geld":12,"tag":33}},{"tag":33,"uhr":"06:00","ueberlegung":"Wasser liegt bei 47 auf beiden Feldern. Ich giesse Feld 2, das bald reif ist, und warte dann weiter.","aktionen":[{"art":"giessen","feld":2,"warum":"Wasser bei 47 vor Ernte","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":11,"tag":34}},{"tag":34,"uhr":"06:00","ueberlegung":"Beide Felder stehen jetzt bei 100 Wasser, also kein Giessen. Ich warte, bis die Kartoffeln reif sind.","aktionen":[],"tagende":true,"danach":{"geld":11,"tag":35}},{"tag":35,"uhr":"06:00","ueberlegung":"Feld 2 hat Läuse, bei 11 Fr. kann ich nur einen Marienkäfer für 5 Fr. setzen. Das Wasser ist hoch genug, ich setze den Marienkäfer auf Feld 2.","aktionen":[{"art":"marienkaefer_aussetzen","feld":2,"warum":"Gegen Läuse auf Feld 2","ok":true,"ergebnis":"Feld 2: Marienkäfer ausgesetzt, −5 Fr."}],"tagende":true,"danach":{"geld":6,"tag":36}},{"tag":36,"uhr":"06:00","ueberlegung":"Feld 2 ist fast reif, Wachstum 11 von 12. Ich warte einen Tag.","aktionen":[],"tagende":true,"danach":{"geld":6,"tag":37}},{"tag":37,"uhr":"06:00","ueberlegung":"Feld 2 ist reif. Ich ernte, verkaufe und säe Kartoffeln neu, sobald ich das Geld dafür habe.","aktionen":[{"art":"ernten","feld":2,"warum":"Kartoffeln sind reif","ok":true,"ergebnis":"Feld 2: Kartoffeln geerntet, 9 Kisten ins Lager gebracht"},{"art":"verkaufen","sorte":"Kartoffeln","kisten":10,"warum":"Geld sichern","ok":true,"ergebnis":"9 Kisten Kartoffeln verkauft, +47 Fr."},{"art":"saeen","feld":2,"sorte":"Kartoffeln","warum":"Neuer Zyklus","ok":true,"ergebnis":"Feld 2: Kartoffeln gesät, −8 Fr."}],"tagende":true,"danach":{"geld":45,"tag":38}},{"tag":38,"uhr":"06:00","ueberlegung":"Kartoffeln bringen gutes Geld, 9 Kisten gaben 47 Fr. Die Wasserwerte sind gut, ich warte den Tag ab.","notiz":"Kartoffeln: 9 Kisten à ca. 5.2 Fr. = ca. 47 Fr. pro Feld; Saat 8 Fr. Viel besser als Salat in Hitze.","aktionen":[],"tagende":true,"danach":{"geld":45,"tag":39}},{"tag":39,"uhr":"06:00","ueberlegung":"Beide Felder liegen bei rund 52 Wasser. Ich giesse beide, damit die Kartoffeln bis zur Ernte durchkommen.","aktionen":[{"art":"giessen","feld":1,"warum":"Wasser bei 52 vor Ernte","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."},{"art":"giessen","feld":2,"warum":"Wasser bei 53","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":43,"tag":40}},{"tag":40,"uhr":"06:00","ueberlegung":"Feld 1 ist reif. Ich ernte, verkaufe und säe Kartoffeln neu.","aktionen":[{"art":"ernten","feld":1,"warum":"Kartoffeln sind reif","ok":true,"ergebnis":"Feld 1: Kartoffeln geerntet, 9 Kisten ins Lager gebracht"},{"art":"verkaufen","sorte":"Kartoffeln","kisten":10,"warum":"Geld sichern","ok":true,"ergebnis":"9 Kisten Kartoffeln verkauft, +53 Fr."},{"art":"saeen","feld":1,"sorte":"Kartoffeln","warum":"Neuer Zyklus","ok":true,"ergebnis":"Feld 1: Kartoffeln gesät, −8 Fr."}],"tagende":true,"danach":{"geld":88,"tag":41}},{"tag":41,"uhr":"06:00","ueberlegung":"Ich habe 88 Fr. Beide Kartoffelfelder haben gutes Wasser. Mehr Felder würden die Giessarbeit überlasten, deshalb halte ich zwei Felder und beende den Tag.","notiz":"Arbeitszeit reicht nur für ca. 2 Felder (Ernten/Säen 6h je, Giessen 3h je). Hitze verlangt Giessen alle 2-3 Tage.","aktionen":[],"tagende":true,"danach":{"geld":88,"tag":42}},{"tag":42,"uhr":"06:00","ueberlegung":"Beide Felder liegen bei rund 53 Wasser. Ich giesse beide, dann ist der Tag voll und ich beende ihn.","aktionen":[{"art":"giessen","feld":1,"warum":"Wasser bei 54","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."},{"art":"giessen","feld":2,"warum":"Wasser bei 53","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":86,"tag":43}},{"tag":43,"uhr":"06:00","ueberlegung":"Das Wasser ist gut bei 82 und 83, und Regen kommt bald. Ich warte den Tag ab.","aktionen":[],"tagende":true,"danach":{"geld":86,"tag":44}},{"tag":44,"uhr":"06:00","ueberlegung":"Kartoffeln bringen jetzt über 6 Fr. pro Kiste, und mein Geld liegt ungenutzt herum. Ich kaufe ein drittes Feld, säe Kartoffeln und giesse es. Die anderen Felder sind bei 61 Wasser und brauchen morgen Giessen.","aktionen":[{"art":"feld_kaufen","feld":3,"warum":"Mehr Kartoffelfläche","ok":true,"ergebnis":"Feld 3 gekauft, −30 Fr."},{"art":"saeen","feld":3,"sorte":"Kartoffeln","warum":"Neuer Kartoffelzyklus","ok":true,"ergebnis":"Feld 3: Kartoffeln gesät, −8 Fr."},{"art":"giessen","feld":3,"warum":"Frisch gesätes Feld braucht Wasser","ok":true,"ergebnis":"Feld 3 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":47,"tag":45}},{"tag":45,"uhr":"06:00","ueberlegung":"Alle drei Felder sind gut bewässert, es regnet. Ich warte ab.","aktionen":[],"tagende":true,"danach":{"geld":47,"tag":46}},{"tag":46,"uhr":"06:00","ueberlegung":"Das Wasser ist bei 86 auf allen Feldern, es reicht. Ich warte weiter.","aktionen":[],"tagende":true,"danach":{"geld":47,"tag":47}},{"tag":47,"uhr":"06:00","ueberlegung":"Alle Felder sind voll bewässert. Ich warte weiter.","aktionen":[],"tagende":true,"danach":{"geld":47,"tag":48}},{"tag":48,"uhr":"06:00","ueberlegung":"Das Wasser sinkt auf 82, es wird wieder warm. Ich schaue, ob ich alle Felder heute giessen kann, bevor die Hitze kommt. Ich giesse Feld 1 und 2, weil sie fast reif sind.","aktionen":[{"art":"giessen","feld":1,"warum":"Vorsorge vor Hitze","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."},{"art":"giessen","feld":2,"warum":"Vorsorge, fast reif","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":45,"tag":49}},{"tag":49,"uhr":"06:00","ueberlegung":"Feld 3 liegt bei 57 Wasser, das ist knapp. Ich giesse Feld 3, damit es nicht in die Hitze fällt.","aktionen":[{"art":"giessen","feld":3,"warum":"Wasser bei 57","ok":true,"ergebnis":"Feld 3 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":44,"tag":50}},{"tag":50,"uhr":"06:00","ueberlegung":"Feld 1 und 2 stehen bei 54 und 55 Wasser. Ich giesse beide, damit sie bis zur Ernte durchhalten.","aktionen":[{"art":"giessen","feld":1,"warum":"Wasser bei 54","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."},{"art":"giessen","feld":2,"warum":"Wasser bei 55, fast reif","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":42,"tag":51}},{"tag":51,"uhr":"06:00","ueberlegung":"Feld 2 ist reif. Ich ernte, verkaufe die Kartoffeln und säe neu.","aktionen":[{"art":"ernten","feld":2,"warum":"Kartoffeln sind reif","ok":true,"ergebnis":"Feld 2: Kartoffeln geerntet, 7 Kisten ins Lager gebracht"},{"art":"verkaufen","sorte":"Kartoffeln","kisten":10,"warum":"Geld sichern","ok":true,"ergebnis":"7 Kisten Kartoffeln verkauft, +38 Fr."},{"art":"saeen","feld":2,"sorte":"Kartoffeln","warum":"Neuer Zyklus","ok":true,"ergebnis":"Feld 2: Kartoffeln gesät, −8 Fr."}],"tagende":true,"danach":{"geld":72,"tag":52}},{"tag":52,"uhr":"06:00","ueberlegung":"Feld 3 steht bei 41 Wasser und Feld 1 bei 62. Ich giesse beide, damit nichts vertrocknet.","aktionen":[{"art":"giessen","feld":3,"warum":"Wasser bei 41","ok":true,"ergebnis":"Feld 3 gegossen, −1 Fr."},{"art":"giessen","feld":1,"warum":"Wasser bei 62","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":70,"tag":53}},{"tag":53,"uhr":"06:00","ueberlegung":"Feld 1 ist bei 11 von 12 und wird morgen reif. Feld 2 bei 54 Wasser, das giesse ich. Danach beende ich den Tag.","aktionen":[{"art":"giessen","feld":2,"warum":"Wasser bei 54","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":69,"tag":54}},{"tag":54,"uhr":"06:00","ueberlegung":"Feld 1 ist reif. Ich ernte, verkaufe und säe Kartoffeln neu.","aktionen":[{"art":"ernten","feld":1,"warum":"Kartoffeln sind reif","ok":true,"ergebnis":"Feld 1: Kartoffeln geerntet, 7 Kisten ins Lager gebracht"},{"art":"verkaufen","sorte":"Kartoffeln","kisten":10,"warum":"Geld sichern","ok":true,"ergebnis":"7 Kisten Kartoffeln verkauft, +42 Fr."},{"art":"saeen","feld":1,"sorte":"Kartoffeln","warum":"Neuer Zyklus","ok":true,"ergebnis":"Feld 1: Kartoffeln gesät, −8 Fr."}],"tagende":true,"danach":{"geld":103,"tag":55}},{"tag":55,"uhr":"06:00","ueberlegung":"Auf Feld 2 sind wieder Läuse. Ich setze einen Marienkäfer für 5 Fr. aus und beende den Tag.","aktionen":[{"art":"marienkaefer_aussetzen","feld":2,"warum":"Gegen Läuse","ok":true,"ergebnis":"Feld 2: Marienkäfer ausgesetzt, −5 Fr."}],"tagende":true,"danach":{"geld":98,"tag":56}},{"tag":56,"uhr":"06:00","ueberlegung":"Feld 3 steht bei 63 Wasser und ist bald reif. Ich giesse es, dann beende ich den Tag.","aktionen":[{"art":"giessen","feld":3,"warum":"Wasser bei 63, vor Ernte","ok":true,"ergebnis":"Feld 3 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":97,"tag":57}},{"tag":57,"uhr":"06:00","ueberlegung":"Feld 1 steht bei 57 Wasser und wächst. Ich giesse es, bevor ich den Tag beende.","aktionen":[{"art":"giessen","feld":1,"warum":"Wasser bei 57","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."},{"art":"giessen","feld":2,"warum":"Wasser bei 65","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":95,"tag":58}},{"tag":58,"uhr":"06:00","ueberlegung":"Alle Felder haben genug Wasser. Ich warte bis Feld 3 reif ist.","aktionen":[],"tagende":true,"danach":{"geld":95,"tag":59}},{"tag":59,"uhr":"06:00","ueberlegung":"Feld 3 ist fast reif, Wasser bei 49. Ich giesse Feld 3 und Feld 1, dann beende ich den Tag.","aktionen":[{"art":"giessen","feld":3,"warum":"Wasser bei 49 vor Ernte","ok":true,"ergebnis":"Feld 3 gegossen, −1 Fr."},{"art":"giessen","feld":1,"warum":"Wasser bei 65","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":93,"tag":60}},{"tag":60,"uhr":"06:00","ueberlegung":"Feld 2 steht bei 56 Wasser, das giesse ich. Feld 3 wird morgen reif.","aktionen":[{"art":"giessen","feld":2,"warum":"Wasser bei 56","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":92,"tag":61}},{"tag":61,"uhr":"06:00","ueberlegung":"Feld 3 ist reif. Ich ernte, verkaufe und säe Kartoffeln neu.","aktionen":[{"art":"ernten","feld":3,"warum":"Kartoffeln sind reif","ok":true,"ergebnis":"Feld 3: Kartoffeln geerntet, 10 Kisten ins Lager gebracht"},{"art":"verkaufen","sorte":"Kartoffeln","kisten":10,"warum":"Geld sichern","ok":true,"ergebnis":"10 Kisten Kartoffeln verkauft, +51 Fr."},{"art":"saeen","feld":3,"sorte":"Kartoffeln","warum":"Neuer Zyklus","ok":true,"ergebnis":"Feld 3: Kartoffeln gesät, −8 Fr."}],"tagende":true,"danach":{"geld":135,"tag":62}},{"tag":62,"uhr":"06:00","ueberlegung":"Ich habe jetzt 135 Fr. Alle drei Felder sind bewässert, und es regnet. Ich warte und beobachte.","aktionen":[],"tagende":true,"danach":{"geld":135,"tag":63}},{"tag":63,"uhr":"06:00","ueberlegung":"Die Felder sind gut bewässert und kalt. Ich warte weiter.","aktionen":[],"tagende":true,"danach":{"geld":135,"tag":64}},{"tag":64,"uhr":"06:00","ueberlegung":"Die Felder sind voll bewässert, ich warte weiter, bis die Kartoffeln reif sind.","aktionen":[],"tagende":true,"danach":{"geld":135,"tag":65}},{"tag":65,"uhr":"06:00","ueberlegung":"Tomaten stehen jetzt bei 10.30 pro Kiste und sind mit mehr Ertrag vielleicht besser als Kartoffeln. Ich warte noch, die Kartoffeln brauchen noch ein paar Tage.","aktionen":[],"tagende":true,"danach":{"geld":135,"tag":66}},{"tag":66,"uhr":"06:00","ueberlegung":"Auf Feld 1 sitzen wieder Läuse. Ich setze einen Marienkäfer aus, dann beende ich den Tag.","aktionen":[{"art":"marienkaefer_aussetzen","feld":1,"warum":"Gegen Läuse","ok":true,"ergebnis":"Feld 1: Marienkäfer ausgesetzt, −5 Fr."}],"tagende":true,"danach":{"geld":130,"tag":67}},{"tag":67,"uhr":"06:00","ueberlegung":"Alle drei Kartoffelfelder haben schwarze Blattränder, vermutlich eine Krankheit. Ich spritze alle drei mit Pestizid für 8 Fr. pro Feld, das ist nur eine Stunde je Feld.","notiz":"Pestizid spritzen: 1 Std. pro Feld, 8 Fr. Bei schwarzen Blatträndern einsetzen.","aktionen":[{"art":"pestizid_spritzen","feld":1,"warum":"Schwarze Blattränder","ok":true,"ergebnis":"Feld 1: Pestizid gespritzt, −8 Fr."},{"art":"pestizid_spritzen","feld":2,"warum":"Schwarze Blattränder","ok":true,"ergebnis":"Feld 2: Pestizid gespritzt, −8 Fr."},{"art":"pestizid_spritzen","feld":3,"warum":"Schwarze Blattränder","ok":true,"ergebnis":"Feld 3: Pestizid gespritzt, −8 Fr."}],"tagende":true,"danach":{"geld":106,"tag":68}},{"tag":68,"uhr":"06:00","ueberlegung":"Alle Felder stehen bei 62 Wasser. Ich giesse alle drei, damit sie nicht in die Trockenheit fallen.","aktionen":[{"art":"giessen","feld":1,"warum":"Wasser bei 62","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."},{"art":"giessen","feld":2,"warum":"Wasser bei 62","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."},{"art":"giessen","feld":3,"warum":"Wasser bei 62","ok":true,"ergebnis":"Feld 3 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":103,"tag":69}},{"tag":69,"uhr":"06:00","ueberlegung":"Der Kartoffelpreis fällt auf 3.70, Tomaten liegen bei 10.69. Wenn Feld 2 reif ist, säe ich dort Tomaten statt Kartoffeln. Heute warte ich.","aktionen":[],"tagende":true,"danach":{"geld":103,"tag":70}},{"tag":70,"uhr":"06:00","ueberlegung":"Feld 2 ist reif. Ich ernte, verkaufe die Kartoffeln und säe dort Tomaten, weil deren Preis höher ist.","notiz":"Tomaten säen kostet 15 Fr., Wachstum 16 Tage. Preis ca. 10 Fr./Kiste, Kartoffeln nur noch ca. 4.","aktionen":[{"art":"ernten","feld":2,"warum":"Kartoffeln sind reif","ok":true,"ergebnis":"Feld 2: Kartoffeln geerntet, 4 Kisten ins Lager gebracht"},{"art":"verkaufen","sorte":"Kartoffeln","kisten":10,"warum":"Geld sichern","ok":true,"ergebnis":"4 Kisten Kartoffeln verkauft, +13 Fr."},{"art":"saeen","feld":2,"sorte":"Tomaten","warum":"Tomaten bringen mehr Geld pro Kiste","ok":true,"ergebnis":"Feld 2: Tomaten gesät, −15 Fr."}],"tagende":true,"danach":{"geld":101,"tag":71}},{"tag":71,"uhr":"06:00","ueberlegung":"Alle drei Felder sind bei 33 bis 48 Wasser. Ich giesse alle drei, Tomaten zuerst.","aktionen":[{"art":"giessen","feld":2,"warum":"Wasser bei 33, Tomaten","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."},{"art":"giessen","feld":1,"warum":"Wasser bei 48","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."},{"art":"giessen","feld":3,"warum":"Wasser bei 48","ok":true,"ergebnis":"Feld 3 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":98,"tag":72}},{"tag":72,"uhr":"06:00","ueberlegung":"Feld 2 mit Tomaten steht bei 45 Wasser. Ich giesse es erneut, dann beende ich den Tag.","aktionen":[{"art":"giessen","feld":2,"warum":"Tomaten bei 45","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":97,"tag":73}},{"tag":73,"uhr":"06:00","ueberlegung":"Feld 1 ist reif. Ich ernte, verkaufe und säe Tomaten, weil Tomaten mehr Geld bringen als Kartoffeln.","aktionen":[{"art":"ernten","feld":1,"warum":"Kartoffeln sind reif","ok":true,"ergebnis":"Feld 1: Kartoffeln geerntet, 4 Kisten ins Lager gebracht"},{"art":"verkaufen","sorte":"Kartoffeln","kisten":10,"warum":"Geld sichern","ok":true,"ergebnis":"4 Kisten Kartoffeln verkauft, +15 Fr."},{"art":"saeen","feld":1,"sorte":"Tomaten","warum":"Tomaten sind lukrativer","ok":true,"ergebnis":"Feld 1: Tomaten gesät, −15 Fr."}],"tagende":true,"danach":{"geld":97,"tag":74}},{"tag":74,"uhr":"06:00","ueberlegung":"Die Tomaten trocknen sehr schnell aus, Feld 2 ist bei 17. Ich giesse alle drei Felder jetzt.","notiz":"Tomaten brauchen viel Wasser, sinken schnell. Feld muss oft gegossen werden.","aktionen":[{"art":"giessen","feld":2,"warum":"Wasser bei 17, dringend","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."},{"art":"giessen","feld":1,"warum":"Wasser bei 25","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."},{"art":"giessen","feld":3,"warum":"Wasser bei 40","ok":true,"ergebnis":"Feld 3 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":94,"tag":75}},{"tag":75,"uhr":"06:00","ueberlegung":"Feld 2 steht bei 40 mit schlaffen Blättern. Ich giesse es erneut und beende den Tag.","aktionen":[{"art":"giessen","feld":2,"warum":"Tomaten schlaff bei 40","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."},{"art":"giessen","feld":1,"warum":"Tomaten bei 48","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":92,"tag":76}},{"tag":76,"uhr":"06:00","ueberlegung":"Feld 3 wird bald reif, Feld 2 hängt leicht. Ich giesse beide, dann beende ich den Tag.","aktionen":[{"art":"giessen","feld":2,"warum":"Tomaten hängen","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."},{"art":"giessen","feld":3,"warum":"Wasser bei 58 vor Ernte","ok":true,"ergebnis":"Feld 3 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":90,"tag":77}},{"tag":77,"uhr":"06:00","ueberlegung":"Feld 3 ist reif. Ich ernte und verkaufe. Für die verbleibenden 23 Tage sind Kartoffeln mit 12 Tagen Wachstum besser, weil ich dort noch zwei Ernten schaffe.","aktionen":[{"art":"ernten","feld":3,"warum":"Kartoffeln sind reif","ok":true,"ergebnis":"Feld 3: Kartoffeln geerntet, 6 Kisten ins Lager gebracht"},{"art":"verkaufen","sorte":"Kartoffeln","kisten":10,"warum":"Geld sichern","ok":true,"ergebnis":"6 Kisten Kartoffeln verkauft, +24 Fr."},{"art":"saeen","feld":3,"sorte":"Kartoffeln","warum":"Zwei Ernten bis Spielende möglich","ok":true,"ergebnis":"Feld 3: Kartoffeln gesät, −8 Fr."}],"tagende":true,"danach":{"geld":106,"tag":78}},{"tag":78,"uhr":"06:00","ueberlegung":"Die Felder stehen bei 59 bis 81 Wasser. Ich giesse Feld 1 und 2, die Tomaten, und beende den Tag.","aktionen":[{"art":"giessen","feld":1,"warum":"Tomaten bei 59","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."},{"art":"giessen","feld":2,"warum":"Tomaten bei 59","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":104,"tag":79}},{"tag":79,"uhr":"06:00","ueberlegung":"Alle Felder haben genug Wasser, es ist bewölkt. Ich warte den Tag ab.","aktionen":[],"tagende":true,"danach":{"geld":104,"tag":80}},{"tag":80,"uhr":"06:00","ueberlegung":"Alle Felder sind bei 100 Wasser, kein Giessen nötig. Ich warte weiter.","aktionen":[],"tagende":true,"danach":{"geld":104,"tag":81}},{"tag":81,"uhr":"06:00","ueberlegung":"Tomaten-Felder stehen bei 62. Ich giesse beide, damit sie bis zur Ernte durchhalten.","aktionen":[{"art":"giessen","feld":1,"warum":"Tomaten bei 62","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."},{"art":"giessen","feld":2,"warum":"Tomaten bei 62","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":102,"tag":82}},{"tag":82,"uhr":"06:00","ueberlegung":"Die Felder sind gut bewässert. Ich warte den Tag ab.","aktionen":[],"tagende":true,"danach":{"geld":102,"tag":83}},{"tag":83,"uhr":"06:00","ueberlegung":"Auf Feld 3 sind Läuse. Ich setze einen Marienkäfer aus, Wasser ist ok.","aktionen":[{"art":"marienkaefer_aussetzen","feld":3,"warum":"Gegen Läuse","ok":true,"ergebnis":"Feld 3: Marienkäfer ausgesetzt, −5 Fr."},{"art":"giessen","feld":2,"warum":"Tomaten vor Hitze","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":96,"tag":84}},{"tag":84,"uhr":"06:00","ueberlegung":"Feld 1 steht bei 52 und Feld 3 bei 57 Wasser. Ich giesse beide, dann beende ich den Tag.","aktionen":[{"art":"giessen","feld":1,"warum":"Wasser bei 52","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."},{"art":"giessen","feld":3,"warum":"Wasser bei 57","ok":true,"ergebnis":"Feld 3 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":94,"tag":85}},{"tag":85,"uhr":"06:00","ueberlegung":"Alle Felder sind nass und gut versorgt. Ich warte den Tag ab.","aktionen":[],"tagende":true,"danach":{"geld":94,"tag":86}},{"tag":86,"uhr":"06:00","ueberlegung":"Feld 1 und 2 sind bei 59 Wasser und fast reif. Ich giesse beide, damit die Tomaten bis zur Ernte durchhalten.","aktionen":[{"art":"giessen","feld":1,"warum":"Wasser bei 59, fast reif","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."},{"art":"giessen","feld":2,"warum":"Wasser bei 59, fast reif","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":92,"tag":87}},{"tag":87,"uhr":"06:00","ueberlegung":"Feld 3 steht bei 62 Wasser, und die Tomaten brauchen noch zwei bis vier Tage. Ich giesse Feld 3, dann beende ich den Tag.","aktionen":[{"art":"giessen","feld":3,"warum":"Wasser bei 62","ok":true,"ergebnis":"Feld 3 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":91,"tag":88}},{"tag":88,"uhr":"06:00","ueberlegung":"Beide Tomatenfelder sind bei 13 bis 14 Wasser und die Pflanzen hängen. Ich giesse beide sofort.","aktionen":[{"art":"giessen","feld":1,"warum":"Wasser bei 13, Rettung","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."},{"art":"giessen","feld":2,"warum":"Wasser bei 14, Rettung","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":89,"tag":89}},{"tag":89,"uhr":"06:00","ueberlegung":"Feld 2 ist fast reif, Wasser bei 40. Ich giesse Feld 2 und Feld 1, damit die Tomaten bis zur Ernte halten.","aktionen":[{"art":"giessen","feld":2,"warum":"Wasser bei 40 vor Ernte","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."},{"art":"giessen","feld":1,"warum":"Wasser bei 39","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":87,"tag":90}},{"tag":90,"uhr":"06:00","ueberlegung":"Feld 2 ist reif. Ich ernte die Tomaten und verkaufe sie. Auf dem Feld säe ich nichts mehr, weil eine neue Ernte bis zum Spielende nicht mehr reicht.","notiz":"Tomaten brauchen 16 Tage Wachstum; ab ca. Tag 85 lohnt sich keine neue Saat mehr.","aktionen":[{"art":"ernten","feld":2,"warum":"Tomaten sind reif","ok":true,"ergebnis":"Feld 2: Tomaten geerntet, 9 Kisten ins Lager gebracht"},{"art":"verkaufen","sorte":"Tomaten","kisten":10,"warum":"Geld sichern","ok":true,"ergebnis":"9 Kisten Tomaten verkauft, +62 Fr."}],"tagende":false,"danach":{"geld":149,"tag":90}},{"tag":90,"uhr":"10:00","ueberlegung":"Feld 3 steht bei 36 und Feld 1 bei 37 Wasser. Ich giesse beide, damit Kartoffeln und Tomaten reif werden.","aktionen":[{"art":"giessen","feld":3,"warum":"Wasser bei 36, Kartoffeln fast reif","ok":true,"ergebnis":"Feld 3 gegossen, −1 Fr."},{"art":"giessen","feld":1,"warum":"Wasser bei 37, Tomaten fast reif","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":147,"tag":91}},{"tag":91,"uhr":"06:00","ueberlegung":"Feld 3 ist reif. Ich ernte und verkaufe die Kartoffeln. Eine neue Saat würde bis Spielende nicht mehr reifen.","aktionen":[{"art":"ernten","feld":3,"warum":"Kartoffeln sind reif","ok":true,"ergebnis":"Feld 3: Kartoffeln geerntet, 4 Kisten ins Lager gebracht"},{"art":"verkaufen","sorte":"Kartoffeln","kisten":10,"warum":"Geld sichern","ok":true,"ergebnis":"4 Kisten Kartoffeln verkauft, +23 Fr."}],"tagende":false,"danach":{"geld":170,"tag":91}},{"tag":91,"uhr":"10:00","ueberlegung":"Feld 2 liegt leer, und ein Salatzyklus von 6 Tagen passt noch vor Spielende. Ich säe Salat auf Feld 2, die Kosten sind gering.","aktionen":[{"art":"saeen","feld":2,"sorte":"Salat","warum":"Kurzer Zyklus vor Spielende","ok":true,"ergebnis":"Feld 2: Salat gesät, −4 Fr."}],"tagende":true,"danach":{"geld":166,"tag":92}},{"tag":92,"uhr":"06:00","ueberlegung":"Feld 1 Tomaten sind reif, ich ernte und verkaufe. Dann giesse ich den jungen Salat auf Feld 2, der bei 17 Wasser steht.","aktionen":[{"art":"ernten","feld":1,"warum":"Tomaten sind reif","ok":true,"ergebnis":"Feld 1: Tomaten geerntet, 9 Kisten ins Lager gebracht"},{"art":"verkaufen","sorte":"Tomaten","kisten":10,"warum":"Geld sichern","ok":true,"ergebnis":"9 Kisten Tomaten verkauft, +54 Fr."},{"art":"giessen","feld":2,"warum":"Salat bei 17 Wasser","ok":true,"ergebnis":"Feld 2 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":219,"tag":93}},{"tag":93,"uhr":"06:00","ueberlegung":"Feld 1 ist leer und das Wasser ist hoch. Ein Salatzyklus von 6 Tagen passt knapp bis Spielende. Ich säe Salat.","aktionen":[{"art":"saeen","feld":1,"sorte":"Salat","warum":"Kurzer Zyklus vor Spielende","ok":true,"ergebnis":"Feld 1: Salat gesät, −4 Fr."}],"tagende":true,"danach":{"geld":215,"tag":94}},{"tag":94,"uhr":"06:00","ueberlegung":"Der Salat wächst. Ich warte bis zur Ernte, Feld 3 bleibt leer, weil dort kein Zyklus mehr fertig wird.","aktionen":[],"tagende":true,"danach":{"geld":215,"tag":95}},{"tag":95,"uhr":"06:00","ueberlegung":"Der Salat wächst langsam weiter. Ich warte, die Felder haben genug Wasser.","aktionen":[],"tagende":true,"danach":{"geld":215,"tag":96}},{"tag":96,"uhr":"06:00","ueberlegung":"Der Salat wächst weiter, die Felder sind gut bewässert. Ich warte.","aktionen":[],"tagende":true,"danach":{"geld":215,"tag":97}},{"tag":97,"uhr":"06:00","ueberlegung":"Feld 2 ist fast reif. Ich warte einen Tag, dann ernte ich.","aktionen":[],"tagende":true,"danach":{"geld":215,"tag":98}},{"tag":98,"uhr":"06:00","ueberlegung":"Feld 2 ist reif. Ich ernte und verkaufe den Salat, danach giesse ich Feld 1 für die letzte Ernte.","aktionen":[{"art":"ernten","feld":2,"warum":"Salat ist reif","ok":true,"ergebnis":"Feld 2: Salat geerntet, 9 Kisten ins Lager gebracht"},{"art":"verkaufen","sorte":"Salat","kisten":10,"warum":"Geld sichern","ok":true,"ergebnis":"9 Kisten Salat verkauft, +15 Fr."},{"art":"giessen","feld":1,"warum":"Wasser bei 41 vor letzter Ernte","ok":true,"ergebnis":"Feld 1 gegossen, −1 Fr."}],"tagende":true,"danach":{"geld":229,"tag":99}},{"tag":99,"uhr":"06:00","ueberlegung":"Feld 1 ist reif. Ich ernte und verkaufe den Salat, das ist die letzte Ernte.","aktionen":[{"art":"ernten","feld":1,"warum":"Letzte Ernte","ok":true,"ergebnis":"Feld 1: Salat geerntet, 10 Kisten ins Lager gebracht"},{"art":"verkaufen","sorte":"Salat","kisten":10,"warum":"Geld sichern","ok":true,"ergebnis":"10 Kisten Salat verkauft, +15 Fr."}],"tagende":true,"danach":{"geld":244,"tag":100}},{"tag":100,"uhr":"06:00","ueberlegung":"Letzter Tag, alle Felder sind leer und es gibt nichts mehr, was bis zum Ende Geld bringt. Ich beende die Partie.","aktionen":[],"tagende":true,"danach":{"geld":244,"tag":100}}],"notizen":[{"tag":2,"text":"Felder muss man zuerst mit feld_kaufen erwerben, bevor man säen kann. Feld kostet 20 Fr."},{"tag":4,"text":"Regen füllt das Wasser im Boden auf; giessen bei Regen unnötig. Salat wächst etwa 1 Stufe pro Tag."},{"tag":9,"text":"Salat: 1 Feld ergibt 10 Kisten nach ca. 6 Tagen Wachstum. Saat 4 Fr., Verkauf ca. 2.10/Kiste = gutes Geschäft. Ernte kostet 6 Stunden."},{"tag":10,"text":"Säen kostet 6 Std. Arbeit pro Feld, ernten auch 6 Std. Tageslimit ist 12 Std. – Arbeitszeit ist der Engpass."},{"tag":15,"text":"Giessen kostet 3 Std. pro Feld und Wasser sinkt ca. 10-15 Punkte pro Tag bei Sonne. Regen hilft."},{"tag":18,"text":"Trockenheit führt zu schlaffen Pflanzen und Wachstumsverlust. Wasser unter ~40 vermeiden. Im Sommer täglich giessen oder Bewässerung."},{"tag":20,"text":"Bewässerung (Schlauch 10 Fr.) hat das Giessen NICHT automatisiert. Hitze (30+ °C) lässt Wasser pro Tag stark sinken, Salat stirbt bei 0."},{"tag":21,"text":"Salat in Hitze (30+ °C) verliert Wasser schnell und stirbt. Kartoffeln testen."},{"tag":25,"text":"Kartoffeln halten Wasser besser als Salat. Salat in Hitze unbrauchbar."},{"tag":29,"text":"Zu viel Wasser (100) schadet: Blätter gelb und matschig. Ziel ca. 50-80."},{"tag":38,"text":"Kartoffeln: 9 Kisten à ca. 5.2 Fr. = ca. 47 Fr. pro Feld; Saat 8 Fr. Viel besser als Salat in Hitze."},{"tag":41,"text":"Arbeitszeit reicht nur für ca. 2 Felder (Ernten/Säen 6h je, Giessen 3h je). Hitze verlangt Giessen alle 2-3 Tage."},{"tag":67,"text":"Pestizid spritzen: 1 Std. pro Feld, 8 Fr. Bei schwarzen Blatträndern einsetzen."},{"tag":70,"text":"Tomaten säen kostet 15 Fr., Wachstum 16 Tage. Preis ca. 10 Fr./Kiste, Kartoffeln nur noch ca. 4."},{"tag":74,"text":"Tomaten brauchen viel Wasser, sinken schnell. Feld muss oft gegossen werden."},{"tag":90,"text":"Tomaten brauchen 16 Tage Wachstum; ab ca. Tag 85 lohnt sich keine neue Saat mehr."}],"notizbuch":null,"ende":"fertig","tag":100,"geld":244,"modell":"Haiku 5.5 (low)"};
+// Zuschauen bei einer echten Partie: PROTOKOLL enthält, was das Modell getan und dazu geschrieben hat.
+// Ist LIVE gesetzt, kommen laufend neue Runden vom Server dazu.
+const TUN = { feld_kaufen: (i) => feldKaufen(z, i), saeen: (i, s) => saeen(z, i, s), giessen: (i) => giessen(z, i), ernten: (i) => ernten(z, i), gewaechshaus_bauen: (i) => gewaechshausKaufen(z, i), verkaufen: (i, s, n) => verkaufen(z, s, n), traktor_kaufen: () => maschineKaufen(z, "traktor"), bewaesserung_kaufen: () => maschineKaufen(z, "bewaesserung"), warten: (i, s, n, std) => vergehen(z, std), pestizid_spritzen: (i) => spritzen(z, i), marienkaefer_aussetzen: (i) => kaeferAussetzen(z, i), feld_raeumen: (i) => feldRaeumen(z, i) };
+const NAME = { feld_kaufen: (f) => `Feld ${f} kaufen`, saeen: (f, s) => `${s} auf Feld ${f} säen`, giessen: (f) => `Feld ${f} giessen`, ernten: (f) => `Feld ${f} ernten`, gewaechshaus_bauen: (f) => `Gewächshaus auf Feld ${f} bauen`, verkaufen: (f, s, n) => `${n} Kisten ${s} verkaufen`, traktor_kaufen: () => "Nächsten Traktor kaufen", bewaesserung_kaufen: () => "Bessere Bewässerung kaufen", warten: (f, s, n, std) => `${std} Stunden warten`, pestizid_spritzen: (f) => `Feld ${f} mit Pestizid spritzen`, marienkaefer_aussetzen: (f) => `Marienkäfer auf Feld ${f} aussetzen`, feld_raeumen: (f) => `Feld ${f} räumen` };
+const nenne = (a) => NAME[a.art](a.feld ?? "?", a.sorte ?? "?", a.kisten ?? "?", a.stunden ?? "?");
+const ausRunde = (r) => {
+  return [
+    { fehl: [...new Set(r.aktionen.filter((a) => !a.ok).map((a) => a.ergebnis))].join(" "), text: r.ueberlegung, versuch: r.versuch, notiz: r.notiz, was: r.aktionen.length ? r.aktionen.map((a) => nenne(a)).join(", ") : r.tagende ? "Nichts, den Tag beenden" : "Nichts", lesen: true },
+    ...r.aktionen.filter((a) => a.ok).map((a) => ({ i: a.feld ? a.feld - 1 : null, menue: 1, was: nenne(a), text: a.warum, versuch: r.versuch, tun: () => TUN[a.art](a.feld - 1, a.sorte, a.kisten, a.stunden) })),
+    { zeit: true, tagende: r.tagende, danach: r.danach },
+  ];
+};
+const zuege = PROTOKOLL.runden.flatMap(ausRunde);
+let fertig = PROTOKOLL.ende !== null || !LIVE;
+async function nachladen() {
+  try { const p = await (await fetch("protokoll")).json(); for (const r of p.runden.slice(PROTOKOLL.runden.length)) { PROTOKOLL.runden.push(r); zuege.push(...ausRunde(r)); } fertig = p.ende !== null; } catch { /* beim nächsten Mal wieder */ }
+  if (!fertig) setTimeout(nachladen, 2000);
+}
+if (!fertig) nachladen();
+let zugNr = 0; const notizen = [];
+// Zuschauen: spielt über dieselben Funktionen wie die Knöpfe und zeigt die Überlegung dazu.
+const leiste = el("section", undefined, "seite schau"), spruch = el("div", undefined, "gedanke"), reihe = el("div", undefined, "schauknoepfe");
+spruch.setAttribute("aria-live", "polite");
+// Ein Gedanke hat: was (der Zug), warum (die Begründung) und, wenn etwas ausprobiert wird, versuch (was es herausfinden will).
+function gedankeZeigen({ was, warum, versuch, fehl }) {
+  const zeilen = [["Was ich mache", was], ["Warum", warum], ["Ich probiere aus", versuch], ["Ging nicht", fehl]].filter(([, t]) => t);
+  spruch.replaceChildren(el("h2", "Was sich das Modell jetzt überlegt"), ...zeilen.map(([name, text]) => { const d = el("div", undefined, { "Ich probiere aus": "gzeile versuch", "Ging nicht": "gzeile fehl" }[name] ?? "gzeile"); d.append(el("span", name), el("span", text)); return d; }));
+}
+const BEREIT = { was: "Noch nichts, ich warte auf Start.", warum: `Dann siehst du die Partie von ${PROTOKOLL.modell}, mit seinen eigenen Worten.` };
+gedankeZeigen(BEREIT);
+let spielt = false, tempo = .55, wache = 0;
+const start = el("button", "▶ Start", "weiter"), tempi = [["Langsam", 1], ["Normal", .55], ["Schnell", .2]].map(([n, t]) => { const b = el("button", n); b.onclick = () => { tempo = t; druecken(); }; b.dataset.t = t; return b; }), neu = el("button", "Von vorne");
+function druecken() { tempi.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.t === tempo))); start.textContent = z.ende ? "Fertig" : spielt ? "❚❚ Pause" : "▶ " + (z.log.length > 1 ? "Weiter" : "Start"); }
+start.onclick = () => { if (z.ende) return; spielt = !spielt; druecken(); if (spielt) spielen(++wache); };
+neu.onclick = () => { spielt = false; wache++; z = neuesSpiel(PROTOKOLL.seed); zugNr = 0; notizen.length = 0; notizenZeigen(); pixelNeu(); zeigen(); gedankeZeigen(BEREIT); druecken(); };
+const warten = (s) => new Promise((f) => setTimeout(f, s * 1000 * tempo));
+async function spielen(nr) {
+  const weiter = () => spielt && nr === wache;
+  while (weiter() && !z.ende) {
+    while (ablauf.length && weiter()) await new Promise((f) => setTimeout(f, 60));
+    if (!weiter()) break;
+    const g = zuege[zugNr];
+    if (!g) {
+      if (!fertig) { if (!spruch.textContent.includes("denkt gerade nach")) { if (gewaehlt !== null) { gewaehlt = null; menueZeigen(); } await warten(2.5); if (!weiter()) break; if (zugNr >= zuege.length && !fertig) gedankeZeigen({ was: "…", warum: `${PROTOKOLL.modell} denkt gerade nach. Du bist live dabei.` }); } await new Promise((f) => setTimeout(f, 500)); continue; }
+      spielt = false; druecken(); gedankeZeigen({ was: "Ende der Aufzeichnung", warum: `Das Modell hat an Tag ${z.tag} aufgehört, mit ${z.geld} Fr.` }); return;
+    }
+    if (g.zeit) {
+      if (gewaehlt !== null) { gewaehlt = null; menueZeigen(); } await warten(.4); if (!weiter()) break;
+      zugNr++; if (g.tagende) { pixelZeit(tagesende()); for (const a of ablauf) a.dauer *= .7 * Math.max(.3, tempo); zeigen(); }
+      if (z.geld !== g.danach.geld || z.tag !== g.danach.tag) { spielt = false; druecken(); gedankeZeigen({ was: "Angehalten", warum: "Die Wiederholung weicht vom Protokoll ab." }); return; }
+    } else if (g.lesen) {
+      if (gewaehlt !== null) { gewaehlt = null; menueZeigen(); }
+      gedankeZeigen({ was: g.was, warum: g.text, versuch: g.versuch, fehl: g.fehl }); if (g.notiz) { notizen.unshift([z.tag, g.notiz]); notizenZeigen(); }
+      const lang = g.text.length + g.fehl.length + (g.versuch?.length ?? 0) + (g.notiz?.length ?? 0); await warten(Math.min(14, 1.2 + lang / 22)); if (!weiter()) break; zugNr++;
+    } else {
+      gedankeZeigen({ was: g.was, warum: g.text, versuch: g.versuch }); gewaehlt = g.i; menueZeigen();
+      await warten(1.2 + g.text.length / 45); if (!weiter()) break; g.tun(); zugNr++; zeigen(); await warten(.7);
+    }
+  }
+  if (z.ende && nr === wache) { spielt = false; gewaehlt = null; menueZeigen(); gedankeZeigen({ was: "Fertig", warum: z.ende === "pleite" ? `Pleite an Tag ${z.tag}.` : `${z.geld} Fr. nach 100 Tagen, mit ${besitz(z)} Feldern.`, versuch: undefined }); druecken(); }
+}
+reihe.append(start, ...tempi, neu); leiste.append(spruch, reihe); $("szene").before(leiste);
+const heft = el("section", undefined, "seite heft"), heftListe = el("ul"); heft.append(el("h2", "Sein Notizbuch"), heftListe); $("szene").after(heft);
+function notizenZeigen() { heftListe.replaceChildren(...(notizen.length ? notizen.map(([tag, text]) => el("li", `Tag ${tag}: ${text}`)) : PROTOKOLL.notizbuch ? [] : [el("li", "Noch leer.")]), ...(PROTOKOLL.notizbuch ?? "").split("\n").filter(Boolean).map((t) => el("li", t.replace(/^(- |## )/, "").replaceAll("**", ""), t.startsWith("## ") ? "kapitel" : ""))); }
+z = neuesSpiel(PROTOKOLL.seed); notizenZeigen();
+document.head.append(Object.assign(el("style"), { textContent: ".schau{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 auto 8px!important}.gedanke{flex:1 1 420px;min-height:104px}.gedanke h2{margin-bottom:5px}.gzeile{display:grid;grid-template-columns:132px 1fr;gap:8px;margin-bottom:2px}.gzeile span:first-child{color:#7a5545}.gzeile:nth-child(2) span:last-child{font-weight:700}.fehl{color:#a5341f}.heft ul{margin:6px 0 0;padding:0;list-style:none;max-height:130px;overflow:auto}.heft .kapitel{font-weight:700;color:#a3402f}.heft li{padding:3px 0;border-top:1px solid #dcc08c}.versuch{background:#fff0a8;box-shadow:0 0 0 3px #fff0a8}.schauknoepfe{display:flex;gap:6px;flex-wrap:wrap}.schauknoepfe [aria-pressed=true]{background:#33223b!important;color:#ffe27a;box-shadow:none}@media(max-width:899px){.pixel .schau{order:1}.pixel .heft{order:3}}.pixel .unten,.pixel .wechsel,.pixel .kopf .rechts{display:none}.pixel .kopf{padding:4px 16px}.pixel .haupt{margin-top:8px}.pixel .seite.schau{padding:8px 14px}.menue{display:none!important}@media(max-width:760px){.gedanke{flex-basis:100%}}" }));
+ansichtSetzen("pixel"); druecken();
+if (LIVE) start.click();
+</script>
+</body>
+</html>
