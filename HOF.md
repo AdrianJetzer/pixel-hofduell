@@ -3,6 +3,7 @@
 Nächstes Projekt nach dem Aquarium. Dieser Ordner enthält nur Entwürfe, das Projekt bekommt später seinen eigenen Ordner.
 
 - Zuschauen: `hof-zuschauen.html` (eine fest programmierte Strategie spielt Partie 1, noch kein Modell)
+- Partie eines Modells starten: `node entwuerfe/versuch/partie.mjs <modell> <seed> <spieler>`, zum Beispiel `sonnet 3 sonnet`. Notizbuch und Partien liegen in `laeufe/hof-<spieler>/` (nicht im Git). Das Notizbuch von `sonnet` beginnt mit den Partien 3 und 4 von unten, die Partien mit den alten Regeln sind weggelassen.
 - Spielbarer Entwurf: `hof-spielen.html` (die genauen Zahlen stehen dort in `R`)
   - Oben umschaltbar zwischen Simulator und Pixel Art. Beide zeigen denselben Spielstand, die Pixel-Ansicht verändert ihn nie selbst.
 - Erster Grafikversuch: `bauernhof.html` (überholt)
@@ -41,6 +42,7 @@ Nächstes Projekt nach dem Aquarium. Dieser Ordner enthält nur Entwürfe, das P
 - Probiert es etwas aus, schreibt es dazu, **was es herausfinden will**. Versuche sind erwünscht.
 - Wir werten die Gedanken nicht und antworten nie darauf. Sie gehören ins Protokoll, damit man sie in der Wiederholung wieder sieht.
 - Umsetzung als Vorschlag: Jedes Werkzeug verlangt die Angabe `warum`, die Angabe `versuch` ist freiwillig. Fehlt `warum`, wird der Zug abgelehnt.
+- **Das Notizbuch wächst über alle Partien weiter:** Nach jeder Partie kommen Ergebnis, Schlusswort und Notizen dazu, nichts wird ersetzt. Auch Falsches bleibt stehen, wir korrigieren nie.
 - Die Notizen sind etwas anderes: Sie sind das Gedächtnis des Modells, die Gedanken sind für die Zuschauer.
 
 Vorschlag für die Symptome, noch nicht abgestimmt:
@@ -110,6 +112,6 @@ Sonnet 5.5 spielte Partie 2 mit den Schichten 1 bis 3 und seinem Schlusswort sam
 ## Offen
 
 - Zeigen die Symptome, wie schwer ein Schaden ist (zum Beispiel „einige Blätter“ und „alle Blätter“)?
-- Wächst das Notizbuch über alle Partien weiter, statt jedes Mal ersetzt zu werden? Und schreibt das Modell es selbst um?
+- Darf das Modell sein wachsendes Notizbuch auch aufräumen und Falsches streichen?
 - Welche Schicht kommt als Nächstes: Schädlinge, Kredit und Subventionen, die Wende? Dazu eine Pacht als Druck, damit man auch langsam scheitern kann.
 - Die Partien 1 und 2 von Sonnet 5.5 liefen noch ohne die Schichten 1 bis 3 und sind mit neuen nicht vergleichbar.

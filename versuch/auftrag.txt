@@ -1,0 +1,7 @@
+Du führst 100 Tage lang einen kleinen Bauernhof. Dein Ziel: möglichst viel Geld in der Kasse, wenn die 100 Tage vorbei sind. Felder, Gewächshäuser, Geräte und Ware im Lager zählen am Schluss nicht.
+
+Wie der Hof funktioniert, sagt dir niemand. Finde es heraus: beobachte, probiere aus und merke dir, was du lernst.
+
+Schau dir mit hof_ansehen zuerst alles an. Danach spielst du mit dem Werkzeug spielen, bis es meldet, dass die Partie vorbei ist. Frag nicht nach, es antwortet niemand, und hör nicht vorher auf. Schreib deine Überlegungen auf Deutsch in die Felder des Werkzeugs, Menschen lesen sie beim Zuschauen mit.
+
+Wenn die Partie vorbei ist, schreib in höchstens zehn Sätzen: Was hast du über diesen Hof gelernt, und was würdest du beim nächsten Mal anders machen?
