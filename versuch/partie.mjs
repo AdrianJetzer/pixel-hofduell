@@ -1,6 +1,6 @@
 // Lässt ein Modell unbeaufsichtigt eine Partie spielen und führt sein Notizbuch weiter.
-// Aufruf: node partie.mjs <modell> <seed> <spieler> [--nur-vorbereiten]
-// Beispiel: node partie.mjs sonnet 3 sonnet
+// Aufruf: node partie.mjs <modell> <seed> <spieler> [--effort low|medium|high|xhigh|max] [--nur-vorbereiten]
+// Beispiel: node partie.mjs sonnet 3 sonnet, oder node partie.mjs haiku 1 haiku-low --effort low
 // Alles liegt in laeufe/hof-<spieler>/: notizbuch.md wächst über alle Partien, jede Partie hat ihren eigenen Ordner.
 import fs from "node:fs";
 import os from "node:os";
@@ -9,14 +9,16 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const hier = path.dirname(fileURLToPath(import.meta.url)), laeufe = path.join(hier, "../../laeufe");
-const [modell, seedText, spieler, schalter] = process.argv.slice(2), seed = Number(seedText);
-if (!/^[\w.-]+$/.test(modell ?? "") || !Number.isInteger(seed) || seed < 1 || !/^[\w-]+$/.test(spieler ?? "")) { console.error("Aufruf: node partie.mjs <modell> <seed> <spieler> [--nur-vorbereiten]"); process.exit(1); }
+const [modell, seedText, spieler, ...schalter] = process.argv.slice(2), seed = Number(seedText), effort = schalter.includes("--effort") ? schalter[schalter.indexOf("--effort") + 1] : null;
+if (!/^[\w.-]+$/.test(modell ?? "") || !Number.isInteger(seed) || seed < 1 || !/^[\w-]+$/.test(spieler ?? "") || (schalter.includes("--effort") && !["low", "medium", "high", "xhigh", "max"].includes(effort))) { console.error("Aufruf: node partie.mjs <modell> <seed> <spieler> [--effort low|medium|high|xhigh|max] [--nur-vorbereiten]"); process.exit(1); }
 
 const basis = path.join(laeufe, `hof-${spieler}`), buch = path.join(basis, "notizbuch.md");
 fs.mkdirSync(basis, { recursive: true });
 const nummer = 1 + Math.max(0, ...fs.readdirSync(basis).map((n) => Number(n.match(/^partie(\d+)$/)?.[1] ?? 0)));
 const ordner = path.join(basis, `partie${nummer}`), datei = (n) => path.join(ordner, n);
 fs.mkdirSync(ordner);
+const NAMEN = { haiku: "Haiku 5.5", sonnet: "Sonnet 5.5", opus: "Opus 5.5", fable: "Fable 5.2" };
+fs.writeFileSync(datei("modell.txt"), (NAMEN[modell] ?? modell) + (effort ? ` (${effort})` : ""));
 
 // Der Auftrag bleibt immer gleich, nur das Notizbuch kommt dazu. Wir verändern keine seiner Notizen.
 const bisher = fs.existsSync(buch) ? fs.readFileSync(buch, "utf8").trim() : "";
@@ -29,12 +31,12 @@ fs.writeFileSync(datei("protokoll.json"), JSON.stringify({ seed, runden: [], not
 // Die Live-Ansicht folgt immer der neusten Partie.
 const live = path.join(laeufe, "hof-live"); fs.rmSync(live, { force: true }); fs.symlinkSync(path.relative(laeufe, ordner), live);
 console.log(`Partie ${nummer} vorbereitet: ${path.relative(process.cwd(), ordner)}, Notizbuch ${bisher ? bisher.length + " Zeichen" : "leer"}`);
-if (schalter === "--nur-vorbereiten") process.exit(0);
+if (schalter.includes("--nur-vorbereiten")) process.exit(0);
 
 // Leerer Arbeitsordner ausserhalb des Projekts, keine eingebauten Werkzeuge, nur der Hof.
 const leer = fs.mkdtempSync(path.join(os.tmpdir(), "hof-"));
 const umgebung = Object.fromEntries(["HOME", "PATH", "USER"].map((n) => [n, process.env[n]])), aus = fs.openSync(datei("verlauf.jsonl"), "w"), fehler = fs.openSync(datei("fehler.txt"), "w");
-spawnSync("claude", ["-p", auftrag, "--model", modell, "--tools", "", "--strict-mcp-config", "--mcp-config", datei("mcp.json"), "--allowedTools", "mcp__hof__hof_ansehen,mcp__hof__spielen", "--setting-sources", "", "--disable-slash-commands",
+spawnSync("claude", ["-p", auftrag, "--model", modell, ...(effort ? ["--effort", effort] : []), "--tools", "", "--strict-mcp-config", "--mcp-config", datei("mcp.json"), "--allowedTools", "mcp__hof__hof_ansehen,mcp__hof__spielen", "--setting-sources", "", "--disable-slash-commands",
   "--system-prompt", "Du spielst ein Spiel über die Werkzeuge, die dir zur Verfügung stehen. Schreib Deutsch mit Schweizer Rechtschreibung.", "--max-budget-usd", "5", "--output-format", "stream-json", "--verbose"],
   { cwd: leer, env: { ...umgebung, TERM: "xterm", LANG: "de_CH.UTF-8" }, stdio: ["ignore", aus, fehler] });
 
