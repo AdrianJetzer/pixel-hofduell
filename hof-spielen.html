@@ -43,6 +43,8 @@
   .warnung { background: #fde9e2; color: #8f2a15; border-left: 3px solid #c4452d; padding: 4px 8px; font-size: 13px; font-weight: 600; }
   .hinweis { background: #e3eefb; color: #1f4a80; border-left: 3px solid #2f62c9; padding: 4px 8px; font-size: 13px; }
   .muede { background: #f1e6d3; color: #6b4423; border-left: 3px solid #a9713c; padding: 3px 8px; font-size: 13px; }
+  .mitIcon { display: flex; align-items: center; gap: 9px; } .icon { width: 28px; height: 28px; flex: none; display: block; } .wort { line-height: 1.25; } .wort small { display: block; font-size: 12px; opacity: .78; font-weight: 400; } .karte .mitIcon { padding: 5px 9px; }
+  .pixel .icon { width: 32px; height: 32px; image-rendering: pixelated; } .pixel .karte .mitIcon { padding: 3px 8px 5px; } .pixel .wort small { font-size: 11px; letter-spacing: -0.5px; white-space: nowrap; }
   .kalt { background: #d8efff; color: #174a73; border-radius: 4px; padding: 0 5px; }
   .karte.fremd { background: #ebe6da; border-style: dashed; min-height: 0; }
   #log { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13px; max-height: 480px; overflow: auto; }
@@ -244,9 +246,25 @@ function nachtVergeht(z) {
 const $ = (id) => document.getElementById(id);
 let z = neuesSpiel(1);
 // Zwei Ansichten, ein Spielstand. Die Pixel-Ansicht hängt sich weiter unten hier ein.
-let ansicht = "sim", pixelZeigen = () => {}, pixelZeit = () => {}, pixelNeu = () => {}, pixelSymbol = null;
+let ansicht = "sim", pixelZeigen = () => {}, pixelZeit = () => {}, pixelNeu = () => {}, pixelSymbol = null, pixelIcon = null;
 function el(art, text, klasse) { const e = document.createElement(art); if (text !== undefined) e.textContent = text; if (klasse) e.className = klasse; return e; }
-function knopf(text, tun, aus) { const b = el("button", text); b.disabled = !!aus || !!z.ende; b.onclick = () => { tun(); zeigen(); }; return b; }
+// Icons für die Knöpfe, aus einfachen Formen
+const ICONS = {
+  Salat: `<circle cx="16" cy="17" r="11" fill="#5fae45"/><circle cx="11" cy="18" r="6" fill="#86c84b"/><circle cx="21" cy="18" r="6" fill="#86c84b"/><circle cx="16" cy="13" r="6" fill="#a9db68"/><circle cx="16" cy="18" r="4.5" fill="#cdee92"/>`,
+  Kartoffeln: `<ellipse cx="12" cy="19" rx="9" ry="7" fill="#c98f4d"/><ellipse cx="21" cy="14" rx="8" ry="6.5" fill="#dfac68"/><g fill="#8f5f2c"><circle cx="9" cy="18" r="1.1"/><circle cx="14" cy="21" r="1.1"/><circle cx="19" cy="12" r="1.1"/><circle cx="24" cy="15" r="1.1"/></g>`,
+  Tomaten: `<circle cx="16" cy="18" r="10.5" fill="#dd3c38"/><ellipse cx="12" cy="15" rx="3" ry="2" fill="#ff9377"/><path d="M16 4v5M16 9l-6-2 3 4-4 2 7 0 7 0-4-2 3-4z" fill="#3f8f3a" stroke="#3f8f3a" stroke-width="1.5" stroke-linejoin="round"/>`,
+  giessen: `<path d="M9 13h13v13H9z" fill="#4d8fc4"/><path d="M22 20l7-8" stroke="#4d8fc4" stroke-width="3" stroke-linecap="round"/><path d="M10 13c0-8 11-8 11 0" fill="none" stroke="#2f6b9c" stroke-width="2.4"/><path d="M9 17H4v6h5" fill="none" stroke="#2f6b9c" stroke-width="2.4"/><g fill="#5bb8ee"><circle cx="27" cy="18" r="1.5"/><circle cx="30" cy="20" r="1.5"/><circle cx="28" cy="23" r="1.5"/></g>`,
+  ernten: `<path d="M5 15h22l-3 13H8z" fill="#c98f4d"/><path d="M6.5 20h19M7.5 24h17" stroke="#94622e" stroke-width="1.6"/><path d="M8 15c0-13 16-13 16 0" fill="none" stroke="#94622e" stroke-width="2.4"/><circle cx="12" cy="13" r="4" fill="#dd3c38"/><circle cx="19" cy="12.5" r="4.5" fill="#86c84b"/>`,
+  haus: `<path d="M4 14L16 5l12 9v14H4z" fill="#cfeef5" stroke="#4f8fa3" stroke-width="2" stroke-linejoin="round"/><path d="M4 14h24M12 8v20M20 8v20" stroke="#4f8fa3" stroke-width="1.6"/><path d="M8 28v-5M16 28v-6M24 28v-5" stroke="#4f9a3c" stroke-width="3" stroke-linecap="round"/>`,
+  feld: `<path d="M3 20h26v9H3z" fill="#8a5a3e"/><path d="M3 23h26M3 26.5h26" stroke="#5d3b28" stroke-width="1.4"/><path d="M16 20v-7" stroke="#7a5232" stroke-width="3"/><rect x="6" y="4" width="20" height="10" rx="1.5" fill="#e2ad6b" stroke="#7a5232" stroke-width="1.6"/><path d="M12 9h8M16 5.8v6.4" stroke="#7a5232" stroke-width="2"/>`,
+  tag: `<circle cx="16" cy="16" r="7" fill="#ffd24a"/><g stroke="#ffd24a" stroke-width="2.6" stroke-linecap="round"><path d="M16 3v3M16 26v3M3 16h3M26 16h3M7 7l2 2M23 23l2 2M25 7l-2 2M7 25l2-2"/></g>`,
+  nacht: `<path d="M21 4a12.5 12.5 0 1 0 7 17A11 11 0 0 1 21 4z" fill="#ffe9a0"/>`,
+  morgen: `<path d="M7 22a9 9 0 0 1 18 0z" fill="#f2a93b"/><path d="M3 22h26" stroke="#8a6a3a" stroke-width="2.4" stroke-linecap="round"/><g stroke="#f2a93b" stroke-width="2.6" stroke-linecap="round"><path d="M16 6v4M5 12l3 2.5M27 12l-3 2.5"/></g>`,
+};
+const icon = (name) => ansicht === "pixel" ? pixelIcon(name) : `<svg class="icon" viewBox="0 0 32 32" aria-hidden="true">${ICONS[name]}</svg>`;
+// Zuerst das Icon, dann was der Knopf tut, darunter klein die Einzelheiten.
+function beschriften(b, name, text, klein) { b.innerHTML = icon(name); const t = el("span", text, "wort"); if (klein) t.append(" ", el("small", klein)); b.append(t); b.classList.add("mitIcon"); return b; }
+function knopf(name, text, klein, tun, aus) { const b = beschriften(el("button"), name, text, klein); b.disabled = !!aus || !!z.ende; b.onclick = () => { tun(); zeigen(); }; return b; }
 function balken(name, anteil, text, farbe) { const d = el("div", undefined, "zeile"), b = el("div", undefined, "balken"), i = el("i"); i.style.width = Math.min(100, anteil) + "%"; i.style.background = farbe; b.append(i); d.append(el("span", name), b, el("span", text)); return d; }
 const URSACHEN = { trocken: ["trocken", "#e08a2e"], nass: ["nass", "#2f62c9"], frost: ["Frost", "#8fd0ee"], ueberreif: ["überreif", "#80523a"] };
 function gesundheitsBalken(f) {
@@ -277,7 +295,7 @@ function wetterApp() {
 }
 function feldKarte(f, i) {
   const k = el("section", undefined, "karte"), tun = el("div", undefined, "tun");
-  if (!f.gekauft) { k.classList.add("fremd"); tun.append(knopf(`Feld kaufen (${naechsterPreis(z)} Fr.)`, () => feldKaufen(z, i), z.geld < naechsterPreis(z))); k.append(el("h2", `Feld ${i + 1}`), el("div", "Gehört dir noch nicht", "klein"), tun); return k; }
+  if (!f.gekauft) { k.classList.add("fremd"); tun.append(knopf("feld", "Feld kaufen", `${naechsterPreis(z)} Fr.`, () => feldKaufen(z, i), z.geld < naechsterPreis(z))); k.append(el("h2", `Feld ${i + 1}`), el("div", "Gehört dir noch nicht", "klein"), tun); return k; }
   k.append(el("h2", `Feld ${i + 1}: ${f.sorte ?? "leer"}`));
   if (f.gewaechshaus) k.append(el("div", "Mit Gewächshaus", "klein"));
   const muede = Object.entries(f.muede).filter(([, m]) => m > 0);
@@ -288,11 +306,11 @@ function feldKarte(f, i) {
     k.append(...gesundheitsBalken(f));
     k.append(balken("Reife", f.alter / s.tage * 100, reif(f) ? "reif" : `${f.alter}/${s.tage}`, "#c9962b"));
     k.append(...warnungen(z, f).map((w) => el("div", w, "warnung")));
-    if (reif(f)) tun.append(knopf(`Ernten (+${wert(f)} Fr.)`, () => ernten(z, i)));
-  } else for (const [n, s] of Object.entries(R.sorten)) tun.append(knopf(`${n} säen (${s.saat} Fr., ${s.tage} Tage, bis ${erloes(f, n)} Fr.)`, () => saeen(z, i, n), z.geld < s.saat));
+    if (reif(f)) tun.append(knopf("ernten", "Ernten", `+${wert(f)} Fr.`, () => ernten(z, i)));
+  } else for (const [n, s] of Object.entries(R.sorten)) tun.append(knopf(n, `${n} säen`, `${s.saat} Fr., ${s.tage} Tage, bis ${erloes(f, n)} Fr.`, () => saeen(z, i, n), z.geld < s.saat));
   const regen = regenhinweis(z, f); if (regen) tun.append(el("div", regen, "hinweis"));
-  tun.append(knopf(`Giessen (${R.giessen.preis} Fr., +${R.giessen.wasser} Wasser)`, () => giessen(z, i), z.geld < R.giessen.preis || f.wasser >= 100));
-  if (!f.gewaechshaus) tun.append(knopf(`Gewächshaus (${R.gewaechshaus} Fr.)`, () => gewaechshausKaufen(z, i), z.geld < R.gewaechshaus));
+  tun.append(knopf("giessen", "Giessen", `${R.giessen.preis} Fr., +${R.giessen.wasser} Wasser`, () => giessen(z, i), z.geld < R.giessen.preis || f.wasser >= 100));
+  if (!f.gewaechshaus) tun.append(knopf("haus", "Gewächshaus bauen", `${R.gewaechshaus} Fr.`, () => gewaechshausKaufen(z, i), z.geld < R.gewaechshaus));
   k.append(tun); return k;
 }
 function zeigen() {
@@ -300,7 +318,7 @@ function zeigen() {
   const morgen = z.phase === "morgen";
   $("tag").textContent = `${z.tag} / ${R.tage}, ${morgen ? "Morgen" : "Abend"}`;
   $("geld").textContent = `${z.geld} Fr.`;
-  $("weiter").textContent = morgen ? "Tag vergehen lassen" : "Nacht vergehen lassen"; $("weiter").disabled = !!z.ende; $("sprung").disabled = !!z.ende;
+  beschriften($("weiter"), morgen ? "tag" : "nacht", morgen ? "Tag vergehen lassen" : "Nacht vergehen lassen"); beschriften($("sprung"), "morgen", "Bis morgen früh"); $("weiter").disabled = !!z.ende; $("sprung").disabled = !!z.ende;
   $("seed").textContent = `Partie ${z.seed}. ${R.fixkosten ? `Pro Tag kostet der Hof ${R.fixkosten} Fr. ` : ""}In Nächten unter ${R.kalteNacht} °C wächst ohne Gewächshaus nichts, unter ${R.frost.unter} °C gibt es Frostschaden.`;
   $("ende").hidden = !z.ende; $("ende").textContent = z.ende === "pleite" ? `Pleite an Tag ${z.tag}.` : `Geschafft! 100 Tage, am Schluss ${z.geld} Fr. in der Kasse.`;
   $("felder").replaceChildren(...z.felder.map(feldKarte));
@@ -581,6 +599,23 @@ pixelSymbol = (typ) => {
     pixelSymbole[typ] = c.toDataURL(); }
   return `<img class="psymbol" src="${pixelSymbole[typ]}" alt="${typ}">`;
 };
+
+// ---------- Icons in Pixeln ----------
+const IP = { ...GRUEN, o: DUNKEL, s: "#4d8fc4", S: "#2f6b9c", h: "#a9d6f2", t: "#5bc0f0", a: "#e2ad6b", A: "#b87a4a", f: "#f7d09a", c: "#d6f3f7", C: "#5f8f9c", x: "#8a5a3e", X: "#5d3b28", q: "#ffd24a", Q: "#f2a93b", m: "#ffeeb0" };
+const PIXELICONS = {
+  Tomaten: ["......gg........", ".......g..g.....", "...ggg.g.gg.....", "....gggggg......", "...orrggrrroo...", "..orRRrgrrrrro..", ".orRRRrrrrrrrro.", ".orRRrrrrrrrrro.", ".orrrrrrrrrrrro.", ".orrrrrrrrrrrro.", ".orrrrrrrrrrrro.", "..orrrrrrrrrro..", "...oorrrrrroo...", ".....oooooo....."],
+  Kartoffeln: ["................", ".......ooooo....", ".....ooKKKKkoo..", "....oKKKkkkkkko.", "....oKkkkekkkko.", "..ooookkkkkkkko.", ".oKKKkookkekkko.", "oKKkkkkkokkkko..", "oKkkekkkkooooo..", "okkkkkkkkko.....", "okkkkkekkko.....", ".okkkkkkko......", "..ooooooo......."],
+  Salat: ["................", ".....oooooo.....", "...oollLLlloo...", "..ollLLLLLLllo..", ".oglLLlLLlLLlgo.", ".ogllLLLLLLllgo.", "ogglLLlLLlLLlggo", "oggllLLllLLllggo", "oggglllLLlllgggo", ".oggggllllggggo.", ".oGggggggggggGo.", "..oGGggggggGGo..", "...ooGGGGGGoo...", ".....oooooo....."],
+  giessen: ["................", "....ooooo.......", "...oSSSSSo......", "..oSo...oSo...oo", "..oSo...oSo..oso", ".ooooooooooooso.", "osohhsssssSosso.", "osohsssssssSso.t", "osohssssssssSot.", "osohsssssssSo..t", ".oossssssssSo.t.", "..ossssssssSo..t", "..oSSSSSSSSSo...", "..ooooooooooo..."],
+  ernten: ["................", ".....oooooo.....", "...ooAAAAAAoo...", "..oAo.oo.ooAAo..", "..oAorroolloAo..", ".oooorRrollloooo", "oafffffffffffaao", ".oAaAaAaAaAaAao.", ".oaAaAaAaAaAaAo.", ".oAaAaAaAaAaAao.", "..oAaAaAaAaAao..", "..oaAaAaAaAaAo..", "...oooooooooo..."],
+  haus: [".......oo.......", ".....ooccoo.....", "...ooccCCccoo...", ".oocccCccCcccoo.", "occccCccccCcccco", "oCCCCCCCCCCCCCCo", "occcCccccccCccco", "occcCccccccCccco", "occcCccllccCccco", "olccCclgglcCclco", "oglcCccggccCcglo", "ogccCccggccCccgo", "oxxxxxxxxxxxxxxo", "oooooooooooooooo"],
+  feld: ["..oooooooooooo..", "..offffffffffo..", "..oaaaaooaaaao..", "..oaaooooooaao..", "..oaaaaooaaaao..", "..oAAAAAAAAAAo..", "..oooooooooooo..", "......oAAo......", "......oAAo......", "oooooooAAooooooo", "oxxxxxxxxxxxxxxo", "oXXXXXXXXXXXXXXo", "oxxxxxxxxxxxxxxo", "oXXXXXXXXXXXXXXo", "oooooooooooooooo"],
+  tag: ["................", ".......qq.......", "..q....qq....q..", "...q........q...", ".....oooooo.....", "....oqqqqqqo....", "...oqmmqqqqqo...", ".qqoqmqqqqqqoqq.", ".qqoqqqqqqqqoqq.", "...oqqqqqqQQo...", "....oqqqQQQo....", ".....oooooo.....", "...q........q...", "..q....qq....q..", ".......qq......."],
+  nacht: ["................", "......oooo......", "....oommmo......", "...ommmmo....m..", "..ommmmo........", "..ommmo...m.....", ".ommmmo.........", ".ommmmo......m..", ".ommmmmo........", ".ommmmmmoo..ooo.", "..ommmmmmmoomo..", "..oqmmmmmmmmqo..", "...oqqmmmmqqo...", "....ooqqqqoo....", "......oooo......"],
+  morgen: ["................", ".......QQ.......", ".......QQ.......", "..Q..........Q..", "...Q..oooo..Q...", "....ooqqqqoo....", "...oqqmmqqqqo...", "...oqmmqqqqqo...", "..oqqmqqqqqqqo..", "..oqqqqqqqqqqo..", "oooooooooooooooo", "oggggggggggggggo", "oGGGGGGGGGGGGGGo", "oooooooooooooooo"],
+};
+const iconBilder = {};
+pixelIcon = (name) => { if (!iconBilder[name]) { const c = flaeche(16, 16); c.getContext("2d").drawImage(figur("icon" + name, PIXELICONS[name], IP), 0, Math.floor((16 - PIXELICONS[name].length) / 2)); iconBilder[name] = c.toDataURL(); } return `<img class="icon" src="${iconBilder[name]}" alt="">`; };
 
 // ---------- Bedienung ----------
 const knoepfe = PLOTS.map((p, i) => { const b = el("button", undefined, "feldknopf"); Object.assign(b.style, { left: p.x / B * 100 + "%", top: (p.y - 10) / H * 100 + "%", width: p.w / B * 100 + "%", height: (p.h + 24) / H * 100 + "%" }); b.onclick = () => { gewaehlt = gewaehlt === i ? null : i; menueZeigen(); }; $("bildflaeche").append(b); return b; });
