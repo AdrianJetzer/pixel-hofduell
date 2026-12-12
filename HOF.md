@@ -3,7 +3,8 @@
 Nächstes Projekt nach dem Aquarium. Dieser Ordner enthält nur Entwürfe, das Projekt bekommt später seinen eigenen Ordner.
 
 - Spielbarer Entwurf: `hof-spielen.html` (die genauen Zahlen stehen dort in `R`)
-- Erster Grafikversuch: `bauernhof.html` (Stil noch nicht entschieden)
+  - Oben umschaltbar zwischen Simulator und Pixel Art. Beide zeigen denselben Spielstand, die Pixel-Ansicht verändert ihn nie selbst.
+- Erster Grafikversuch: `bauernhof.html` (überholt)
 
 ## Entschieden
 
