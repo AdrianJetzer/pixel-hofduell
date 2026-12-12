@@ -2,6 +2,7 @@
 
 Nächstes Projekt nach dem Aquarium. Dieser Ordner enthält nur Entwürfe, das Projekt bekommt später seinen eigenen Ordner.
 
+- Zuschauen: `hof-zuschauen.html` (eine fest programmierte Strategie spielt Partie 1, noch kein Modell)
 - Spielbarer Entwurf: `hof-spielen.html` (die genauen Zahlen stehen dort in `R`)
   - Oben umschaltbar zwischen Simulator und Pixel Art. Beide zeigen denselben Spielstand, die Pixel-Ansicht verändert ihn nie selbst.
 - Erster Grafikversuch: `bauernhof.html` (überholt)
@@ -25,6 +26,15 @@ Nächstes Projekt nach dem Aquarium. Dieser Ordner enthält nur Entwürfe, das P
 - **Nur Symptome:** Das Modell erfährt, wie die Pflanze aussieht, aber nicht die Ursache des Schadens. Es muss selbst darauf schliessen und kann es sich notieren.
 - **Keine Gesundheit als Zahl:** Auch nicht über Umwege. Schäden im Verlauf erscheinen ohne Punkte, und den Erlös erfährt das Modell erst nach dem Verkauf.
 - Eine einzige Stelle im Code legt fest, was das Modell sieht (wie `src/sim/sicht.ts` beim Aquarium).
+
+## Was sich das Modell überlegt
+
+- Auf der Zuschau-Seite gibt es ein Feld „Was sich das Modell jetzt überlegt“.
+- Das Modell füllt es bei jedem Zug selbst aus: **was** es macht und **warum**. Das gehört zum Spiel und ist nicht freiwillig.
+- Probiert es etwas aus, schreibt es dazu, **was es herausfinden will**. Versuche sind erwünscht.
+- Wir werten die Gedanken nicht und antworten nie darauf. Sie gehören ins Protokoll, damit man sie in der Wiederholung wieder sieht.
+- Umsetzung als Vorschlag: Jedes Werkzeug verlangt die Angabe `warum`, die Angabe `versuch` ist freiwillig. Fehlt `warum`, wird der Zug abgelehnt.
+- Die Notizen sind etwas anderes: Sie sind das Gedächtnis des Modells, die Gedanken sind für die Zuschauer.
 
 Vorschlag für die Symptome, noch nicht abgestimmt:
 

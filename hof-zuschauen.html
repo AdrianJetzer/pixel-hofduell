@@ -600,23 +600,23 @@ let gegossenJetzt = new Set(), stand = "";
 function naechsterZug(z) {
   const jetzt = z.tag + z.phase; if (stand !== jetzt) { stand = jetzt; gegossenJetzt = new Set(); }
   const v = vorhersage(z)[0], rest = R.tage - z.tag, n = besitz(z), puffer = n * 3, F = z.felder, finde = (p) => F.findIndex(p);
-  let i = finde((f) => reif(f)); if (i >= 0) return { i, menue: 1, tun: () => ernten(z, i), text: `${F[i].sorte} auf Feld ${i + 1} ${F[i].sorte === "Salat" ? "ist" : "sind"} reif. Sofort ernten, das bringt ${wert(F[i])} Fr.` };
-  if (n === 0) return { i: 0, menue: 1, tun: () => feldKaufen(z, 0), text: "Ich fange mit nur einem Feld an. Zwei wären verlockend, aber dann fehlt das Geld zum Giessen." };
+  let i = finde((f) => reif(f)); if (i >= 0) return { i, menue: 1, tun: () => ernten(z, i), was: `Feld ${i + 1} ernten`, text: `${F[i].sorte} auf Feld ${i + 1} ${F[i].sorte === "Salat" ? "ist" : "sind"} reif. Sofort ernten, das bringt ${wert(F[i])} Fr.` };
+  if (n === 0) return { i: 0, menue: 1, tun: () => feldKaufen(z, 0), was: "Feld 1 kaufen", text: "Ich fange mit nur einem Feld an. Zwei wären verlockend, aber dann fehlt das Geld zum Giessen." };
   i = finde((f) => f.gekauft && !f.sorte);
   if (i >= 0) {
     const marge = F[i].gewaechshaus ? 1 : 3, geht = (s) => R.sorten[s].tage + marge <= rest + (z.phase === "morgen" ? 1 : 0);
     const s = geht("Tomaten") && z.geld >= 15 + puffer ? "Tomaten" : geht("Kartoffeln") && z.geld >= 8 + puffer ? "Kartoffeln" : geht("Salat") && z.geld >= 4 ? "Salat" : null;
     const grund = { Tomaten: "Tomaten brauchen lange und viel Wasser, bringen aber am meisten.", Kartoffeln: geht("Tomaten") ? "Für Tomaten ist das Geld gerade zu knapp, also Kartoffeln. Die brauchen wenig Wasser." : "Für Tomaten reicht die Zeit nicht mehr, Kartoffeln schaffen es noch.", Salat: geht("Kartoffeln") ? "Das Geld ist knapp, Salat ist billig und schnell." : "Nur noch wenige Tage, da wird höchstens Salat reif." };
-    if (s) return { i, menue: 1, tun: () => saeen(z, i, s), text: `Feld ${i + 1}: ${grund[s]}` };
+    if (s) return { i, menue: 1, tun: () => saeen(z, i, s), was: `${s} auf Feld ${i + 1} säen`, text: grund[s] };
   }
-  i = finde((f) => f.gekauft && !f.gewaechshaus); if (i >= 0 && rest > 25 && z.geld >= R.gewaechshaus + puffer + 15) return { i, menue: 1, tun: () => gewaechshausKaufen(z, i), text: `Ein Gewächshaus für Feld ${i + 1}. Dann wächst es auch in kalten Nächten weiter, und Frost schadet nicht.` };
-  const p = naechsterPreis(z); if (p < Infinity && rest > 15 + p * .25 && z.geld >= p + 15 + puffer + 15) { const k = finde((f) => !f.gekauft); return { i: k, menue: 1, tun: () => feldKaufen(z, k), text: `${z.geld} Fr. in der Kasse. Ein neues Feld für ${p} Fr. zahlt sich in ${rest} Tagen noch aus, und fürs Giessen bleibt genug.` }; }
+  i = finde((f) => f.gekauft && !f.gewaechshaus); if (i >= 0 && rest > 25 && z.geld >= R.gewaechshaus + puffer + 15) return { i, menue: 1, tun: () => gewaechshausKaufen(z, i), was: `Gewächshaus auf Feld ${i + 1} bauen`, text: `Ein Gewächshaus für Feld ${i + 1}. Dann wächst es auch in kalten Nächten weiter, und Frost schadet nicht.` };
+  const p = naechsterPreis(z); if (p < Infinity && rest > 15 + p * .25 && z.geld >= p + 15 + puffer + 15) { const k = finde((f) => !f.gekauft); return { i: k, menue: 1, tun: () => feldKaufen(z, k), was: `Feld ${k + 1} kaufen`, text: `${z.geld} Fr. in der Kasse. Ein neues Feld für ${p} Fr. zahlt sich in ${rest} Tagen noch aus, und fürs Giessen bleibt genug.` }; }
   for (let k = 0; k < F.length; k++) {
     const f = F[k]; if (!f.sorte || reif(f) || z.geld < 1 || f.wasser >= 100) continue;
-    if (z.phase === "abend") { if (f.wasser < 20) return { i: k, tun: () => giessen(z, k), text: `Feld ${k + 1} hat nur noch ${f.wasser} Wasser. Das ist zu trocken für die Nacht, also giessen.` }; continue; }
+    if (z.phase === "abend") { if (f.wasser < 20) return { i: k, tun: () => giessen(z, k), was: `Feld ${k + 1} giessen`, text: `Feld ${k + 1} hat nur noch ${f.wasser} Wasser. Das ist zu trocken für die Nacht, also giessen.` }; continue; }
     if (v.mm) continue;
     const nach = f.wasser - Math.round(verdunstung(v) * R.sorten[f.sorte].durst);
-    if (nach <= (gegossenJetzt.has(k) ? 0 : 15)) return { i: k, tun: () => { giessen(z, k); gegossenJetzt.add(k); }, text: `Heute ${v.max} Grad, ${v.typ}. Feld ${k + 1} würde austrocknen, also giessen.` };
+    if (nach <= (gegossenJetzt.has(k) ? 0 : 15)) return { i: k, tun: () => { giessen(z, k); gegossenJetzt.add(k); }, was: `Feld ${k + 1} giessen`, text: `Heute ${v.max} Grad, ${v.typ}. Feld ${k + 1} würde austrocknen, also giessen.` };
   }
   return null;
 }
@@ -625,13 +625,20 @@ function ruhetext(z) {
   const v = vorhersage(z)[0]; return v.mm ? `Regen angesagt, ${v.mm} mm. Ich spare mir das Giessen.` : "Genug Wasser auf allen Feldern. Der Tag kann kommen.";
 }
 // Zuschauen: spielt über dieselben Funktionen wie die Knöpfe und zeigt die Überlegung dazu.
-const leiste = el("section", undefined, "seite schau"), spruch = el("div", "Bereit. Drück auf Start, dann spiele ich Partie 1.", "spruch"), reihe = el("div", undefined, "schauknoepfe");
+const leiste = el("section", undefined, "seite schau"), spruch = el("div", undefined, "gedanke"), reihe = el("div", undefined, "schauknoepfe");
 spruch.setAttribute("aria-live", "polite");
+// Ein Gedanke hat: was (der Zug), warum (die Begründung) und, wenn etwas ausprobiert wird, versuch (was es herausfinden will).
+function gedankeZeigen({ was, warum, versuch }) {
+  const zeilen = [["Was ich mache", was], ["Warum", warum], ["Ich probiere aus", versuch]].filter(([, t]) => t);
+  spruch.replaceChildren(el("h2", "Was sich das Modell jetzt überlegt"), ...zeilen.map(([name, text]) => { const d = el("div", undefined, name === "Ich probiere aus" ? "gzeile versuch" : "gzeile"); d.append(el("span", name), el("span", text)); return d; }));
+}
+const BEREIT = { was: "Noch nichts, ich warte auf Start.", warum: "Dann spiele ich Partie 1." };
+gedankeZeigen(BEREIT);
 let spielt = false, tempo = .55, wache = 0;
 const start = el("button", "▶ Start", "weiter"), tempi = [["Langsam", 1], ["Normal", .55], ["Schnell", .2]].map(([n, t]) => { const b = el("button", n); b.onclick = () => { tempo = t; druecken(); }; b.dataset.t = t; return b; }), neu = el("button", "Von vorne");
 function druecken() { tempi.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.t === tempo))); start.textContent = z.ende ? "Fertig" : spielt ? "❚❚ Pause" : "▶ " + (z.log.length > 1 ? "Weiter" : "Start"); }
 start.onclick = () => { if (z.ende) return; spielt = !spielt; druecken(); if (spielt) spielen(++wache); };
-neu.onclick = () => { spielt = false; wache++; z = neuesSpiel(1); pixelNeu(); stand = ""; zeigen(); spruch.textContent = "Bereit. Drück auf Start, dann spiele ich Partie 1."; druecken(); };
+neu.onclick = () => { spielt = false; wache++; z = neuesSpiel(1); pixelNeu(); stand = ""; zeigen(); gedankeZeigen(BEREIT); druecken(); };
 const warten = (s) => new Promise((f) => setTimeout(f, s * 1000 * tempo));
 async function spielen(nr) {
   const weiter = () => spielt && nr === wache;
@@ -640,19 +647,19 @@ async function spielen(nr) {
     if (!weiter()) break;
     const g = naechsterZug(z);
     if (g) {
-      spruch.textContent = g.text; if (g.menue) { gewaehlt = g.i; menueZeigen(); } else if (gewaehlt !== null) { gewaehlt = null; menueZeigen(); }
+      gedankeZeigen({ was: g.was, warum: g.text, versuch: g.versuch }); if (g.menue) { gewaehlt = g.i; menueZeigen(); } else if (gewaehlt !== null) { gewaehlt = null; menueZeigen(); }
       await warten(g.menue ? 2.2 : .9); if (!weiter()) break;
       g.tun(); zeigen(); await warten(g.menue ? 1.3 : .8);
     } else {
       if (gewaehlt !== null) { gewaehlt = null; menueZeigen(); }
-      spruch.textContent = ruhetext(z); await warten(.7); if (!weiter()) break;
+      gedankeZeigen({ was: z.phase === "morgen" ? "Den Tag vergehen lassen" : "Die Nacht vergehen lassen", warum: ruhetext(z) }); await warten(.7); if (!weiter()) break;
       $("weiter").click(); for (const a of ablauf) a.dauer = (a.art === "tag" ? 1.9 : 1.4) * Math.max(.3, tempo);
     }
   }
-  if (z.ende && nr === wache) { spielt = false; gewaehlt = null; menueZeigen(); spruch.textContent = `Geschafft! ${z.geld} Fr. nach 100 Tagen, mit ${besitz(z)} Feldern.`; druecken(); }
+  if (z.ende && nr === wache) { spielt = false; gewaehlt = null; menueZeigen(); gedankeZeigen({ was: "Fertig", warum: `${z.geld} Fr. nach 100 Tagen, mit ${besitz(z)} Feldern.` }); druecken(); }
 }
 reihe.append(start, ...tempi, neu); leiste.append(spruch, reihe); $("szene").before(leiste);
-document.head.append(Object.assign(el("style"), { textContent: ".schau{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;max-width:1032px;margin:0 auto 8px!important}.spruch{flex:1 1 320px;min-height:44px;font-size:15px;font-weight:600;display:flex;align-items:center}.schauknoepfe{display:flex;gap:6px;flex-wrap:wrap}.schauknoepfe [aria-pressed=true]{background:#33223b!important;color:#ffe27a;box-shadow:none}.pixel .wetter{padding:4px 14px}.pixel main{padding:8px 12px;display:flex;flex-direction:column}.pixel .wetter{order:1}.pixel .unten,.pixel .wechsel,.pixel .kopf .rechts{display:none}.pixel .kopf{padding:4px 16px}.pixel .haupt{margin-top:8px}.pixel .seite.schau{padding:8px 14px}@media(max-width:760px){.menue{display:none!important}.spruch{flex-basis:100%}}" }));
+document.head.append(Object.assign(el("style"), { textContent: ".schau{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;max-width:1032px;margin:0 auto 8px!important}.gedanke{flex:1 1 420px;min-height:104px}.gedanke h2{margin-bottom:5px}.gzeile{display:grid;grid-template-columns:132px 1fr;gap:8px;margin-bottom:2px}.gzeile span:first-child{color:#7a5545}.gzeile:nth-child(2) span:last-child{font-weight:700}.versuch{background:#fff0a8;box-shadow:0 0 0 3px #fff0a8}.schauknoepfe{display:flex;gap:6px;flex-wrap:wrap}.schauknoepfe [aria-pressed=true]{background:#33223b!important;color:#ffe27a;box-shadow:none}.pixel .wetter{padding:4px 14px}.pixel main{padding:8px 12px;display:flex;flex-direction:column}.pixel .wetter{order:1}.pixel .unten,.pixel .wechsel,.pixel .kopf .rechts{display:none}.pixel .kopf{padding:4px 16px}.pixel .haupt{margin-top:8px}.pixel .seite.schau{padding:8px 14px}.menue{display:none!important}@media(max-width:760px){.gedanke{flex-basis:100%}}" }));
 ansichtSetzen("pixel"); druecken();
 </script>
 </body>
