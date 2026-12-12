@@ -48,8 +48,12 @@
   .markt { margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; }
   .ware { background: #fff; border: 1px solid #d8d2c4; border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; gap: 5px; } .warenkopf { display: flex; gap: 10px; align-items: center; } .ware b { font-size: 17px; font-variant-numeric: tabular-nums; }
   .pfeil.hoch { color: #24692f; } .pfeil.tief { color: #a5341f; } .messer { display: block; height: 5px; width: 150px; background: #e8e3d6; border-radius: 3px; overflow: hidden; margin-top: 3px; } .messer i { display: block; height: 100%; }
-  .lager { font-size: 13px; } .lager.leer { color: #8a867b; } .lager.eilig { color: #a5341f; font-weight: 600; } .verkauf { display: flex; gap: 6px; } .verkauf button { flex: 1; padding: 3px 8px; }
+  .lager { font-size: 13px; } .lager.leer { color: #8a867b; } .lager.eilig { color: #a5341f; font-weight: 600; } .verkauf { display: flex; gap: 6px; } .verkauf button { flex: 1; min-width: 0; padding: 3px 8px; }
   .pixel .ware { background: #f6e3b8; border: 4px solid #33223b; border-radius: 0; box-shadow: inset 0 0 0 3px #c98d52; padding: 8px 12px; } .pixel .messer { border-radius: 0; background: #cfae78; } .pixel .verkauf button { padding: 1px 6px 3px; } .pixel .lager { font-size: 12px; }
+  .mitIcon { position: relative; } .std { position: absolute; right: 5px; top: 4px; font-size: 11px; line-height: 1.4; white-space: nowrap; background: #ece7da; border-radius: 4px; padding: 0 5px; } .std.knapp { background: #fde0d8; color: #8f2a15; } .weiter .std { display: none; }
+  .uhr { display: block; height: 5px; background: #e8e3d6; border-radius: 3px; overflow: hidden; margin-top: 2px; } .uhr i { display: block; height: 100%; background: #7a5fb0; }
+  .rand { display: grid; gap: 12px; } #maschinen { display: grid; gap: 8px; } .maschine { display: grid; gap: 5px; } .maschine + .maschine { border-top: 1px solid #eee9dc; padding-top: 8px; } .maschine button { padding: 4px 8px; }
+  .pixel .verkauf .std { top: auto; bottom: 4px; } .karte .tun { grid-template-columns: minmax(0, 1fr); } .pixel .std { right: 2px; font-size: 10px; letter-spacing: -0.5px; padding: 0 3px; border-radius: 0; background: #f6dfb0; } .pixel .std.knapp { background: #f0b9a4; } .pixel .uhr { border-radius: 0; background: #cfae78; } .pixel .rand { grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 10px; margin-top: 10px; } .pixel .rand .seite { margin-top: 0; } .pixel #maschinen { align-content: start; } .pixel .maschine + .maschine { border-color: #dcc08c; }
   .kalt { background: #d8efff; color: #174a73; border-radius: 4px; padding: 0 5px; }
   .karte.fremd { background: #ebe6da; border-style: dashed; min-height: 0; }
   #log { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13px; max-height: 480px; overflow: auto; }
@@ -67,7 +71,7 @@
   .szene canvas { display: block; width: 100%; image-rendering: pixelated; }
   .feldknopf, .feldknopf:hover:not(:disabled) { position: absolute; background: transparent !important; border: 0 !important; padding: 0; box-shadow: none !important; }
   .feldknopf:hover { outline: 3px solid #ffe27a88; }
-  .menue { position: absolute; left: 8px; bottom: 8px; width: 25.5%; min-width: 236px; max-height: calc(100% - 16px); overflow: auto; z-index: 2; }
+  .menue { position: absolute; left: 8px; bottom: 8px; width: 25.5%; min-width: 258px; max-height: calc(100% - 16px); overflow: auto; z-index: 2; }
   .menue .zu { position: absolute; right: 8px; top: 8px; padding: 0 8px; z-index: 1; }
   .pixel { background: #4d7f3c; color: #4a2f28; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; }
   .pixel .haupt { display: block; margin-top: 10px; }
@@ -93,6 +97,7 @@
   <div class="kopf">
     <div><div class="klein">Tag</div><strong id="tag"></strong></div>
     <div><div class="klein">Geld</div><strong id="geld"></strong></div>
+    <div><div class="klein">Arbeitszeit</div><strong id="zeit"></strong><span class="uhr" id="uhr"><i></i></span></div>
     <div class="rechts"><button class="weiter" id="weiter"></button></div>
   </div>
   <div id="ende" hidden></div>
@@ -101,7 +106,7 @@
   <div class="haupt">
     <div class="felder" id="felder"></div>
     <div class="szene" id="szene" hidden><div class="bildflaeche" id="bildflaeche"><canvas id="leinwand" width="512" height="288" role="img" aria-label="Dein Hof in Pixel Art"></canvas></div><div class="menue" id="menue" hidden></div></div>
-    <aside class="seite"><h2>Was passiert ist</h2><ul id="log" aria-live="polite"></ul></aside>
+    <div class="rand"><section class="seite" id="maschinen" aria-label="Maschinen"></section><aside class="seite"><h2>Was passiert ist</h2><ul id="log" aria-live="polite"></ul></aside></div>
   </div>
   <div class="unten"><button id="neu">Neue Partie, anderes Wetter</button><button id="nochmal">Gleiche Partie nochmals</button><span class="klein" id="seed"></span></div>
 </main>
@@ -111,7 +116,7 @@
 const R = {
   tage: 100, startgeld: 100,
   fixkosten: 0, // Fr. pro Tag, zum Starten ausgeschaltet
-  feldpreis: [20, 30, 45, 65, 90, 120],
+  feldpreis: [20, 25, 30, 40, 50, 60],
   giessen: { preis: 1, wasser: 50 },
   wasserProMm: 3,
   kalteNacht: 8, // darunter wächst in dieser Nacht nichts
@@ -120,8 +125,14 @@ const R = {
   // Müder Boden, in Prozent Ertragsverlust pro Sorte: Jede Ernte ermüdet ihn für diese Sorte und erholt ihn für die anderen. Auch leere Tage erholen.
   boden: { ernte: 30, andere: 15, leererTag: 2, hoechstens: 60 },
   // Markt, in Prozent des normalen Preises: Die Nachfrage schwankt von selbst. Jede verkaufte Kiste drückt den Preis dieser Sorte, jede Nacht erholt er sich etwas.
-  markt: { schwankung: 14, zurueck: 0.9, tiefstens: 60, hoechstens: 140, proKiste: 3, erholung: 5, druckHoechstens: 60 },
+  markt: { schwankung: 14, zurueck: 0.9, tiefstens: 60, hoechstens: 140, proKiste: 2, erholung: 6, druckHoechstens: 60 },
   kisten: 10, // pro Feld, bei voller Gesundheit und frischem Boden
+  // Arbeitszeit in Stunden. Was am Morgen übrig bleibt, verfällt.
+  stunden: { morgen: 8, abend: 4 },
+  // Säen und Ernten: std pro Feld, diesel in Fr. pro Einsatz
+  traktor: [{ name: "Hacke", preis: 0, std: 6, diesel: 0 }, { name: "Kleiner Traktor", preis: 30, std: 3, diesel: 0 }, { name: "Grosser Traktor", preis: 40, std: 1, diesel: 1 }, { name: "Monstertraktor", preis: 80, std: 0, diesel: 1 }],
+  bewaesserung: [{ name: "Giesskanne", preis: 0, std: 3 }, { name: "Schlauch", preis: 15, std: 1 }, { name: "Sprinkler", preis: 35, std: 0 }],
+  bauen: 4, marktgang: 1,
   // sonne: wie stark das Wetter den Boden austrocknet. temp: Abweichung vom Mittel in Grad.
   wetter: {
     "sonnig": { chance: 0.34, sonne: 1, temp: 3, mm: [0, 0] },
@@ -180,7 +191,7 @@ function vorhersage(z) {
   return liste;
 }
 function neuesSpiel(seed) {
-  const z = { seed, tag: 1, phase: "morgen", geld: R.startgeld, felder: [], log: [], plan: wetterPlan(seed), markt: marktPlan(seed), druck: Object.fromEntries(Object.keys(R.sorten).map((n) => [n, 0])), lager: [], kleingeld: 0, gestern: null, heute: null, ende: null };
+  const z = { seed, tag: 1, phase: "morgen", geld: R.startgeld, felder: [], log: [], plan: wetterPlan(seed), markt: marktPlan(seed), druck: Object.fromEntries(Object.keys(R.sorten).map((n) => [n, 0])), stunden: R.stunden.morgen, traktor: 0, bewaesserung: 0, lager: [], kleingeld: 0, gestern: null, heute: null, ende: null };
   for (let i = 0; i < R.feldpreis.length; i++) z.felder.push({ gekauft: false, sorte: null, alter: 0, wasser: 50, gesundheit: 100, schaeden: ohneSchaden(), gegossen: false, gewaechshaus: false, muede: Object.fromEntries(Object.keys(R.sorten).map((n) => [n, 0])) });
   sagen(z, "Tag 1", "tag"); return z;
 }
@@ -195,15 +206,27 @@ const kisten = (f, sorte = f.sorte, gesundheit = f.gesundheit) => Math.round(R.k
 function ermueden(f, sorte) { for (const n of Object.keys(f.muede)) f.muede[n] = n === sorte ? Math.min(R.boden.hoechstens, f.muede[n] + R.boden.ernte) : Math.max(0, f.muede[n] - R.boden.andere); }
 const besitz = (z) => z.felder.filter((f) => f.gekauft).length;
 const naechsterPreis = (z) => R.feldpreis[besitz(z)] ?? Infinity;
+// Was eine Arbeit im Moment kostet: Stunden und Franken
+function aufwand(z, art, sorte) {
+  const tr = R.traktor[z.traktor];
+  if (art === "saeen") return { std: tr.std, geld: R.sorten[sorte].saat + tr.diesel };
+  if (art === "ernten") return { std: tr.std, geld: tr.diesel };
+  if (art === "giessen") return { std: R.bewaesserung[z.bewaesserung].std, geld: R.giessen.preis };
+  if (art === "bauen") return { std: R.bauen, geld: R.gewaechshaus };
+  return { std: R.marktgang, geld: 0 };
+}
+const machbar = (z, a) => !z.ende && z.stunden >= a.std && z.geld >= a.geld;
+function arbeiten(z, a) { if (!machbar(z, a)) return false; z.stunden -= a.std; z.geld -= a.geld; return true; }
+function maschineKaufen(z, art) { const m = R[art][z[art] + 1]; if (!m || !zahlen(z, m.preis)) return; z[art]++; sagen(z, `${m.name} gekauft, −${m.preis} Fr.`); }
 function zahlen(z, n) { if (z.ende || z.geld < n) return false; z.geld -= n; return true; }
 function feldKaufen(z, i) { const f = z.felder[i], p = naechsterPreis(z); if (f.gekauft || !zahlen(z, p)) return; f.gekauft = true; sagen(z, `Feld ${i + 1} gekauft, −${p} Fr.`); }
-function gewaechshausKaufen(z, i) { const f = z.felder[i]; if (!f.gekauft || f.gewaechshaus || !zahlen(z, R.gewaechshaus)) return; f.gewaechshaus = true; sagen(z, `Feld ${i + 1}: Gewächshaus gebaut, −${R.gewaechshaus} Fr.`); }
-function saeen(z, i, s) { const f = z.felder[i]; if (!f.gekauft || f.sorte || !zahlen(z, R.sorten[s].saat)) return; leeren(f); f.sorte = s; sagen(z, `Feld ${i + 1}: ${s} gesät, −${R.sorten[s].saat} Fr.`); }
-function giessen(z, i) { const f = z.felder[i]; if (!f.gekauft || f.wasser >= 100 || !zahlen(z, R.giessen.preis)) return; f.wasser = Math.min(100, f.wasser + R.giessen.wasser); f.gegossen = true; sagen(z, `Feld ${i + 1}: gegossen, −${R.giessen.preis} Fr.`); }
-function ernten(z, i) { const f = z.felder[i]; if (z.ende || !reif(f)) return; const n = kisten(f); if (n) z.lager.push({ sorte: f.sorte, kisten: n, haltbar: R.sorten[f.sorte].haltbar }); sagen(z, `Feld ${i + 1}: ${f.sorte} geerntet, ${n} Kisten`, "gut"); if (f.muede[f.sorte]) sagen(z, `Feld ${i + 1}: müder Boden, ${f.muede[f.sorte]} % weniger Ertrag`, "schlecht"); ermueden(f, f.sorte); leeren(f); }
+function gewaechshausKaufen(z, i) { const f = z.felder[i]; if (!f.gekauft || f.gewaechshaus || !arbeiten(z, aufwand(z, "bauen"))) return; f.gewaechshaus = true; sagen(z, `Feld ${i + 1}: Gewächshaus gebaut, −${R.gewaechshaus} Fr.`); }
+function saeen(z, i, s) { const f = z.felder[i]; const a = aufwand(z, "saeen", s); if (!f.gekauft || f.sorte || !arbeiten(z, a)) return; leeren(f); f.sorte = s; sagen(z, `Feld ${i + 1}: ${s} gesät, −${a.geld} Fr.`); }
+function giessen(z, i) { const f = z.felder[i]; if (!f.gekauft || f.wasser >= 100 || !arbeiten(z, aufwand(z, "giessen"))) return; f.wasser = Math.min(100, f.wasser + R.giessen.wasser); f.gegossen = true; sagen(z, `Feld ${i + 1}: gegossen, −${R.giessen.preis} Fr.`); }
+function ernten(z, i) { const f = z.felder[i]; if (z.ende || !reif(f) || !arbeiten(z, aufwand(z, "ernten"))) return; const n = kisten(f); if (n) z.lager.push({ sorte: f.sorte, kisten: n, haltbar: R.sorten[f.sorte].haltbar }); sagen(z, `Feld ${i + 1}: ${f.sorte} geerntet, ${n} Kisten`, "gut"); if (f.muede[f.sorte]) sagen(z, `Feld ${i + 1}: müder Boden, ${f.muede[f.sorte]} % weniger Ertrag`, "schlecht"); ermueden(f, f.sorte); leeren(f); }
 // Verkauft zuerst, was am frühesten verdirbt.
 function verkaufen(z, sorte, n) {
-  n = Math.min(n, imLager(z, sorte)); if (z.ende || n < 1) return; const summe = verkaufswert(z, sorte, n), geld = Math.floor(summe + 1e-9); z.kleingeld = Math.max(0, summe - geld); let rest = n;
+  n = Math.min(n, imLager(z, sorte)); if (z.ende || n < 1 || !arbeiten(z, aufwand(z, "verkaufen"))) return; const summe = verkaufswert(z, sorte, n), geld = Math.floor(summe + 1e-9); z.kleingeld = Math.max(0, summe - geld); let rest = n;
   for (const l of z.lager.filter((l) => l.sorte === sorte).sort((a, b) => a.haltbar - b.haltbar)) { const k = Math.min(rest, l.kisten); l.kisten -= k; rest -= k; }
   z.lager = z.lager.filter((l) => l.kisten > 0); z.geld += geld; z.druck[sorte] = Math.min(R.markt.druckHoechstens, z.druck[sorte] + n * R.markt.proKiste);
   sagen(z, `${n} ${n === 1 ? "Kiste" : "Kisten"} ${sorte} verkauft, +${geld} Fr.`, "gut");
@@ -243,7 +266,7 @@ function tagVergeht(z) {
     if (roh > 100 && gegossen && w.mm) schaden(z, f, i, 15, "nass", "gegossen und dann Regen, zu nass");
     else if (roh <= 0) schaden(z, f, i, 25, "trocken", "am Tag vertrocknet");
   });
-  z.phase = "abend";
+  z.phase = "abend"; z.stunden = R.stunden.abend;
 }
 function nachtVergeht(z) {
   if (z.ende || z.phase !== "abend") return;
@@ -268,7 +291,7 @@ function nachtVergeht(z) {
   if (z.tag === R.tage) { z.ende = "fertig"; return; }
   z.gestern = Object.fromEntries(Object.keys(R.sorten).map((n) => [n, marktpreis(z, n)]));
   for (const n of Object.keys(z.druck)) z.druck[n] = Math.max(0, z.druck[n] - R.markt.erholung);
-  z.tag++; z.phase = "morgen"; sagen(z, `Tag ${z.tag}`, "tag");
+  z.tag++; z.phase = "morgen"; z.stunden = R.stunden.morgen; sagen(z, `Tag ${z.tag}`, "tag");
 }
 </script>
 
@@ -279,6 +302,7 @@ let z = neuesSpiel(1);
 let ansicht = "sim", pixelZeigen = () => {}, pixelZeit = () => {}, pixelNeu = () => {}, pixelSymbol = null, pixelIcon = null;
 function el(art, text, klasse) { const e = document.createElement(art); if (text !== undefined) e.textContent = text; if (klasse) e.className = klasse; return e; }
 // Icons für die Knöpfe, aus einfachen Formen
+const TRAKTORBILD = (farbe, hinten, vorn) => `<path d="M8 8h9v9H8z" fill="#bfe3f0" stroke="${farbe}" stroke-width="2.4"/><path d="M6 15h22v7H6z" fill="${farbe}"/><path d="M24 15V8" stroke="#555" stroke-width="2.2"/><circle cx="11" cy="${29 - hinten}" r="${hinten - 1}" fill="#3a3540"/><circle cx="11" cy="${29 - hinten}" r="${hinten / 2.6}" fill="#ffd24a"/><circle cx="25" cy="${29 - vorn}" r="${vorn - 1}" fill="#3a3540"/><circle cx="25" cy="${29 - vorn}" r="${vorn / 2.6}" fill="#ffd24a"/>`;
 const ICONS = {
   Salat: `<circle cx="16" cy="17" r="11" fill="#5fae45"/><circle cx="11" cy="18" r="6" fill="#86c84b"/><circle cx="21" cy="18" r="6" fill="#86c84b"/><circle cx="16" cy="13" r="6" fill="#a9db68"/><circle cx="16" cy="18" r="4.5" fill="#cdee92"/>`,
   Kartoffeln: `<ellipse cx="12" cy="19" rx="9" ry="7" fill="#c98f4d"/><ellipse cx="21" cy="14" rx="8" ry="6.5" fill="#dfac68"/><g fill="#8f5f2c"><circle cx="9" cy="18" r="1.1"/><circle cx="14" cy="21" r="1.1"/><circle cx="19" cy="12" r="1.1"/><circle cx="24" cy="15" r="1.1"/></g>`,
@@ -288,12 +312,18 @@ const ICONS = {
   haus: `<path d="M4 14L16 5l12 9v14H4z" fill="#cfeef5" stroke="#4f8fa3" stroke-width="2" stroke-linejoin="round"/><path d="M4 14h24M12 8v20M20 8v20" stroke="#4f8fa3" stroke-width="1.6"/><path d="M8 28v-5M16 28v-6M24 28v-5" stroke="#4f9a3c" stroke-width="3" stroke-linecap="round"/>`,
   feld: `<path d="M3 20h26v9H3z" fill="#8a5a3e"/><path d="M3 23h26M3 26.5h26" stroke="#5d3b28" stroke-width="1.4"/><path d="M16 20v-7" stroke="#7a5232" stroke-width="3"/><rect x="6" y="4" width="20" height="10" rx="1.5" fill="#e2ad6b" stroke="#7a5232" stroke-width="1.6"/><path d="M12 9h8M16 5.8v6.4" stroke="#7a5232" stroke-width="2"/>`,
   geld: `<circle cx="16" cy="16" r="12" fill="#f2b632"/><circle cx="16" cy="16" r="9" fill="#ffd65c"/><path d="M13 22V10h7M13 16h6" fill="none" stroke="#9a6a12" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+  hacke: `<path d="M9 28L22 7" stroke="#94622e" stroke-width="3" stroke-linecap="round"/><path d="M15 5c6-2 11 1 13 6l-4 1c-2-3-5-4-9-3z" fill="#8a8f9c"/>`,
+  traktor1: TRAKTORBILD("#d9493f", 8, 5), traktor2: TRAKTORBILD("#3f9a4a", 9.5, 6), traktor3: TRAKTORBILD("#7a4fb8", 10.5, 9),
+  schlauch: `<g fill="none" stroke="#3f9a4a" stroke-width="2.8"><circle cx="14" cy="18" r="9"/><circle cx="14" cy="18" r="4.5"/><path d="M14 9h10"/></g><path d="M23 6l6 3-6 3z" fill="#e2a23b"/>`,
+  sprinkler: `<path d="M16 28V14" stroke="#7b8794" stroke-width="3.4"/><path d="M11 14h10" stroke="#d9493f" stroke-width="3.4" stroke-linecap="round"/><path d="M10 11C7 7 5 8 3 13M22 11c3-4 5-3 7 2M13 9c-1-5-4-6-7-5M19 9c1-5 4-6 7-5" fill="none" stroke="#5bb8ee" stroke-width="2.2" stroke-linecap="round"/>`,
   tag: `<circle cx="16" cy="16" r="7" fill="#ffd24a"/><g stroke="#ffd24a" stroke-width="2.6" stroke-linecap="round"><path d="M16 3v3M16 26v3M3 16h3M26 16h3M7 7l2 2M23 23l2 2M25 7l-2 2M7 25l2-2"/></g>`,
   nacht: `<path d="M21 4a12.5 12.5 0 1 0 7 17A11 11 0 0 1 21 4z" fill="#ffe9a0"/>`,
 };
 const icon = (name) => ansicht === "pixel" ? pixelIcon(name) : `<svg class="icon" viewBox="0 0 32 32" aria-hidden="true">${ICONS[name]}</svg>`;
 // Zuerst das Icon, dann was der Knopf tut, darunter klein die Einzelheiten.
 function beschriften(b, name, text, klein) { b.innerHTML = icon(name); const t = el("span", text, "wort"); if (klein) t.append(" ", el("small", klein)); b.append(t); b.classList.add("mitIcon"); return b; }
+// a ist der Aufwand aus der Logik: Der Knopf zeigt die Stunden und ist aus, wenn Zeit oder Geld fehlt.
+function arbeitsknopf(name, text, klein, tun, a, aus) { const b = knopf(name, text, klein, tun, aus || !machbar(z, a)); b.append(el("span", a.std ? `${a.std} Std.` : "sofort", "std" + (a.std > z.stunden ? " knapp" : ""))); if (a.std > z.stunden) b.title = "Dafür reicht die Zeit jetzt nicht mehr"; return b; }
 function knopf(name, text, klein, tun, aus) { const b = beschriften(el("button"), name, text, klein); b.disabled = !!aus || !!z.ende; b.onclick = () => { tun(); zeigen(); }; return b; }
 function balken(name, anteil, text, farbe) { const d = el("div", undefined, "zeile"), b = el("div", undefined, "balken"), i = el("i"); i.style.width = Math.min(100, anteil) + "%"; i.style.background = farbe; b.append(i); d.append(el("span", name), b, el("span", text)); return d; }
 const URSACHEN = { trocken: ["trocken", "#e08a2e"], nass: ["nass", "#2f62c9"], frost: ["Frost", "#8fd0ee"], ueberreif: ["überreif", "#80523a"] };
@@ -332,10 +362,20 @@ function marktTafel() {
     w.append(preis, pfeil, el("small", `${n} pro Kiste, normal ${normal.toFixed(2)}`), m); kopf.append(w);
     const lager = el("div", menge ? `Lager: ${menge} ${menge === 1 ? "Kiste" : "Kisten"}${frist <= 1 ? `, ${bald} verderben heute Nacht!` : `, ${bald === menge ? "" : bald + " davon "}haltbar noch ${frist} Tage`}` : "Lager: leer", "lager" + (menge && frist <= 1 ? " eilig" : menge ? "" : " leer"));
     const tun = el("div", undefined, "verkauf"), v = (k) => `+${Math.floor(verkaufswert(z, n, k))} Fr.`;
-    if (menge > 5) tun.append(knopf("geld", "5 verkaufen", v(5), () => verkaufen(z, n, 5)));
-    if (menge) tun.append(knopf("geld", menge === 1 ? "Verkaufen" : `Alle ${menge} verkaufen`, v(menge), () => verkaufen(z, n, menge)));
+    if (menge > 5) tun.append(arbeitsknopf("geld", "5 Kisten", v(5), () => verkaufen(z, n, 5), aufwand(z, "verkaufen")));
+    if (menge) tun.append(arbeitsknopf("geld", menge > 5 ? `Alle ${menge}` : `Alle ${menge} verkaufen`, v(menge), () => verkaufen(z, n, menge), aufwand(z, "verkaufen")));
     d.append(kopf, lager, tun); return d;
   }));
+}
+const BILD = { traktor: ["hacke", "traktor1", "traktor2", "traktor3"], bewaesserung: ["giessen", "schlauch", "sprinkler"] };
+function maschinenTafel() {
+  const teil = (art, wofuer, std) => {
+    const jetzt = R[art][z[art]], naechste = R[art][z[art] + 1], d = el("div", undefined, "maschine"), kopf = el("div", undefined, "warenkopf"); kopf.innerHTML = icon(BILD[art][z[art]]);
+    const w = el("span", jetzt.name, "wort"); w.append(el("small", `${wofuer}: ${jetzt.std ? std(jetzt.std) : "kostet keine Zeit"}${jetzt.diesel ? `, Diesel ${jetzt.diesel} Fr.` : ""}`)); kopf.append(w); d.append(kopf);
+    if (naechste) d.append(knopf(BILD[art][z[art] + 1], `${naechste.name} kaufen`, `${naechste.preis} Fr., dann ${naechste.std ? std(naechste.std) : "keine Zeit mehr"}`, () => maschineKaufen(z, art), z.geld < naechste.preis));
+    return d;
+  }, std = (n) => `${n} Std. pro Feld`;
+  $("maschinen").replaceChildren(el("h2", "Maschinen"), teil("traktor", "Säen, ernten", std), teil("bewaesserung", "Giessen", std));
 }
 function feldKarte(f, i) {
   const k = el("section", undefined, "karte"), tun = el("div", undefined, "tun");
@@ -350,18 +390,19 @@ function feldKarte(f, i) {
     k.append(...gesundheitsBalken(f));
     k.append(balken("Reife", f.alter / s.tage * 100, reif(f) ? "reif" : `${f.alter}/${s.tage}`, "#c9962b"));
     k.append(...warnungen(z, f).map((w) => el("div", w, "warnung")));
-    if (reif(f)) tun.append(knopf("ernten", "Ernten", `${kisten(f)} Kisten ins Lager`, () => ernten(z, i)));
-  } else for (const [n, s] of Object.entries(R.sorten)) tun.append(knopf(n, `${n} säen`, `${s.saat} Fr., ${s.tage} Tage, jetzt ${Math.floor(verkaufswert(z, n, kisten(f, n, 100)))} Fr.`, () => saeen(z, i, n), z.geld < s.saat));
+    if (reif(f)) tun.append(arbeitsknopf("ernten", "Ernten", `${kisten(f)} Kisten${aufwand(z, "ernten").geld ? `, Diesel ${aufwand(z, "ernten").geld} Fr.` : " ins Lager"}`, () => ernten(z, i), aufwand(z, "ernten")));
+  } else for (const [n, s] of Object.entries(R.sorten)) tun.append(arbeitsknopf(n, `${n} säen`, `${aufwand(z, "saeen", n).geld} Fr., ${s.tage} Tage → ${Math.floor(verkaufswert(z, n, kisten(f, n, 100)))} Fr.`, () => saeen(z, i, n), aufwand(z, "saeen", n)));
   const regen = regenhinweis(z, f); if (regen) tun.append(el("div", regen, "hinweis"));
-  tun.append(knopf("giessen", "Giessen", `${R.giessen.preis} Fr., +${R.giessen.wasser} Wasser`, () => giessen(z, i), z.geld < R.giessen.preis || f.wasser >= 100));
-  if (!f.gewaechshaus) tun.append(knopf("haus", "Gewächshaus bauen", `${R.gewaechshaus} Fr.`, () => gewaechshausKaufen(z, i), z.geld < R.gewaechshaus));
+  tun.append(arbeitsknopf("giessen", "Giessen", `${R.giessen.preis} Fr., +${R.giessen.wasser} Wasser`, () => giessen(z, i), aufwand(z, "giessen"), f.wasser >= 100));
+  if (!f.gewaechshaus) tun.append(arbeitsknopf("haus", "Gewächshaus", `${R.gewaechshaus} Fr.`, () => gewaechshausKaufen(z, i), aufwand(z, "bauen")));
   k.append(tun); return k;
 }
 function zeigen() {
-  wetterApp(); marktTafel();
+  wetterApp(); marktTafel(); maschinenTafel();
   const morgen = z.phase === "morgen";
   $("tag").textContent = `${z.tag} / ${R.tage}, ${morgen ? "Morgen" : "Abend"}`;
   $("geld").textContent = `${z.geld} Fr.`;
+  const voll = R.stunden[z.phase]; $("zeit").textContent = `${z.stunden} von ${voll} Std.`; $("uhr").firstChild.style.width = z.stunden / voll * 100 + "%";
   beschriften($("weiter"), morgen ? "tag" : "nacht", morgen ? "Tag vergehen lassen" : "Nacht vergehen lassen"); $("weiter").disabled = !!z.ende;
   $("seed").textContent = `Partie ${z.seed}. ${R.fixkosten ? `Pro Tag kostet der Hof ${R.fixkosten} Fr. ` : ""}In Nächten unter ${R.kalteNacht} °C wächst ohne Gewächshaus nichts, unter ${R.frost.unter} °C gibt es Frostschaden.`;
   $("ende").hidden = !z.ende; $("ende").textContent = z.ende === "pleite" ? `Pleite an Tag ${z.tag}.` : `Geschafft! 100 Tage, am Schluss ${z.geld} Fr. in der Kasse.`;
@@ -511,6 +552,14 @@ function erde(i, wasser) {
 const KLEID = { o: DUNKEL, h: "#f3cb62", H: "#c99435", s: "#f4bd92", b: "#3f6fb0", B: "#2c5490", w: "#fff6ea", r: "#d94f4a", c: "#5a3a2c" };
 const OBEN = ["....oooo....", "...ohhhho...", "..ohhhhhho..", "ohhrrrrrrhho", "oHHHHHHHHHHo", "..ossssoso..", "..ossssoso..", "...osssso...", "..orbrrbro..", ".osrbbbbrso.", ".osobbbboso.", "..oobbbboo.."];
 const BEINE = [["...obBBbo...", "...oco.oco.."], ["...obBBbo...", "..oco...oco."], ["...obBBbo...", "....ocoo...."]];
+const LACK = [null, ["#e2453c", "#ff8a6b", "#a2303a"], ["#46a04f", "#8fd07a", "#2d7038"], ["#8054c4", "#b591ea", "#553492"]];
+function traktorMalen(k, x, y, stufe, t, rechts) {
+  const [farbe, hell, dunkel] = LACK[stufe], monster = stufe === 3, hoch = monster ? -4 : 0; x = Math.round(x); y = Math.round(y);
+  const p = (f, a, b, w, hh) => r(k, f, rechts ? x + a : x + 30 - a - w, y + b, w, hh), rad = (a, b, n) => { const cx = rechts ? x + a : x + 30 - a; scheibe(k, DUNKEL, cx, y + b, n); scheibe(k, "#5a4a5e", cx, y + b, n - 1); scheibe(k, "#ffd45e", cx, y + b, Math.max(1, n - 4)); const w = t * 7; r(k, DUNKEL, cx + Math.cos(w) * (n - 2), y + b + Math.sin(w) * (n - 2), 2, 2); };
+  p(DUNKEL, 4, hoch, 13, 13); p("#a9def0", 6, hoch + 2, 9, 9); p("#e4f8fb", 6, hoch + 2, 3, 4); p(farbe, 4, hoch, 13, 2); p("#f4bd92", 9, hoch + 5, 4, 4); p("#f3cb62", 8, hoch + 3, 6, 2); p("#3f6fb0", 8, hoch + 9, 6, 2);
+  p(DUNKEL, 2, hoch + 10, 28, 10); p(farbe, 3, hoch + 11, 26, 7); p(hell, 16, hoch + 11, 12, 2); p(dunkel, 3, hoch + 16, 26, 2); p("#ffe27a", 27, hoch + 13, 2, 2); p(DUNKEL, 22, hoch + 4, 3, 7); p("#8a8798", 23, hoch + 5, 1, 6); if (monster) { p(DUNKEL, 18, hoch + 3, 3, 8); p("#8a8798", 19, hoch + 4, 1, 6); }
+  const hinten = [0, 6, 7, 9][stufe], vorn = [0, 4, 5, 8][stufe]; rad(8, 23 - hinten, hinten); rad(25, 23 - vorn, vorn);
+}
 const bauer = { x: 86, y: 152, weg: [], rechts: true, geht: false };
 let auftraege = [], wirkung = [];
 const ZUHAUSE = [86, 152];
@@ -522,7 +571,15 @@ function bauerBewegen(d) {
   if (ziel) { const dx = ziel[0] - bauer.x, dy = ziel[1] - bauer.y, l = Math.hypot(dx, dy), s = (auftraege.length ? 330 : 90) * d; if (dx) bauer.rechts = dx > 0; if (l <= s) { [bauer.x, bauer.y] = ziel; bauer.weg.shift(); } else { bauer.x += dx / l * s; bauer.y += dy / l * s; } return; }
   if (a) { a.t = (a.t ?? 0) + d; if (a.t > (auftraege.length > 2 ? .25 : .7)) auftraege.shift(); }
 }
+const aufTraktor = () => z.traktor > 0 && auftraege[0] && !bauer.weg.length && (auftraege[0].art === "saeen" || auftraege[0].art === "ernten");
+function traktorSzene(t) {
+  if (!z.traktor) return;
+  if (!aufTraktor()) { g.globalAlpha = .25; r(g, "#1b1424", 97, 283, 31, 3); g.globalAlpha = 1; traktorMalen(g, 97, 262, z.traktor, 0, true); return; }
+  const a = auftraege[0], p = PLOTS[a.feld], q = Math.min(1, (a.t ?? 0) / .7), bahn = Math.min(2, Math.floor(q * 3)), s = q * 3 - bahn, re = bahn % 2 === 0;
+  traktorMalen(g, p.x - 2 + (re ? s : 1 - s) * 84, p.y - 8 + bahn * 17, z.traktor, t, re);
+}
 function bauerMalen(t) {
+  if (aufTraktor()) return;
   const x = Math.round(bauer.x) - 6, f = bauer.geht ? 1 + Math.floor(t * 9) % 2 : 0, y = Math.round(bauer.y) - 14 - (f === 1 ? 1 : 0), bildchen = figur("bauer" + f, OBEN.concat(BEINE[f]), KLEID);
   g.globalAlpha = .28; scheibe(g, "#1b1424", x + 6, bauer.y, 6, 1); g.globalAlpha = 1;
   g.save(); if (!bauer.rechts) { g.translate(x * 2 + 12, 0); g.scale(-1, 1); } g.drawImage(bildchen, x, y); g.restore();
@@ -589,6 +646,7 @@ function feldMalen(i, f, wasser, t, still) {
     const x = Math.round(p.x + 8 + (n % 8) * 13.4 - b.width / 2 + wind), y = p.y + 17 + Math.floor(n / 8) * 18 - hoch;
     g.globalAlpha = .22; r(g, "#1b1424", x + 1, y + hoch - 1, b.width, 2); g.globalAlpha = 1; g.drawImage(b, x, y, b.width, hoch);
   }
+  if (z.bewaesserung === 2) { const x = p.x + 54, y = p.y + 20; r(g, DUNKEL, x - 2, y - 1, 5, 11); r(g, "#9aa3b2", x - 1, y, 3, 9); r(g, "#e2453c", x - 2, y - 3, 5, 3); }
   if (f.gewaechshaus) gewaechshausMalen(p);
   // Wasser und Gesundheit unter dem Feld
   const y = p.y + p.h + 4;
@@ -621,8 +679,9 @@ function malen(d) {
   const w = t * .5 * (luft.regen > .3 ? 4 : 1); for (let n = 0; n < 4; n++) for (let l = 3; l < 22; l++) { const x = 342 + Math.cos(w + n * 1.571) * l, y = 64 + Math.sin(w + n * 1.571) * l; r(g, DUNKEL, x, y, 2, 2); if (l > 6) r(g, "#fff2d4", x + Math.cos(w + n * 1.571 + 1.571) * 2, y + Math.sin(w + n * 1.571 + 1.571) * 2, 2, 2); } scheibe(g, "#b98d3a", 342, 64, 2);
   for (let i = 0; i < 9; i++) if (Math.sin(t * 1.8 + i * 1.7) > .1) r(g, "#d6f4f7", 30 + (i * 17) % 58, 228 + (i * 7) % 22, 5, 1);
   kistenMalen();
+  if (z.bewaesserung === 1) { scheibe(g, DUNKEL, 113, 163, 5); scheibe(g, "#4f9a3c", 113, 163, 4); scheibe(g, DUNKEL, 113, 163, 2); r(g, "#86c84b", 111, 160, 3, 1); r(g, "#ffd45e", 117, 165, 4, 2); }
   if (!nachts) huehnerMalen(t);
-  for (let i = 0; i < 3; i++) feldMalen(i, bild[i], wasserVon(i), t, still); const vorn = bauer.y > 225; if (!vorn) bauerMalen(t); for (let i = 3; i < 6; i++) feldMalen(i, bild[i], wasserVon(i), t, still); if (vorn) bauerMalen(t);
+  for (let i = 0; i < 3; i++) feldMalen(i, bild[i], wasserVon(i), t, still); const vorn = bauer.y > 225; if (!vorn) bauerMalen(t); for (let i = 3; i < 6; i++) feldMalen(i, bild[i], wasserVon(i), t, still); if (vorn) bauerMalen(t); traktorSzene(t);
   if (!nachts && luft.regen < .2) for (let i = 0; i < 6; i++) { const f = bild[i]; if (f.gekauft && f.sorte !== "Kartoffeln") continue; const q = PLOTS[i], x = q.x + 55 + Math.sin(t * .6 + i * 2) * 44, y = q.y + 24 + Math.cos(t * .9 + i * 1.3) * 18, fl = Math.floor(t * 8 + i) % 2, c = i % 2 ? "#ffffff" : "#ffb84d"; r(g, c, x - (fl ? 2 : 1), y, fl ? 2 : 1, 2); r(g, c, x + 1, y, fl ? 2 : 1, 2); r(g, DUNKEL, x, y, 1, 2); }
   // Farbton der Tageszeit, nur auf dem Land
   umriss.clearRect(0, 0, B, H); umriss.drawImage(welt.canvas, 0, 0);
@@ -653,7 +712,7 @@ pixelSymbol = (typ) => {
 };
 
 // ---------- Icons in Pixeln ----------
-const IP = { ...GRUEN, o: DUNKEL, s: "#4d8fc4", S: "#2f6b9c", h: "#a9d6f2", t: "#5bc0f0", a: "#e2ad6b", A: "#b87a4a", f: "#f7d09a", c: "#d6f3f7", C: "#5f8f9c", x: "#8a5a3e", X: "#5d3b28", q: "#ffd24a", Q: "#f2a93b", m: "#ffeeb0" };
+const IP = { ...GRUEN, o: DUNKEL, s: "#4d8fc4", S: "#2f6b9c", h: "#a9d6f2", t: "#5bc0f0", a: "#e2ad6b", A: "#b87a4a", f: "#f7d09a", c: "#d6f3f7", C: "#5f8f9c", x: "#8a5a3e", X: "#5d3b28", q: "#ffd24a", Q: "#f2a93b", m: "#ffeeb0", H: "#9aa3b2" };
 const PIXELICONS = {
   Tomaten: ["......gg........", ".......g..g.....", "...ggg.g.gg.....", "....gggggg......", "...orrggrrroo...", "..orRRrgrrrrro..", ".orRRRrrrrrrrro.", ".orRRrrrrrrrrro.", ".orrrrrrrrrrrro.", ".orrrrrrrrrrrro.", ".orrrrrrrrrrrro.", "..orrrrrrrrrro..", "...oorrrrrroo...", ".....oooooo....."],
   Kartoffeln: ["................", ".......ooooo....", ".....ooKKKKkoo..", "....oKKKkkkkkko.", "....oKkkkekkkko.", "..ooookkkkkkkko.", ".oKKKkookkekkko.", "oKKkkkkkokkkko..", "oKkkekkkkooooo..", "okkkkkkkkko.....", "okkkkkekkko.....", ".okkkkkkko......", "..ooooooo......."],
@@ -662,12 +721,15 @@ const PIXELICONS = {
   ernten: ["................", ".....oooooo.....", "...ooAAAAAAoo...", "..oAo.oo.ooAAo..", "..oAorroolloAo..", ".oooorRrollloooo", "oafffffffffffaao", ".oAaAaAaAaAaAao.", ".oaAaAaAaAaAaAo.", ".oAaAaAaAaAaAao.", "..oAaAaAaAaAao..", "..oaAaAaAaAaAo..", "...oooooooooo..."],
   haus: [".......oo.......", ".....ooccoo.....", "...ooccCCccoo...", ".oocccCccCcccoo.", "occccCccccCcccco", "oCCCCCCCCCCCCCCo", "occcCccccccCccco", "occcCccccccCccco", "occcCccllccCccco", "olccCclgglcCclco", "oglcCccggccCcglo", "ogccCccggccCccgo", "oxxxxxxxxxxxxxxo", "oooooooooooooooo"],
   feld: ["..oooooooooooo..", "..offffffffffo..", "..oaaaaooaaaao..", "..oaaooooooaao..", "..oaaaaooaaaao..", "..oAAAAAAAAAAo..", "..oooooooooooo..", "......oAAo......", "......oAAo......", "oooooooAAooooooo", "oxxxxxxxxxxxxxxo", "oXXXXXXXXXXXXXXo", "oxxxxxxxxxxxxxxo", "oXXXXXXXXXXXXXXo", "oooooooooooooooo"],
+  hacke: ["................", "......ooooooo...", ".....oHHHHHHHo..", ".....oooooHHHHo.", ".........oAoHHo.", "........oAAo.oo.", "........oAo.....", ".......oAAo.....", "......oAAo......", "......oAo.......", ".....oAAo.......", "....oAAo........", "...oAAo.........", "...oAo..........", "...oo..........."],
+  schlauch: ["................", "....oooooooooqq.", "...oggggggggoqqq", "..oglooooooggqq.", ".ogloggggogo.o..", ".oglogooogoo....", ".oglogoogogo....", ".oglogooogoo....", ".ogloggggogo....", "..ogloooogo.....", "..ogllllggo.....", "...ogggggo......", "....ooooo......."],
+  sprinkler: ["..t..t....t..t..", ".t..t......t..t.", "t..t...tt...t..t", "..t...oooo...t..", "......orro......", ".t...orrrro...t.", "......oooo......", ".......oHo......", ".......oHo......", ".......oHo......", ".......oHo......", "......oHHHo.....", ".gggggoHHHogggg.", "gGgGgGoooooGgGgG"],
   geld: [".....oooooo.....", "...ooQQQQQQoo...", "..oQQqqqqqqQQo..", ".oQqqmmqqqqqqQo.", ".oQqmqxxxxxqqQo.", "oQqmqqxqqqqqqqQo", "oQqqqqxqqqqqqqQo", "oQqqqqxxxxqqqqQo", "oQqqqqxqqqqqqqQo", "oQqqqqxqqqqqqqQo", ".oQqqqxqqqqqqQo.", ".oQqqqqqqqqqqQo.", "..oQQqqqqqqQQo..", "...ooQQQQQQoo...", ".....oooooo....."],
   tag: ["................", ".......qq.......", "..q....qq....q..", "...q........q...", ".....oooooo.....", "....oqqqqqqo....", "...oqmmqqqqqo...", ".qqoqmqqqqqqoqq.", ".qqoqqqqqqqqoqq.", "...oqqqqqqQQo...", "....oqqqQQQo....", ".....oooooo.....", "...q........q...", "..q....qq....q..", ".......qq......."],
   nacht: ["................", "......oooo......", "....oommmo......", "...ommmmo....m..", "..ommmmo........", "..ommmo...m.....", ".ommmmo.........", ".ommmmo......m..", ".ommmmmo........", ".ommmmmmoo..ooo.", "..ommmmmmmoomo..", "..oqmmmmmmmmqo..", "...oqqmmmmqqo...", "....ooqqqqoo....", "......oooo......"],
 };
 const iconBilder = {};
-pixelIcon = (name) => { if (!iconBilder[name]) { const c = flaeche(16, 16); c.getContext("2d").drawImage(figur("icon" + name, PIXELICONS[name], IP), 0, Math.floor((16 - PIXELICONS[name].length) / 2)); iconBilder[name] = c.toDataURL(); } return `<img class="icon" src="${iconBilder[name]}" alt="">`; };
+pixelIcon = (name) => { if (!iconBilder[name]) { const c = flaeche(16, 16), tr = name.match(/^traktor(\d)$/); if (tr) { c.width = 34; c.height = 34; traktorMalen(c.getContext("2d"), 2, 5, +tr[1], 0, true); } else c.getContext("2d").drawImage(figur("icon" + name, PIXELICONS[name], IP), 0, Math.floor((16 - PIXELICONS[name].length) / 2)); iconBilder[name] = c.toDataURL(); } return `<img class="icon" src="${iconBilder[name]}" alt="">`; };
 
 // ---------- Bedienung ----------
 const knoepfe = PLOTS.map((p, i) => { const b = el("button", undefined, "feldknopf"); Object.assign(b.style, { left: p.x / B * 100 + "%", top: (p.y - 10) / H * 100 + "%", width: p.w / B * 100 + "%", height: (p.h + 24) / H * 100 + "%" }); b.onclick = () => { gewaehlt = gewaehlt === i ? null : i; menueZeigen(); }; $("bildflaeche").append(b); return b; });

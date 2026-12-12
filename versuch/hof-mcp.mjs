@@ -10,7 +10,7 @@ import { z as zod } from "zod";
 
 const html = fs.readFileSync(new URL("../hof-spielen.html", import.meta.url), "utf8");
 const logik = html.match(/<script id="logik">([\s\S]*?)<\/script>/)[1];
-const S = new Function(logik + ";return { R, neuesSpiel, feldKaufen, saeen, giessen, ernten, gewaechshausKaufen, tagVergeht, nachtVergeht, vorhersage, reif, naechsterPreis, besitz, marktpreis, verkaufen, imLager };")();
+const S = new Function(logik + ";return { R, neuesSpiel, feldKaufen, saeen, giessen, ernten, gewaechshausKaufen, tagVergeht, nachtVergeht, vorhersage, reif, naechsterPreis, besitz, marktpreis, verkaufen, imLager, aufwand, machbar, maschineKaufen };")();
 const { R } = S;
 
 const SYMPTOME = {
@@ -30,12 +30,13 @@ function feldText(f, i) {
 }
 export function sicht(z) {
   if (z.ende) return z.ende === "pleite" ? `Der Hof ist pleite an Tag ${z.tag}. Die Partie ist vorbei.` : `Die 100 Tage sind vorbei. Du hast ${z.geld} Fr. in der Kasse.`;
-  const morgen = z.phase === "morgen", v = S.vorhersage(z), zeilen = [`Tag ${z.tag} von ${R.tage}, ${morgen ? "Morgen" : "Abend"}. Geld: ${z.geld} Fr.`];
+  const morgen = z.phase === "morgen", v = S.vorhersage(z), zeilen = [`Tag ${z.tag} von ${R.tage}, ${morgen ? "Morgen" : "Abend"}. Geld: ${z.geld} Fr. Arbeitszeit: noch ${z.stunden} Stunden.`];
   const wetter = v.map((w, k) => `${k === 0 ? (morgen ? "heute" : "morgen") : "Tag " + w.tag} ${w.typ}, ${w.max} °C, nachts ${w.min} °C, ${w.mm} mm Regen`);
   if (!morgen) wetter.unshift(`heute Nacht ${z.plan[z.tag - 1].vorhersagen[0].min} °C`);
   zeilen.push("Wetterbericht: " + wetter.join(" | "), ...z.felder.map(feldText).filter(Boolean));
   zeilen.push("Marktpreise heute pro Kiste: " + Object.keys(R.sorten).map((n) => `${n} ${S.marktpreis(z, n).toFixed(2)} Fr.`).join(", "));
   zeilen.push("Lager: " + (z.lager.map((l) => `${l.kisten} Kisten ${l.sorte}, seit ${R.sorten[l.sorte].haltbar - l.haltbar} Tagen eingelagert`).join("; ") || "leer"));
+  zeilen.push(`Geräte: ${R.traktor[z.traktor].name}, ${R.bewaesserung[z.bewaesserung].name}`);
   const p = S.naechsterPreis(z); zeilen.push(p < Infinity ? `Ein weiteres Feld kostet ${p} Fr.` : "Dir gehören alle 6 Felder.");
   return zeilen.join("\n");
 }
@@ -44,16 +45,18 @@ const [, , protokollDatei, seed = "1", notizbuch] = process.argv;
 const z = S.neuesSpiel(Number(seed)), protokoll = { seed: Number(seed), runden: [], notizen: [], notizbuch: notizbuch ? fs.readFileSync(notizbuch, "utf8").trim() : null, ende: null };
 const sichern = () => { protokoll.ende = z.ende; protokoll.tag = z.tag; protokoll.geld = z.geld; fs.writeFileSync(protokollDatei, JSON.stringify(protokoll, null, 1)); };
 
+const fehlt = (a) => (z.stunden < a.std ? `Zu wenig Zeit, das braucht ${a.std} Stunden und du hast noch ${z.stunden}.` : z.geld < a.geld ? "Zu wenig Geld." : null);
 function ausfuehren({ art, feld, sorte, kisten }) {
-  if (art === "verkaufen") { if (!sorte || !kisten) return [false, "Gib Sorte und Anzahl Kisten an."]; const da = S.imLager(z, sorte), vor = z.geld; if (!da) return [false, `Im Lager ist nichts von ${sorte}.`]; S.verkaufen(z, sorte, kisten); return [true, `${Math.min(da, kisten)} Kisten ${sorte} verkauft, +${z.geld - vor} Fr.`]; }
+  if (art === "traktor_kaufen" || art === "bewaesserung_kaufen") { const was = art === "traktor_kaufen" ? "traktor" : "bewaesserung", m = R[was][z[was] + 1]; if (!m) return [false, "Etwas Besseres gibt es nicht."]; if (z.geld < m.preis) return [false, "Zu wenig Geld."]; S.maschineKaufen(z, was); return [true, `${m.name} gekauft, −${m.preis} Fr.`]; }
+  if (art === "verkaufen") { if (!sorte || !kisten) return [false, "Gib Sorte und Anzahl Kisten an."]; const da = S.imLager(z, sorte), vor = z.geld; if (!da) return [false, `Im Lager ist nichts von ${sorte}.`]; const x = fehlt(S.aufwand(z, "verkaufen")); if (x) return [false, x]; S.verkaufen(z, sorte, kisten); return [true, `${Math.min(da, kisten)} Kisten ${sorte} verkauft, +${z.geld - vor} Fr.`]; }
   if (!feld) return [false, "Gib ein Feld an."];
   const i = feld - 1, f = z.felder[i], vorher = z.log.length, geld = z.geld, name = `Feld ${feld}`;
   if (art === "feld_kaufen") { if (f.gekauft) return [false, `${name} gehört dir schon.`]; S.feldKaufen(z, i); return z.log.length > vorher ? [true, `${name} gekauft, −${geld - z.geld} Fr.`] : [false, "Zu wenig Geld."]; }
   if (!f.gekauft) return [false, `${name} gehört dir nicht.`];
-  if (art === "saeen") { if (!sorte) return [false, "Gib eine Sorte an."]; if (f.sorte) return [false, `Auf ${name} wächst schon etwas.`]; S.saeen(z, i, sorte); return z.log.length > vorher ? [true, `${name}: ${sorte} gesät, −${geld - z.geld} Fr.`] : [false, "Zu wenig Geld."]; }
-  if (art === "giessen") { if (f.wasser >= 100) return [false, `${name}: Der Boden nimmt kein Wasser mehr auf.`]; S.giessen(z, i); return z.log.length > vorher ? [true, `${name} gegossen, −${geld - z.geld} Fr., Wasser jetzt ${f.wasser}`] : [false, "Zu wenig Geld."]; }
-  if (art === "ernten") { if (!f.sorte) return [false, `Auf ${name} wächst nichts.`]; if (!S.reif(f)) return [false, `${name} ist noch nicht reif.`]; const s = f.sorte, da = S.imLager(z, s); S.ernten(z, i); return [true, `${name}: ${s} geerntet, ${S.imLager(z, s) - da} Kisten ins Lager gebracht`]; }
-  if (f.gewaechshaus) return [false, `${name} hat schon ein Gewächshaus.`]; S.gewaechshausKaufen(z, i); return z.log.length > vorher ? [true, `${name}: Gewächshaus gebaut, −${geld - z.geld} Fr.`] : [false, "Zu wenig Geld."];
+  if (art === "saeen") { if (!sorte) return [false, "Gib eine Sorte an."]; if (f.sorte) return [false, `Auf ${name} wächst schon etwas.`]; const x = fehlt(S.aufwand(z, "saeen", sorte)); if (x) return [false, x]; S.saeen(z, i, sorte); return [true, `${name}: ${sorte} gesät, −${geld - z.geld} Fr.`]; }
+  if (art === "giessen") { if (f.wasser >= 100) return [false, `${name}: Der Boden nimmt kein Wasser mehr auf.`]; const x = fehlt(S.aufwand(z, "giessen")); if (x) return [false, x]; S.giessen(z, i); return [true, `${name} gegossen, −${geld - z.geld} Fr., Wasser jetzt ${f.wasser}`]; }
+  if (art === "ernten") { if (!f.sorte) return [false, `Auf ${name} wächst nichts.`]; if (!S.reif(f)) return [false, `${name} ist noch nicht reif.`]; const x = fehlt(S.aufwand(z, "ernten")); if (x) return [false, x]; const s = f.sorte, da = S.imLager(z, s); S.ernten(z, i); return [true, `${name}: ${s} geerntet, ${S.imLager(z, s) - da} Kisten ins Lager gebracht`]; }
+  if (f.gewaechshaus) return [false, `${name} hat schon ein Gewächshaus.`]; const x = fehlt(S.aufwand(z, "bauen")); if (x) return [false, x]; S.gewaechshausKaufen(z, i); return [true, `${name}: Gewächshaus gebaut, −${geld - z.geld} Fr.`];
 }
 function vergehen() {
   const sorten = z.felder.map((f) => f.sorte), alt = z.lager.map((l) => ({ ...l })), w = z.plan[z.tag - 1].echt, tag = z.phase === "morgen";
@@ -66,9 +69,9 @@ function vergehen() {
 const server = new McpServer({ name: "hof", version: "0.1.0" });
 const text = (t) => ({ content: [{ type: "text", text: t }] });
 server.registerTool("hof_ansehen", { description: "Zeigt den Hof, den Wetterbericht und die Preise. Kostet keine Zeit.", inputSchema: {} }, async () =>
-  text(sicht(z) + "\n\nPreise: " + Object.entries(R.sorten).map(([n, s]) => `${n} säen ${s.saat} Fr., Wachstum ${s.tage}`).join("; ") + `; giessen ${R.giessen.preis} Fr. pro Feld; Gewächshaus ${R.gewaechshaus} Fr. pro Feld.`));
+  text(sicht(z) + "\n\nPreise: " + Object.entries(R.sorten).map(([n, s]) => `${n} säen ${s.saat} Fr., Wachstum ${s.tage}`).join("; ") + `; giessen ${R.giessen.preis} Fr. pro Feld; Gewächshaus ${R.gewaechshaus} Fr. pro Feld.\nArbeitszeit: am Morgen ${R.stunden.morgen} Stunden, am Abend ${R.stunden.abend}. Säen und ernten je ${R.traktor[z.traktor].std} Stunden pro Feld, giessen ${R.bewaesserung[z.bewaesserung].std} pro Feld, Gewächshaus bauen ${R.bauen}, einmal auf den Markt gehen ${R.marktgang}.\nGeräte zu kaufen: ` + ["traktor", "bewaesserung"].map((w) => R[w][z[w] + 1]).filter(Boolean).map((m) => `${m.name} ${m.preis} Fr.`).join(", ")));
 const aktion = zod.object({
-  art: zod.enum(["feld_kaufen", "saeen", "giessen", "ernten", "verkaufen", "gewaechshaus_bauen"]), feld: zod.number().int().min(1).max(6).optional().describe("Überall ausser beim Verkaufen"),
+  art: zod.enum(["feld_kaufen", "saeen", "giessen", "ernten", "verkaufen", "gewaechshaus_bauen", "traktor_kaufen", "bewaesserung_kaufen"]), feld: zod.number().int().min(1).max(6).optional().describe("Bei allem, was auf einem Feld passiert"),
   sorte: zod.enum(["Salat", "Kartoffeln", "Tomaten"]).optional().describe("Beim Säen und Verkaufen"), kisten: zod.number().int().min(1).optional().describe("Nur beim Verkaufen"), warum: zod.string().min(3).describe("Warum du das machst, ein kurzer Satz"),
 });
 server.registerTool("spielen", {

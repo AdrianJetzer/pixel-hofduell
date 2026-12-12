@@ -17,7 +17,8 @@ Nächstes Projekt nach dem Aquarium. Dieser Ordner enthält nur Entwürfe, das P
 - **Regen:** Wenn es regnet, muss man nicht giessen. Regen allein schadet nie.
 - **Kälte:** Kalte Nächte bremsen das Wachstum, Frost schadet. Ein Gewächshaus pro Feld schützt davor.
 - **Müder Boden (Schicht 1):** Jede Ernte senkt auf diesem Feld den Ertrag derselben Sorte um 30 Prozentpunkte (höchstens 60). Die Ernte einer anderen Sorte gibt 15 zurück, ein leerer Tag 2. Darum reicht Abwechseln zu zweit nicht, erst die Dreier-Fruchtfolge hält den Boden frisch.
-- **Markt und Lager (Schicht 2):** Geerntet wird in Kisten ins Lager, 10 pro gesundem Feld, und von dort verkauft. Die Nachfrage schwankt von selbst zwischen 60 und 140 %. Jede verkaufte Kiste drückt den Preis ihrer Sorte um 3 Prozentpunkte, jede Nacht erholt er sich um 5. Im Lager hält Salat 3 Tage, Tomaten 7, Kartoffeln 30.
+- **Markt und Lager (Schicht 2):** Geerntet wird in Kisten ins Lager, 10 pro gesundem Feld, und von dort verkauft. Die Nachfrage schwankt von selbst zwischen 60 und 140 %. Jede verkaufte Kiste drückt den Preis ihrer Sorte um 2 Prozentpunkte, jede Nacht erholt er sich um 6. Im Lager hält Salat 3 Tage, Tomaten 7, Kartoffeln 30.
+- **Arbeitszeit und Maschinen (Schicht 3):** 8 Stunden am Morgen, 4 am Abend, Rest verfällt. Von Hand kosten Säen und Ernten je 6 Stunden pro Feld, Giessen 3, ein Gewächshaus 4, ein Marktgang 1. Traktor in drei Stufen (klein, gross, Monster) und Bewässerung in zwei (Schlauch, Sprinkler) verkürzen das. Der Monstertraktor ist absichtlich eine Falle: Er lohnt sich auf 6 Feldern nicht.
 - **Immer Morgen und Abend:** Der Knopf „Bis morgen früh“ ist weg, er hat mehr verwirrt als geholfen.
 - **Fixkosten:** zum Starten ausgeschaltet.
 - **Grafik:** Der Pixel-Art-Stil in `hof-spielen.html` ist abgenommen.
@@ -81,5 +82,5 @@ Gleiches Modell und gleicher Auftrag, aber Partie 2 (anderes Wetter) und das eig
 ## Offen
 
 - Zeigen die Symptome, wie schwer ein Schaden ist (zum Beispiel „einige Blätter“ und „alle Blätter“)?
-- Welche Schicht kommt als Nächstes: Arbeitszeit mit Maschinen, Schädlinge, Kredit und Subventionen, die Wende? Dazu eine Pacht als Druck, damit man auch langsam scheitern kann.
-- Die Partien 1 und 2 von Sonnet 5.5 liefen noch ohne müden Boden und Markt und sind mit neuen nicht vergleichbar.
+- Welche Schicht kommt als Nächstes: Schädlinge, Kredit und Subventionen, die Wende? Dazu eine Pacht als Druck, damit man auch langsam scheitern kann.
+- Die Partien 1 und 2 von Sonnet 5.5 liefen noch ohne die Schichten 1 bis 3 und sind mit neuen nicht vergleichbar.
