@@ -10,6 +10,7 @@ Nächstes Projekt nach dem Aquarium. Dieser Ordner enthält nur Entwürfe, das P
 ## Entschieden
 
 - **Ziel:** Ein Modell führt über MCP einen Hof und muss mit Geld umgehen. Man kann auf einer Webseite zuschauen.
+- **Schwierigkeit:** Der Hof soll komplex und eine echte Knacknuss werden. Modelle sollen mehrmals scheitern, bevor sie es schaffen.
 - **Dauer:** fix 100 Tage, keine Jahreszeiten. Jeder Tag hat Morgen und Abend, dazwischen kann man nichts tun.
 - **Grundlagen zuerst:** Felder kaufen, Salat, Kartoffeln und Tomaten säen, giessen, ernten, verkaufen. Am Anfang gehört einem kein Feld.
 - **Wetterbericht** mit Symbol, Tag- und Nachttemperatur und Regenmenge. Er kann sich irren.
