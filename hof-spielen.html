@@ -322,7 +322,7 @@ function stundeVergeht(z) {
     f.wasser = Math.max(0, Math.min(100, roh));
     if (!f.sorte) return;
     // Regen allein schadet nie. Nur wer am gleichen Tag vorher giesst, macht es zu nass.
-    if (roh > 100 && f.gegossen && regen) { f.gegossen = false; schaden(z, f, i, 15, "nass", "gegossen und dann Regen, zu nass"); }
+    if (roh > 100 && f.gegossen && regen) { f.gegossen = false; schaden(z, f, i, 15, "nass", "gegossen und dann Regen, überwässert"); }
     else if (roh <= 0 && !f.duerr) { f.duerr = true; schaden(z, f, i, 25, "trocken", "am Tag vertrocknet"); }
   });
   z.stunden--;
@@ -423,7 +423,7 @@ function beschriften(b, name, text, klein) { b.innerHTML = icon(name); const t =
 function arbeitsknopf(name, text, klein, tun, a, aus) { const b = knopf(name, text, klein, tun, aus || !machbar(z, a)); b.append(el("span", a.std ? `${a.std} Std.` : "sofort", "std" + (a.std > z.stunden ? " knapp" : ""))); if (a.std > z.stunden) b.title = "Dafür reicht die Zeit jetzt nicht mehr"; return b; }
 function knopf(name, text, klein, tun, aus) { const b = beschriften(el("button"), name, text, klein); b.disabled = !!aus || !!z.ende; b.onclick = () => { tun(); zeigen(); }; return b; }
 function balken(name, anteil, text, farbe) { const d = el("div", undefined, "zeile"), b = el("div", undefined, "balken"), i = el("i"); i.style.width = Math.min(100, anteil) + "%"; i.style.background = farbe; b.append(i); d.append(el("span", name), b, el("span", text)); return d; }
-const URSACHEN = { trocken: ["trocken", "#e08a2e"], nass: ["nass", "#2f62c9"], frost: ["Frost", "#8fd0ee"], ueberreif: ["überreif", "#80523a"], laeuse: ["Läuse", "#b04a9c"] };
+const URSACHEN = { trocken: ["trocken", "#e08a2e"], nass: ["überwässert", "#2f62c9"], frost: ["Frost", "#8fd0ee"], ueberreif: ["überreif", "#80523a"], laeuse: ["Läuse", "#b04a9c"] };
 function gesundheitsBalken(f) {
   const d = balken("Gesundheit", f.gesundheit, f.gesundheit, "#4c9a4f"), b = d.children[1], teile = Object.entries(URSACHEN).filter(([a]) => f.schaeden[a] > 0), liste = [d];
   d.classList.add("breit"); b.classList.add("gesund");
