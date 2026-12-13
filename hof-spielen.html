@@ -568,7 +568,7 @@ function maschinenTafel() {
 function staatTafel() {
   const ok = staatErfuellt(z), tage = tageBisStaat(z), leer = Math.max(0, ...z.felder.map((f) => f.leer)), soll = R.staat.leereNaechte, lebt = z.felder.some((f) => f.sorte);
   // Ist die Ruhe geschafft, zählt nichts mehr weiter. Das muss dastehen, sonst sieht es aus, als bliebe der Zähler stecken.
-  const wie = { Vielfalt: "alle drei Sorten wachsen", Bio: lebt ? "kein Pestizid seit dem letzten Besuch" : "säe zuerst etwas, egal welches Gemüse", Ruhe: leer >= soll ? (lebt ? `geschafft, ${soll} Nächte leer` : `${soll} Nächte geschafft, säe jetzt ein Gemüse`) : `ein Feld liegt leer, ${leer} von ${soll} Nächten` };
+  const wie = { Vielfalt: "alle drei Sorten wachsen", Bio: lebt ? "kein Pestizid seit dem letzten Besuch" : "säe zuerst etwas, egal welches Gemüse", Ruhe: leer >= soll ? (lebt ? `geschafft, ${soll} Nächte leer` : `${soll} Nächte geschafft, säe jetzt ein Gemüse`) : `seit dem letzten Besuch ${leer} von ${soll} Nächten leer` };
   $("staat").replaceChildren(el("h2", "Direktzahlung"), el("div", z.ende ? "Die Partie ist vorbei" : `Nächster Besuch: ${tage ? `in ${tage} ${tage === 1 ? "Tag" : "Tagen"}` : "heute Abend"}`, "klein"), ...Object.entries(R.staat.betrag).map(([n, b]) => {
     const d = el("div", undefined, "punkt" + (ok[n] ? " ok" : "")), w = el("span", n); w.append(el("small", wie[n])); d.append(el("i", ok[n] ? "✓" : "✗"), w, el("b", `${b} Fr.`)); return d;
   }));
