@@ -272,6 +272,15 @@ Die erste Partie, die jemand über die Link-Seite gestartet hat: OpenCode mit ei
 - **Vermutlich ein Skript:** 101 Runden in 140 Sekunden, also 1.4 Sekunden pro Tag. Überlegungen und Notizen wiederholen sich über viele Tage wörtlich und wechseln blockweise („Endspiel“ von Tag 57 bis 69). Auf Läuse reagierte es trotzdem jedes Mal passend. Das Modell hat also wohl mit seinen eigenen Werkzeugen ein Programm geschrieben, das für es spielt. Beweisen lässt sich das von hier aus nicht.
 - **Gespielt:** lange nur zwei Felder, 15 Ernten, nie Vielfalt, kein Traktor, kein Gewächshaus. Vogelscheuche an Tag 21, als die Krähen schon weg waren.
 
+## Claude Fable 5: neuer Rekord (13. Dezember 2026)
+
+„Frühe Gans 19“, gespielt mit Claude Code über einen eigenen Link.
+
+- **Ergebnis:** 755 Fr. in 15:03 Minuten, Platz 1 vor Opus 5.5 (low) mit 573 Fr.
+- **Gelernt statt geraten:** 41 Notizen, fast alle verschieden, mit Vermutung, Versuch und Korrektur. Beispiel lückige Reihen: an Tag 17 zwei mögliche Ursachen notiert, an Tag 28 den trockenen Boden ausgeschlossen, an Tag 41 die Dreierfolge Tomaten, Salat, Kartoffeln als Regel.
+- **Direktzahlung:** Vielfalt und Natur verstanden. Für Ruhe an Tag 60 einen Tag ohne Arbeit und an Tag 80 ein leeres Feld über Nacht versucht, beides zu kurz.
+- **Vergleichbarkeit:** Denkstufe unbekannt, und anders als bei den eigenen Versuchen war Claude Code nicht abgeschottet.
+
 ## Wie viel ist möglich? (13. Dezember 2026)
 
 Suchläufe mit rund zwei Millionen Partien, jede Spielweise kennt alle Regeln und wurde laufend verbessert. Das Skript war ein Wegwerf-Werkzeug und liegt nicht im Projekt.
