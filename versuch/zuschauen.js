@@ -31,7 +31,8 @@ gedankeZeigen(BEREIT);
 // zeichen: so viele Zeichen liest man pro Sekunde. pausen: Faktor für alles ohne Text, auch für die Animationen.
 // Live wartet nicht auf den Leser, holt sofort auf und bleibt beim Modell. Das gibt es nur, solange die Partie läuft.
 const TEMPI = { Langsam: { zeichen: 10, pausen: 1.4 }, Normal: { zeichen: 15, pausen: 1 }, Schnell: { zeichen: 110, pausen: .35 }, Live: { live: true, pausen: .3 } };
-let spielt = false, tempo = TEMPI.Langsam, wache = 0, laeuftSchon = false, haelt = false, wunsch = false, eilt = false; // haelt: eine Überlegung steht da. eilt: unterwegs zur nächsten. wunsch: noch eine weiter.
+// Läuft die Partie noch, ist man gleich live dabei. Wiederholungen beginnen gemütlich.
+let spielt = false, tempo = fertig ? TEMPI.Langsam : TEMPI.Live, wache = 0, laeuftSchon = false, haelt = false, wunsch = false, eilt = false; // haelt: eine Überlegung steht da. eilt: unterwegs zur nächsten. wunsch: noch eine weiter.
 // Zu sehen sind Zurück, Pause und Vor und zwei Tempi: bei laufenden Partien Live und Langsam, bei Wiederholungen Langsam und Schnell. Der Rest geht über die Tastatur, siehe ganz unten.
 const sichtbar = (name) => name === "Langsam" || name === (fertig ? "Schnell" : "Live");
 const zeichenknopf = (zeichen, name) => { const b = el("button", zeichen); b.title = name; b.setAttribute("aria-label", name); return b; };
