@@ -220,6 +220,19 @@ Seed 1, gleiche Partie wie Haiku und Sonnet, ohne Notizbuch. Wiederholung: `hof-
 | Haiku 5.5 (low) | 517 Fr. | 40 Fr. | 5:44 Min. | 0.30 Dollar |
 | Sonnet 5.5 | 465 Fr. | 40 Fr. | 5:06 Min. | 1.32 Dollar |
 
+## Opus 5.5 (low), erste Partie mit Krähen (13. Dezember 2026)
+
+Seed 1, sechs Schichten, ohne Notizbuch. Wiederholung: `hof-opus-low-v2-partie1.html`.
+
+- **Ergebnis:** 573 Fr. nach 100 Tagen, praktisch gleich wie ohne Krähen (574). Die beiden Partien verliefen aber ganz verschieden.
+- **Aufwand:** 5:23 Minuten, 2.48 Dollar Gegenwert.
+- **Krähen gemeistert:** Keine einzige Pflanze nahm Schaden. Es stellte die Vogelscheuche am ersten Morgen auf und versetzte sie bei jeder Landung. Dass sich die Krähen gewöhnen, erwähnte es nie. Sofort reagieren reicht also, ohne die Regel zu verstehen.
+- **Müden Boden verstanden:** „Fruchtfolge! Gleiche Sorte nochmals auf gleichem Feld → lückig. Sorte wechseln“ (Tag 35), danach geprüft und verfeinert. Als erstes Modell seit Fable.
+- **Vielfalt:** dreimal geholt (Tag 40, 60, 80). An Tag 100 gab es nichts, weil alle Felder leer waren.
+- **Ruhe:** An Tag 32 geplant, zwei Tage später doch gesät. Am Schluss auf leere Felder gehofft, aber ohne etwas Wachsendes zahlt der Staat nicht.
+- **Geldnot:** Um Tag 26 auf 0 Fr., konnte nicht giessen und verlor eine Ernte fast ganz (2 Kisten).
+- **Kein Traktor:** nie gekauft. Erst vier Gewächshäuser ab Tag 61, vorher wuchs oft nichts.
+
 ## Wie viel ist möglich? (13. Dezember 2026)
 
 Suchläufe mit rund zwei Millionen Partien, jede Spielweise kennt alle Regeln und wurde laufend verbessert. Das Skript war ein Wegwerf-Werkzeug und liegt nicht im Projekt.
@@ -232,8 +245,8 @@ Suchläufe mit rund zwei Millionen Partien, jede Spielweise kennt alle Regeln un
 
 ## Zuschauen
 
-- **Nur zwei Knöpfe bei den Gedanken:** „Langsam“ zum Mitlesen (10 Zeichen pro Sekunde) und „Live“, das sofort aufholt und beim Modell bleibt. „Live“ gibt es nur bei laufenden Partien. Ein Klick auf den aktiven Knopf hält an, nach dem Ende beginnt „Langsam“ von vorne. Wiederholungen starten von selbst.
-- **Die übrigen Funktionen** gibt es noch, aber nur über die Tastatur: Leertaste Pause, Pfeil rechts nächster Schritt, N normal, S schnell, Pos1 (am Mac Fn und Pfeil links) von vorne.
+- **Knöpfe bei den Gedanken:** Zurück, Pause und Vor, darunter das Tempo. Vor und Zurück springen zur nächsten oder letzten Überlegung und halten dort an. Zurück geht, weil sich jede Partie exakt nachspielen lässt. „Langsam“ ist zum Mitlesen (10 Zeichen pro Sekunde), „Live“ holt sofort auf und bleibt beim Modell, es erscheint nur bei laufenden Partien. Nach dem Ende beginnt Abspielen von vorne.
+- **Tastatur:** Leertaste Pause, Pfeile links und rechts zurück und vor, N normal, S schnell, Pos1 (am Mac Fn und Pfeil links) von vorne.
 - Schreibt das Modell eine Notiz, erscheint sie als „Erkenntnis“ grün bei den Gedanken und weiterhin im Notizbuch. „Ging nicht“ ist die Meldung des Spiels zu abgelehnten Zügen und steht klein darunter. Das Modell bekommt dafür keine neue Anweisung.
 - Ältere Wiederholungen haben noch die alte Steuerung.
 

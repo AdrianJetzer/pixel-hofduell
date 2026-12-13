@@ -608,7 +608,7 @@ function kopfZeigen(immer) {
   const rest = !alt ? z.stunden : nacht ? 0 : Math.max(0, voll - Math.floor(a.von + a.t / a.dauer * (voll - a.von))), stand = [tag, rest, !!(alt && nacht), ansicht].join();
   if (!immer && stand === kopfStand) return; kopfStand = stand;
   wetterApp(tag); $("tag").textContent = `${tag} / ${R.tage}`;
-  $("zeit").textContent = alt && nacht ? "Nacht" : `${uhrzeit({ stunden: rest })} Uhr`; $("zeitrest").textContent = alt && nacht ? "Der Hof schläft" : rest ? `noch ${rest} Std. bis Feierabend` : "Feierabend";
+  $("zeit").textContent = alt && nacht ? "Nacht" : `${uhrzeit({ stunden: rest })} Uhr`; $("zeitrest").textContent = alt && nacht ? "Der Hof schläft" : rest ? `noch ${rest} Std. Arbeit` : "Feierabend";
   // Die Sonne wandert mit jeder Arbeit weiter, von 6 bis 18 Uhr.
   const weg = (voll - rest) / voll * 100; $("uhr").children[0].style.width = weg + "%"; $("uhr").children[1].style.left = weg + "%"; $("uhr").classList.toggle("abends", rest <= 2); $("uhr").style.setProperty("--schritte", voll);
 }
