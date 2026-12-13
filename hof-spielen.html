@@ -632,9 +632,10 @@ function zeigen() {
   tippZeigen(null);
 }
 // Beendet den Tag: Die restlichen Stunden vergehen, dann die Nacht. Gibt zurück, was die Pixel-Ansicht zum Abspielen braucht.
+let hofWarLeer = false; // Stand am Abend auf keinem Feld Gemüse? Dann zahlt der Staat nichts, und der Brief sagt das.
 function tagesende() {
   const rahmen = { tag: z.tag, wetter: z.plan[z.tag - 1].echt, regenAb: z.regenAb[z.tag - 1] }, von = R.stunden - z.stunden, frueh = structuredClone(z.felder); vergehen(z, z.stunden);
-  const abend = structuredClone(z.felder); nachtVergeht(z);
+  const abend = structuredClone(z.felder); hofWarLeer = abend.every((f) => !f.sorte); nachtVergeht(z);
   return [...(von < R.stunden ? [{ art: "tag", von, felder: frueh, nachher: abend, ...rahmen }] : []), { art: "nacht", felder: abend, nachher: structuredClone(z.felder), ...rahmen }];
 }
 $("weiter").onclick = () => { if (z.ende) return; pixelZeit(tagesende()); zeigen(); };
@@ -863,11 +864,11 @@ const POSTWEG = [[136, 296], [136, 164], [129, 164]], TUER = [66, 152];
 let post = null, brief = null; // post: der Bote unterwegs. brief: liegt vor der Tür, bis man ihn gelesen hat.
 function postKommt(text) {
   const posten = [...text.matchAll(/(\S+) (\d+) Fr/g)].map((m) => [m[1], +m[2]]);
-  brief = null; post = { posten, summe: posten.reduce((a, [, b]) => a + b, 0), art: "wartet", tag: ablauf[0]?.tag, t: 0, x: POSTWEG[0][0], y: POSTWEG[0][1], ziel: 1, rechts: false };
+  brief = null; post = { posten, leer: hofWarLeer, summe: posten.reduce((a, [, b]) => a + b, 0), art: "wartet", tag: ablauf[0]?.tag, t: 0, x: POSTWEG[0][0], y: POSTWEG[0][1], ziel: 1, rechts: false };
 }
 function briefLandet() {
   brief = { posten: post.posten, summe: post.summe, gelesen: false }; wirkung.push({ feld: null, text: "+" + post.summe, gut: true, t: 0, platz: 0 });
-  briefknopf.tipp = { titel: "Brief vom Staat", was: brief.summe ? "Deine Direktzahlung. Das Geld ist schon in der Kasse." : "Diesmal gibt es leider nichts.", infos: [...brief.posten.map(([n, b]) => [n, `${b} Fr.`]), ["Zusammen", `${brief.summe} Fr.`]] }; briefknopf.hidden = false;
+  briefknopf.tipp = { titel: "Brief vom Staat", was: brief.summe ? "Deine Direktzahlung. Das Geld ist schon in der Kasse." : ["Diesmal gibt es leider nichts.", ...(post.leer ? ["Als der Staat kam, stand auf keinem Feld Gemüse. Dann zahlt er nie etwas, auch nicht für geschaffte Ruhe."] : [])], infos: [...brief.posten.map(([n, b]) => [n, `${b} Fr.`]), ["Zusammen", `${brief.summe} Fr.`]] }; briefknopf.hidden = false;
 }
 function postBewegen(d) {
   if (!post) return; if (post.art === "wartet") {
@@ -948,7 +949,10 @@ function gewaechshausMalen(p) {
 }
 function blase(x, y, t, malen) { y += Math.floor(t * 2.5) % 2; r(g, DUNKEL, x, y, 13, 13); r(g, "#fffaf0", x + 1, y + 1, 11, 11); r(g, DUNKEL, x + 5, y + 13, 3, 2); r(g, "#fffaf0", x + 6, y + 12, 1, 2); malen(x + 1, y + 1); }
 // Alles, was hinter dem Ausrufezeichen steht. Rot: etwas tun. Blau: Regen kommt. Braun: nur müder Boden.
-const feldHinweise = (f) => [...warnungen(z, f), regenhinweis(z, f), z.scheuche && !scheucheWirkt(z) && z.felder[z.scheuche.feld] === f && "Die Krähen haben sich an die Vogelscheuche gewöhnt. Auf einem anderen Feld wirkt sie wieder.", bodenMuede(f)].filter(Boolean);
+// Die Ruhe ist geschafft, aber auf dem ganzen Hof wächst nichts: Ohne Saat gibt es am Zahltag kein Geld. Das steht nur über einem Feld.
+const staatHinweis = (f) => { if (z.ende || z.felder.some((x) => x.sorte) || f !== z.felder.find((x) => x.leer >= R.staat.leereNaechte)) return null; const tage = tageBisStaat(z); return `Ruhe geschafft! Säe jetzt irgendwo ein Gemüse. Wächst ${tage ? `in ${tageText(tage).replace("Tage", "Tagen")}` : "heute Abend"} keines, gibt es vom Staat kein Geld.`; };
+const staatEilt = (f) => tageBisStaat(z) <= 3 && staatHinweis(f);
+const feldHinweise = (f) => [...warnungen(z, f), staatHinweis(f), regenhinweis(z, f), z.scheuche && !scheucheWirkt(z) && z.felder[z.scheuche.feld] === f && "Die Krähen haben sich an die Vogelscheuche gewöhnt. Auf einem anderen Feld wirkt sie wieder.", bodenMuede(f)].filter(Boolean);
 const warnX = (p, f) => p.x + p.w - (reif(f) ? 31 : 16); // links neben dem Zeichen für reif
 // Ein leeres Feld wird Nacht für Nacht zur Blumenwiese. Steht sie ganz in Blüte, ist die Ruhe geschafft.
 const WIESE = PLOTS.map((p, i) => {
@@ -999,7 +1003,7 @@ function feldMalen(i, f, wasser, t, still) {
   if (f.sorte) { const x = p.x + 57; r(g, "#e2453c", x, y, 2, 2); r(g, "#e2453c", x + 3, y, 2, 2); r(g, "#e2453c", x, y + 1, 5, 2); r(g, "#e2453c", x + 1, y + 3, 3, 1); r(g, "#e2453c", x + 2, y + 4, 1, 1); r(g, DUNKEL, x + 6, y - 1, 47, 6); r(g, "#5d4a58", x + 7, y, 45, 4); let a = x + 7; for (const [n, farbe] of [[f.gesundheit, "#66b84f"], ...Object.entries(URSACHEN).map(([u, [, c]]) => [f.schaeden[u], c])]) { const b = Math.round(n * .45); if (b > 0) { r(g, farbe, a, y, b, 4); a += b; } } r(g, "#ffffff55", x + 7, y, Math.round(f.gesundheit * .45), 1); }
   if (still) return;
   if (reif(f)) { const farbe = { Salat: "#86c84b", Kartoffeln: "#d19c58", Tomaten: "#dd3c38" }[f.sorte]; blase(p.x + p.w - 16, p.y - 15, t, (a, b) => { scheibe(g, farbe, a + 5, b + 6, 3); r(g, "#ffffff", a + 3, b + 4, 2, 1); r(g, "#2f6f35", a + 4, b + 1, 3, 2); }); for (let n = 0; n < 5; n++) if (Math.sin(t * 3 + n * 2) > .6) { const x = p.x + 8 + (n * 41) % 96, y = p.y + 4 + (n * 23) % 44; r(g, "#fff6c0", x, y - 1, 1, 3); r(g, "#fff6c0", x - 1, y, 3, 1); } }
-  const hinweise = feldHinweise(f); if (hinweise.length) { const farbe = warnungen(z, f).length ? "#d8352c" : regenhinweis(z, f) ? "#2f62c9" : "#8a5a3e"; blase(warnX(p, f), p.y - 15, t + .2, (a, b) => { r(g, farbe, a + 4, b + 2, 3, 5); r(g, farbe, a + 4, b + 8, 3, 2); }); }
+  const hinweise = feldHinweise(f); if (hinweise.length) { const farbe = warnungen(z, f).length || staatEilt(f) ? "#d8352c" : regenhinweis(z, f) ? "#2f62c9" : "#8a5a3e"; blase(warnX(p, f), p.y - 15, t + .2, (a, b) => { r(g, farbe, a + 4, b + 2, 3, 5); r(g, farbe, a + 4, b + 8, 3, 2); }); }
 }
 const WARENFARBE = { Salat: ["#86c84b", "#c8ec7c"], Kartoffeln: ["#c98f4d", "#f3cf94"], Tomaten: ["#dd3c38", "#ff9377"] };
 function kistenMalen() {
@@ -1125,7 +1129,7 @@ const briefknopf = el("button", undefined, "warnknopf"); Object.assign(briefknop
 briefknopf.hidden = true; briefknopf.setAttribute("aria-label", "Brief vom Staat lesen"); hilfeKnopf(briefknopf, briefknopf); briefknopf.addEventListener("click", () => { if (brief) brief.gelesen = true; }); $("bildflaeche").append(briefknopf);
 function postWeg() { fluege = []; post = null; brief = null; briefknopf.hidden = true; }
 function warnknoepfeZeigen() {
-  warnknoepfe.forEach((b, i) => { const f = z.felder[i], liste = feldHinweise(f); b.hidden = !liste.length; b.style.left = (warnX(PLOTS[i], f) - 3) / B * 100 + "%"; b.tipp = { titel: `${warnungen(z, f).length ? "Achtung" : "Hinweis"}, Feld ${i + 1}`, was: liste }; b.setAttribute("aria-label", `Hinweis zu Feld ${i + 1}`); b.setAttribute("aria-expanded", "false"); });
+  warnknoepfe.forEach((b, i) => { const f = z.felder[i], liste = feldHinweise(f); b.hidden = !liste.length; b.style.left = (warnX(PLOTS[i], f) - 3) / B * 100 + "%"; b.tipp = { titel: `${warnungen(z, f).length || staatEilt(f) ? "Achtung" : "Hinweis"}, Feld ${i + 1}`, was: liste }; b.setAttribute("aria-label", `Hinweis zu Feld ${i + 1}`); b.setAttribute("aria-expanded", "false"); });
   reifknoepfe.forEach((b, i) => {
     const f = z.felder[i]; b.hidden = !reif(f); if (b.hidden) return; b.setAttribute("aria-label", `Feld ${i + 1} ist reif`); b.setAttribute("aria-expanded", "false");
     b.tipp = { titel: `Erntereif, Feld ${i + 1}`, was: f.sorte === "Salat" ? "Der Salat ist reif und kann geerntet werden." : `Die ${f.sorte} sind reif und können geerntet werden.`, infos: [["Ertrag", `${kisten(f)} Kisten`], ["Arbeit", stunden(aufwand(z, "ernten").std)], ["Haltbar im Lager", tageText(R.sorten[f.sorte].haltbar)]] };
