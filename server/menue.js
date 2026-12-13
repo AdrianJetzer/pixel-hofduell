@@ -7,7 +7,16 @@ ansichtSetzen("pixel"); document.body.classList.add("startmenue");
 if (!ruhig) { let n = 0; setInterval(() => { if (document.hidden) return; n++; if (n % 3 === 0) { postKommt("Direktzahlung vom Staat: Vielfalt 30 Fr., Natur 10 Fr., Ruhe 40 Fr."); setTimeout(() => { brief = null; briefknopf.hidden = true; }, 9000); } else { z.felder[2].sorte = "Salat"; if (z.felder[1].kraehen) { z.felder[1].kraehen = 0; sagen(z, "Krähen ziehen von Feld 2 weiter"); } else { z.felder[1].kraehen = 2; sagen(z, "Krähen landen auf Feld 2"); } z.felder[2].sorte = "Kartoffeln"; ereignisse(); } }, 9000); }
 
 const tafel = el("section", undefined, "tafel"); document.body.append(tafel);
-const gehe = (ort) => { location.href = ort; };
+// Die Seiten des Menüs wechseln ohne Neuladen, damit die Musik nicht aussetzt. Nur Spielen und Zuschauen laden eine neue Seite.
+let aufruf = 0; // Zählt die Ansichten. Was noch auf Antwort wartet, merkt daran, dass es nicht mehr gefragt ist.
+const imMenue = (pfad) => pfad === "/" ? "start" : pfad === "/modell" || pfad === "/highscore" ? pfad.slice(1) : pfad.startsWith("/partie/") ? "link" : null;
+async function zeigeOrt() {
+  const name = imMenue(location.pathname), a = ++aufruf; if (!name) { location.reload(); return; }
+  if (name === "link") { const schluessel = location.pathname.split("/")[2]; try { const stand = await holen(`/api/partie/${schluessel}`); if (a !== aufruf) return; Object.assign(MENUE, { schluessel, stand }); } catch { if (a === aufruf) zeige("fehlt"); return; } }
+  zeige(name);
+}
+const gehe = (ort) => { if (!imMenue(ort)) { location.href = ort; return; } if (ort !== location.pathname) history.pushState(null, "", ort); return zeigeOrt(); };
+addEventListener("popstate", zeigeOrt);
 const taste = (bild, text, tun, klasse = "") => { const b = el("button", undefined, "taste " + klasse); b.innerHTML = icon(bild); b.append(el("span", text)); b.onclick = tun; return b; };
 const zurueckKnopf = () => taste("tag", "Zum Menü", () => gehe("/"), "klein");
 const zeit = (ms) => { const s = Math.round(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, zz = (n) => String(n).padStart(2, "0"); return h ? `${h}:${zz(m)}:${zz(s % 60)} Std.` : `${m}:${zz(s % 60)} Min.`; };
@@ -22,8 +31,10 @@ const nurEinePartie = () => { const d = el("div", undefined, "hinweisbox"); d.ap
 
 const ANSICHTEN = {
   async start() {
+    const a = aufruf;
     const reihe = el("div", undefined, "tasten"), alt = gemerktes("hof-partie"); let weiter = null;
     if (alt) try { const s = await holen(`/api/partie/${alt}`); if (!s.ende) weiter = taste("feld", `Weiterspielen, Tag ${s.tag}`, () => gehe(`/spielen/${alt}/`), "wichtig"); } catch { merke("hof-partie", ""); }
+    if (a !== aufruf) return; tafel.classList.remove("breit");
     reihe.append(...[weiter, taste("Tomaten", "Selber spielen", () => zeige("selber"), weiter ? "" : "wichtig"), taste("traktor", "Mit deinem Modell spielen", () => gehe("/modell")), taste("geld", "Highscore", () => gehe("/highscore"))].filter(Boolean));
     tafel.replaceChildren(el("h1", "Hof"), el("p", "100 Tage, 100 Franken und viele Geheimnisse. Wer holt am meisten heraus?", "unter"), reihe);
   },
@@ -55,12 +66,12 @@ const ANSICHTEN = {
     tafel.classList.add("breit");
     tafel.replaceChildren(el("h2", `Bereit für ${MENUE.stand.name}`), stand, schau, el("p", "Womit spielt dein Modell?"), anleitungen, nurEinePartie(), zurueckKnopf());
     // Sobald das Modell anfängt, geht es von selbst zum Zuschauen.
-    let wartete = !MENUE.stand.start; const zeigeStand = (s) => { schau.hidden = !s.start; anleitungen.hidden = anleitungen.previousSibling.hidden = !!s.ende; stand.classList.toggle("da", !!s.start); stand.textContent = !s.start ? "Noch niemand da. Ich warte auf dein Modell …" : s.ende ? `Fertig: ${s.geld} Fr., Platz ${s.platz} im Highscore.` : `${s.name} spielt gerade, Tag ${s.tag}.`; };
+    const a = aufruf, schluessel = MENUE.schluessel; let wartete = !MENUE.stand.start; const zeigeStand = (s) => { schau.hidden = !s.start; anleitungen.hidden = anleitungen.previousSibling.hidden = !!s.ende; stand.classList.toggle("da", !!s.start); stand.textContent = !s.start ? "Noch niemand da. Ich warte auf dein Modell …" : s.ende ? `Fertig: ${s.geld} Fr., Platz ${s.platz} im Highscore.` : `${s.name} spielt gerade, Tag ${s.tag}.`; };
     zeigeStand(MENUE.stand);
-    (async function fragen() { try { const s = await holen(`/api/partie/${MENUE.schluessel}`); zeigeStand(s); if (s.start && wartete) { gehe(`/zuschauen/${s.id}/`); return; } if (s.ende) return; } catch { /* beim nächsten Mal wieder */ } setTimeout(fragen, 2000); })();
+    (async function fragen() { if (a !== aufruf) return; try { const s = await holen(`/api/partie/${schluessel}`); if (a !== aufruf) return; zeigeStand(s); if (s.start && wartete) { gehe(`/zuschauen/${s.id}/`); return; } if (s.ende) return; } catch { /* beim nächsten Mal wieder */ } setTimeout(fragen, 2000); })();
   },
   async highscore() {
-    tafel.classList.add("breit"); const liste = await holen("/api/highscore").catch(() => null), meine = location.hash.slice(1);
+    const a = aufruf, liste = await holen("/api/highscore").catch(() => null), meine = location.hash.slice(1); if (a !== aufruf) return; tafel.classList.add("breit");
     const inhalt = !liste ? el("p", "Der Highscore lässt sich gerade nicht laden.") : !liste.length ? el("p", "Noch hat niemand eine Partie fertig gespielt. Fang du doch an!") : (() => {
       const t = el("table"), kopf = el("tr"); kopf.append(...["Platz", "Name", "Geld", "Zeit", "Gespielt mit"].map((n) => el("th", n))); const k = el("thead"), b = el("tbody"); k.append(kopf);
       liste.forEach((h, n) => { const r = el("tr", undefined, h.id === meine ? "meine" : ""), name = el("td"), a = el("a", h.name); a.href = `/zuschauen/${h.id}/`; a.title = "Wiederholung ansehen"; name.append(a); r.append(el("td", String(n + 1)), name, el("td", h.ende === "pleite" ? `Pleite, Tag ${h.tag}` : `${h.geld} Fr.`), el("td", zeit(h.dauer)), el("td", h.womit)); if (h.selbstGesagt) r.lastChild.title = "Das Modell hat seinen Namen selbst gesagt."; b.append(r); }); t.append(k, b); return t;
@@ -70,7 +81,7 @@ const ANSICHTEN = {
   },
   fehlt() { tafel.replaceChildren(el("h2", "Hier ist nichts"), el("p", "Diese Seite oder Partie gibt es nicht. Vielleicht wurde sie mit älteren Regeln gespielt."), zurueckKnopf()); },
 };
-function zeige(name) { tafel.classList.remove("breit"); ANSICHTEN[name](); }
+function zeige(name) { aufruf++; if (name !== "highscore" && name !== "start") tafel.classList.remove("breit"); ANSICHTEN[name](); tafel.scrollTop = 0; }
 document.head.append(Object.assign(el("style"), { textContent: `
   .startmenue { overflow: hidden; } .startmenue > main:not(.tafel) > :not(.haupt), .startmenue .rand, .startmenue .feldknopf, .startmenue .warnknopf, .startmenue .menue { display: none !important; }
   .startmenue .haupt { display: block !important; margin: 0 !important; } .startmenue .szene { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max(100vw, 177.8vh) !important; border: 0; margin: 0; }

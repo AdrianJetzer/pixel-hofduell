@@ -1,11 +1,12 @@
 // Musik auf allen Seiten des Spielservers: die Stücke aus music/ der Reihe nach im Kreis, mit einem Knopf zum Ausschalten.
-// Beim Wechsel auf eine andere Seite geht es an der gleichen Stelle weiter. Spielt ein anderer Tab, schweigt dieser.
+// Im Menü läuft sie ohne Unterbruch. Lädt der Browser eine neue Seite, geht es an der gleichen Stelle weiter, sanft eingeblendet. Spielt ein anderer Tab, schweigt dieser.
 if (MUSIK.length) {
   const lies = (wo, k) => { try { return wo.getItem(k); } catch { return null; } }, schreib = (wo, k, w) => { try { wo.setItem(k, w); } catch { /* dann eben ohne merken */ } };
   const ton = new Audio(), funk = "BroadcastChannel" in window ? new BroadcastChannel("hof-musik") : null, ich = String(Math.random());
   let an = lies(localStorage, "hof-musik") !== "aus", fremd = false, stueck = 0, fehler = 0;
   const [nr0, stelle] = (lies(sessionStorage, "hof-musikstelle") ?? "0 0").split(" ").map(Number); stueck = nr0 < MUSIK.length ? nr0 : 0;
-  ton.volume = .35; ton.preload = "auto";
+  const LAUT = .35; ton.volume = stelle > 0 ? 0 : LAUT; ton.preload = "auto";
+  const einblenden = () => { const t0 = performance.now(), takt = setInterval(() => { ton.volume = Math.min(LAUT, LAUT * (performance.now() - t0) / 700); if (ton.volume >= LAUT) clearInterval(takt); }, 30); };
   const laden = (nr, ab = 0) => { stueck = nr % MUSIK.length; ton.src = `/music/${encodeURIComponent(MUSIK[stueck])}`; if (ab > 0) ton.addEventListener("loadedmetadata", () => { ton.currentTime = ab; }, { once: true }); };
   const soll = () => an && !fremd && !document.hidden;
   async function spielen() {
@@ -13,7 +14,7 @@ if (MUSIK.length) {
     try { await ton.play(); funk?.postMessage(ich); } catch (e) { if (e.name === "NotAllowedError") for (const art of ["pointerdown", "keydown"]) addEventListener(art, spielen, { once: true }); } // Browser erlauben Ton erst nach dem ersten Klick.
   }
   ton.onended = () => { laden(stueck + 1); spielen(); };
-  ton.onplaying = () => { fehler = 0; };
+  ton.onplaying = () => { fehler = 0; if (!ton.volume) einblenden(); };
   ton.onerror = () => { if (++fehler < MUSIK.length) { laden(stueck + 1); spielen(); } }; // Ein kaputtes Stück wird übersprungen.
   if (funk) funk.onmessage = (e) => { if (e.data !== ich) { fremd = true; ton.pause(); } };
   document.addEventListener("visibilitychange", () => { if (!document.hidden) fremd = false; spielen(); });
