@@ -534,13 +534,13 @@ function feldKarte(f, i) {
     const s = R.sorten[f.sorte];
     k.append(...gesundheitsBalken(f));
     k.append(balken("Reife", f.alter / s.tage * 100, reif(f) ? "reif" : `${f.alter}/${s.tage}`, "#c9962b"));
-    // In der Pixel-Ansicht stehen die Warnungen hinter dem Ausrufezeichen über dem Feld.
+    // In der Pixel-Ansicht stehen Warnungen und Regenhinweis hinter dem Ausrufezeichen über dem Feld.
     if (ansicht !== "pixel") k.append(...warnungen(z, f).map((w) => el("div", w, "warnung")));
     if (reif(f)) tun.append(knopf({ icon: "ernten", text: "Ernten", a: aufwand(z, "ernten"), tun: () => ernten(z, i), was: "Bringt die Ware ins Lager. Geld gibt es erst, wenn du sie auf dem Markt verkaufst.", infos: [["Ertrag", `${kisten(f)} Kisten`], ["Haltbar", tageText(s.haltbar)]] }));
   } else for (const [n, s] of Object.entries(R.sorten)) tun.append(knopf({ icon: n, text: `${n} säen`, a: aufwand(z, "saeen", n), tun: () => saeen(z, i, n), was: f.muede[n] ? `Der Boden ist müde von ${n}, der Ertrag ist kleiner. Eine andere Sorte erholt ihn.` : "Säen, giessen, wachsen lassen, ernten und dann verkaufen.", infos: [["Wächst", tageText(s.tage)], ["Ertrag, wenn gesund", `${kisten(f, n, 100)} Kisten`], ["Wert beim heutigen Preis", `${Math.floor(verkaufswert(z, n, kisten(f, n, 100), false))} Fr.`], ["Durst", s.durst < 1 ? "wenig" : s.durst > 1 ? "viel" : "mittel"], ["Haltbar im Lager", tageText(s.haltbar)]] }));
   if (f.kaefer) k.append(el("div", `Marienkäfer noch ${f.kaefer} ${f.kaefer === 1 ? "Nacht" : "Nächte"}`, "klein"));
   if (f.gespritzt) k.append(el("div", `Gespritzt: bringt am Markt ${R.pestizid.abschlag} % weniger`, "klein"));
-  const regen = regenhinweis(z, f); if (regen) tun.append(el("div", regen, "hinweis"));
+  const regen = ansicht !== "pixel" && regenhinweis(z, f); if (regen) tun.append(el("div", regen, "hinweis"));
   tun.append(knopf({ icon: "giessen", text: "Giessen", a: aufwand(z, "giessen"), tun: () => giessen(z, i), aus: f.wasser >= 100 && "Der Boden ist schon ganz nass.", was: "Gibt dem Feld Wasser. Regnet es am gleichen Tag noch, kann es überwässert werden.", infos: [["Wasser", `${wasser} → ${Math.round(Math.min(100, f.wasser + R.giessen.wasser))}`]] }));
   if (f.laeuse) {
     tun.append(knopf({ icon: "spritzen", text: "Pestizid", a: aufwand(z, "spritzen"), tun: () => spritzen(z, i), was: "Tötet alle Läuse sofort, aber auch die Marienkäfer. Der Staat zahlt beim nächsten Besuch nichts für Natur.", infos: [["Läuse", `${f.laeuse} % → 0 %`], ["Ware bringt", `${R.pestizid.abschlag} % weniger`]] }));
@@ -806,6 +806,8 @@ function gewaechshausMalen(p) {
   for (let x = 0; x <= p.w + 3; x += 19) { const s = Math.min(x, p.w + 3); r(g, "#f4ffff", p.x - 2 + s, oben, 1, p.h + 11); } r(g, "#5f7f8a", p.x - 3, p.y + p.h, p.w + 6, 1); r(g, "#b9d3d9", p.x - 3, p.y + p.h - 2, p.w + 6, 2);
 }
 function blase(x, y, t, malen) { y += Math.floor(t * 2.5) % 2; r(g, DUNKEL, x, y, 13, 13); r(g, "#fffaf0", x + 1, y + 1, 11, 11); r(g, DUNKEL, x + 5, y + 13, 3, 2); r(g, "#fffaf0", x + 6, y + 12, 1, 2); malen(x + 1, y + 1); }
+// Alles, was hinter dem Ausrufezeichen steht. Rot: etwas tun. Blau: nur der Hinweis, dass Regen kommt.
+const feldHinweise = (f) => [...warnungen(z, f), regenhinweis(z, f)].filter(Boolean);
 const warnX = (p, f) => p.x + p.w - (reif(f) ? 31 : 16); // links neben dem Zeichen für reif
 function feldMalen(i, f, wasser, t, still) {
   const p = PLOTS[i];
@@ -829,7 +831,7 @@ function feldMalen(i, f, wasser, t, still) {
   if (f.sorte) { const x = p.x + 57; r(g, "#e2453c", x, y, 2, 2); r(g, "#e2453c", x + 3, y, 2, 2); r(g, "#e2453c", x, y + 1, 5, 2); r(g, "#e2453c", x + 1, y + 3, 3, 1); r(g, "#e2453c", x + 2, y + 4, 1, 1); r(g, DUNKEL, x + 6, y - 1, 47, 6); r(g, "#5d4a58", x + 7, y, 45, 4); let a = x + 7; for (const [n, farbe] of [[f.gesundheit, "#66b84f"], ...Object.entries(URSACHEN).map(([u, [, c]]) => [f.schaeden[u], c])]) { const b = Math.round(n * .45); if (b > 0) { r(g, farbe, a, y, b, 4); a += b; } } r(g, "#ffffff55", x + 7, y, Math.round(f.gesundheit * .45), 1); }
   if (still || !f.sorte) return;
   if (reif(f)) { const farbe = { Salat: "#86c84b", Kartoffeln: "#d19c58", Tomaten: "#dd3c38" }[f.sorte]; blase(p.x + p.w - 16, p.y - 15, t, (a, b) => { scheibe(g, farbe, a + 5, b + 6, 3); r(g, "#ffffff", a + 3, b + 4, 2, 1); r(g, "#2f6f35", a + 4, b + 1, 3, 2); }); for (let n = 0; n < 5; n++) if (Math.sin(t * 3 + n * 2) > .6) { const x = p.x + 8 + (n * 41) % 96, y = p.y + 4 + (n * 23) % 44; r(g, "#fff6c0", x, y - 1, 1, 3); r(g, "#fff6c0", x - 1, y, 3, 1); } }
-  if (warnungen(z, f).length) blase(warnX(p, f), p.y - 15, t + .2, (a, b) => { r(g, "#d8352c", a + 4, b + 2, 3, 5); r(g, "#d8352c", a + 4, b + 8, 3, 2); });
+  const hinweise = feldHinweise(f); if (hinweise.length) { const farbe = warnungen(z, f).length ? "#d8352c" : "#2f62c9"; blase(warnX(p, f), p.y - 15, t + .2, (a, b) => { r(g, farbe, a + 4, b + 2, 3, 5); r(g, farbe, a + 4, b + 8, 3, 2); }); }
 }
 const WARENFARBE = { Salat: ["#86c84b", "#c8ec7c"], Kartoffeln: ["#c98f4d", "#f3cf94"], Tomaten: ["#dd3c38", "#ff9377"] };
 function kistenMalen() {
@@ -940,7 +942,7 @@ const knoepfe = PLOTS.map((p, i) => { const b = el("button", undefined, "feldkno
 // Das Ausrufezeichen über dem Feld: Ein Klick darauf zeigt, was los ist.
 const warnknoepfe = PLOTS.map((p) => { const b = el("button", undefined, "warnknopf"); Object.assign(b.style, { top: (p.y - 18) / H * 100 + "%", width: 19 / B * 100 + "%", height: 21 / H * 100 + "%" }); hilfeKnopf(b, b); $("bildflaeche").append(b); return b; });
 function warnknoepfeZeigen() {
-  warnknoepfe.forEach((b, i) => { const f = z.felder[i], liste = warnungen(z, f); b.hidden = !liste.length; b.style.left = (warnX(PLOTS[i], f) - 3) / B * 100 + "%"; b.tipp = { titel: `Achtung, Feld ${i + 1}`, was: liste }; b.setAttribute("aria-label", `Warnung zu Feld ${i + 1}`); b.setAttribute("aria-expanded", "false"); });
+  warnknoepfe.forEach((b, i) => { const f = z.felder[i], liste = feldHinweise(f); b.hidden = !liste.length; b.style.left = (warnX(PLOTS[i], f) - 3) / B * 100 + "%"; b.tipp = { titel: `${warnungen(z, f).length ? "Achtung" : "Hinweis"}, Feld ${i + 1}`, was: liste }; b.setAttribute("aria-label", `Hinweis zu Feld ${i + 1}`); b.setAttribute("aria-expanded", "false"); });
 }
 function menueZeigen() {
   const m = $("menue"); m.hidden = gewaehlt === null; if (gewaehlt === null) { m.replaceChildren(); return; }
