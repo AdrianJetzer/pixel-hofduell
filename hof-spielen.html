@@ -484,8 +484,8 @@ const SYMBOL = {
   "Gewitter": WOLKE(7, 12, "#b9cad8") + `<polygon points="34,36 24,49 31,49 27,60 41,45 33,45 38,36" fill="#ffd24a"/><g stroke="#8fd3ff" stroke-width="3.5" stroke-linecap="round"><line x1="18" y1="43" x2="15" y2="51"/><line x1="49" y1="43" x2="46" y2="51"/></g>`,
 };
 const symbol = (typ) => ansicht === "pixel" ? pixelSymbol(typ) : `<svg viewBox="0 0 64 64" role="img" aria-label="${typ}">${SYMBOL[typ]}</svg>`;
-function wetterApp() {
-  const [erst, ...rest] = vorhersage(z), regen = (v) => `${v.mm} mm`, nacht = (n) => `<span class="${n < R.kalteNacht ? "kalt" : "matt"}">${n}°</span>`;
+function wetterApp(tag) {
+  const [erst, ...rest] = vorhersage({ ...z, tag }), regen = (v) => `${v.mm} mm`, nacht = (n) => `<span class="${n < R.kalteNacht ? "kalt" : "matt"}">${n}°</span>`;
   $("wetter").innerHTML = `<div class="gross">${symbol(erst.typ)}<div><div class="matt">Heute, ${erst.typ}</div><div class="grad">${erst.max}°</div><div>Nacht ${nacht(erst.min)} &nbsp; Regen ${regen(erst)}</div></div></div>
     <div class="reihe">${rest.map((v, i) => `<div><div class="matt">${i === 0 ? "Morgen" : "Tag " + v.tag}</div>${symbol(v.typ)}<div><b>${v.max}°</b> ${nacht(v.min)}</div><div class="matt">${regen(v)}</div></div>`).join("")}</div>`;
 }
@@ -550,13 +550,20 @@ function feldKarte(f, i) {
   if (!f.gewaechshaus) tun.append(knopf({ icon: "haus", text: "Gewächshaus", a: aufwand(z, "bauen"), tun: () => gewaechshausKaufen(z, i), was: `Schützt dieses Feld für immer vor Kälte und Frost. Ohne wächst in Nächten unter ${R.kalteNacht} °C nichts, unter ${R.frost.unter} °C gibt es Schaden.` }));
   k.append(tun); return k;
 }
-function zeigen() {
-  wetterApp(); marktTafel(); maschinenTafel(); staatTafel();
-  $("tag").textContent = `${z.tag} / ${R.tage}`;
-  $("geld").textContent = `${z.geld} Fr.`;
-  const voll = R.stunden; $("zeit").textContent = `${uhrzeit(z)} Uhr`; $("zeitrest").textContent = z.stunden ? `noch ${z.stunden} Std. bis Feierabend` : "Feierabend";
+// Wetterbericht, Tag und Uhr. Solange die Pixel-Ansicht den Abend und die Nacht abspielt, gehören sie noch zum alten Tag. Erst wenn es hell wird, beginnt der neue.
+let kopfStand = "";
+function kopfZeigen(immer) {
+  const a = ansicht === "pixel" ? ablauf[0] : null, nacht = a?.art === "nacht", alt = a && !(nacht && a.t / a.dauer > .86), tag = alt ? a.tag : z.tag, voll = R.stunden;
+  const rest = !alt ? z.stunden : nacht ? 0 : Math.max(0, voll - Math.floor(a.von + a.t / a.dauer * (voll - a.von))), stand = [tag, rest, !!(alt && nacht), ansicht].join();
+  if (!immer && stand === kopfStand) return; kopfStand = stand;
+  wetterApp(tag); $("tag").textContent = `${tag} / ${R.tage}`;
+  $("zeit").textContent = alt && nacht ? "Nacht" : `${uhrzeit({ stunden: rest })} Uhr`; $("zeitrest").textContent = alt && nacht ? "Der Hof schläft" : rest ? `noch ${rest} Std. bis Feierabend` : "Feierabend";
   // Die Sonne wandert mit jeder Arbeit weiter, von 6 bis 18 Uhr.
-  const weg = (voll - z.stunden) / voll * 100; $("uhr").children[0].style.width = weg + "%"; $("uhr").children[1].style.left = weg + "%"; $("uhr").classList.toggle("abends", z.stunden <= 2); $("uhr").style.setProperty("--schritte", voll);
+  const weg = (voll - rest) / voll * 100; $("uhr").children[0].style.width = weg + "%"; $("uhr").children[1].style.left = weg + "%"; $("uhr").classList.toggle("abends", rest <= 2); $("uhr").style.setProperty("--schritte", voll);
+}
+function zeigen() {
+  kopfZeigen(true); marktTafel(); maschinenTafel(); staatTafel();
+  $("geld").textContent = `${z.geld} Fr.`;
   const pause = Math.min(3, z.stunden) || 3, vorbei = z.ende ? "Die Partie ist vorbei." : null;
   beschriften($("weiter"), "nacht", "Tag beenden", null, { was: "Der Rest des Tages und die Nacht vergehen. Weiter geht es am nächsten Morgen um 06:00 Uhr.", infos: z.ende ? [] : [["Ungenutzt heute", z.stunden ? stunden(z.stunden) : "nichts"]], warum: vorbei });
   beschriften($("warten"), "warten", `${pause} Std. warten`, null, { was: "Die Zeit vergeht, ohne dass du arbeitest. Nützlich, um zuerst den Regen abzuwarten.", warum: vorbei ?? (z.stunden ? null : "Es ist Feierabend.") });
@@ -572,7 +579,7 @@ function zeigen() {
 }
 // Beendet den Tag: Die restlichen Stunden vergehen, dann die Nacht. Gibt zurück, was die Pixel-Ansicht zum Abspielen braucht.
 function tagesende() {
-  const rahmen = { wetter: z.plan[z.tag - 1].echt, regenAb: z.regenAb[z.tag - 1] }, von = R.stunden - z.stunden, frueh = structuredClone(z.felder); vergehen(z, z.stunden);
+  const rahmen = { tag: z.tag, wetter: z.plan[z.tag - 1].echt, regenAb: z.regenAb[z.tag - 1] }, von = R.stunden - z.stunden, frueh = structuredClone(z.felder); vergehen(z, z.stunden);
   const abend = structuredClone(z.felder); nachtVergeht(z);
   return [...(von < R.stunden ? [{ art: "tag", von, felder: frueh, nachher: abend, ...rahmen }] : []), { art: "nacht", felder: abend, nachher: structuredClone(z.felder), ...rahmen }];
 }
@@ -759,12 +766,53 @@ function wirkungenMalen(d) {
   for (const w of wirkung) { const p = w.feld === null ? { x: 12, y: 150, w: 100 } : PLOTS[w.feld]; g.globalAlpha = Math.min(1, (1.5 - w.t) * 2.5); schrift(g, w.text, p.x + p.w / 2 - w.text.length * 2, Math.round(p.y + 14 - w.t * 18 - w.platz * 8), w.gut ? "#ffe27a" : "#ffffff", DUNKEL); g.globalAlpha = 1; }
 }
 let logStand = z.log.length;
+// ---------- Der Postbote ----------
+// Er bringt am Morgen nach dem Besuch vom Staat den Brief, wirft ihn über den Bauern vor die Haustür und flüchtet vor einem Huhn.
+const POST = ["....oooooo..", "...oyyyyyyo.", "..oyyyyyyyyo", "..oYYYYYYooo", "..ossssoso..", "..osssssnno.", "..ommmmmmmo.", "...omossmo..", "..oyyyyyyo..", ".osyyyyyyso.", ".osoyyyyoso.", "..ooyyyyoo.."];
+const POSTKLEID = { ...KLEID, y: "#ffd02e", Y: "#4a3f66", n: "#f08a6a", m: "#7a4a2a", b: "#4a3f66", B: "#352c4d" };
+const JAGDHUHN = [".....rr..", ".....wow.", "ww.wwwwyy", "wwwwwwwr.", ".wwwwww..", "..y..y..."], HUHNFARBEN = { w: "#fff6ea", r: "#e2453c", y: "#f0a53a", o: DUNKEL };
+const POSTWEG = [[136, 296], [136, 164], [129, 164]], TUER = [66, 152];
+let post = null, brief = null; // post: der Bote unterwegs. brief: liegt vor der Tür, bis man ihn gelesen hat.
+function postKommt(text) {
+  const posten = [...text.matchAll(/(\S+) (\d+) Fr/g)].map((m) => [m[1], +m[2]]);
+  brief = null; post = { posten, summe: posten.reduce((a, [, b]) => a + b, 0), art: "wartet", t: 0, x: POSTWEG[0][0], y: POSTWEG[0][1], ziel: 1, rechts: false };
+}
+function briefLandet() {
+  brief = { posten: post.posten, summe: post.summe, gelesen: false }; wirkung.push({ feld: null, text: "+" + post.summe, gut: true, t: 0, platz: 0 });
+  briefknopf.tipp = { titel: "Brief vom Staat", was: brief.summe ? "Deine Direktzahlung. Das Geld ist schon in der Kasse." : "Diesmal gibt es leider nichts.", infos: [...brief.posten.map(([n, b]) => [n, `${b} Fr.`]), ["Zusammen", `${brief.summe} Fr.`]] }; briefknopf.hidden = false;
+}
+function postBewegen(d) {
+  if (!post) return; if (post.art === "wartet") { if (ablauf.length) return; if (ruhig) { briefLandet(); post = null; return; } post.art = "kommt"; }
+  post.t += d;
+  if (post.art === "wirft") { if (post.t > 1 && !brief) briefLandet(); if (post.t > 1.7) { post.art = "geht"; post.t = 0; post.ziel = 1; } return; }
+  const [zx, zy] = POSTWEG[post.ziel], dx = zx - post.x, dy = zy - post.y, l = Math.hypot(dx, dy), s = (post.art === "kommt" ? 58 : 120) * d; if (dx) post.rechts = dx > 0;
+  if (l > s) { post.x += dx / l * s; post.y += dy / l * s; return; }
+  [post.x, post.y] = POSTWEG[post.ziel];
+  if (post.art === "kommt") { if (++post.ziel === POSTWEG.length) { post.art = "wirft"; post.t = 0; } } else if (--post.ziel < 0) post = null;
+}
+function umschlag(x, y) { x = Math.round(x); y = Math.round(y); r(g, DUNKEL, x - 7, y - 5, 14, 10); r(g, "#fffaf0", x - 6, y - 4, 12, 8); for (let i = 0; i < 5; i++) { r(g, "#c9b79a", x - 6 + i, y - 4 + i, 2, 1); r(g, "#c9b79a", x + 4 - i, y - 4 + i, 2, 1); } r(g, "#d8352c", x - 1, y, 3, 3); }
+function postMalen(t) {
+  if (brief) umschlag(TUER[0], TUER[1] - (brief.gelesen || ruhig ? 0 : Math.abs(Math.sin(t * 4)) * 4));
+  if (!post || post.art === "wartet") return;
+  const wirft = post.art === "wirft", flieht = post.art === "geht", f = wirft ? 0 : 1 + Math.floor(t * (flieht ? 16 : 7)) % 2, hopp = wirft ? (post.t > .25 && post.t < .5 ? 4 : 0) : Math.abs(Math.sin(t * (flieht ? 16 : 7))) * (flieht ? 4 : 2);
+  const x = Math.round(post.x) - 6, y = Math.round(post.y - 14 - hopp), rechts = post.rechts;
+  g.globalAlpha = .28; scheibe(g, "#1b1424", x + 6, post.y, 6, 1); g.globalAlpha = 1;
+  g.save(); if (!rechts) { g.translate(x * 2 + 12, 0); g.scale(-1, 1); } g.drawImage(figur("post" + f, POST.concat(BEINE[f]), POSTKLEID), x, y);
+  r(g, DUNKEL, x - 3, y + 8, 7, 7); r(g, "#b5653a", x - 2, y + 9, 5, 5); r(g, "#d98a58", x - 2, y + 9, 5, 2); if (!flieht) r(g, "#fffaf0", x - 1, y + 6, 4, 3); g.restore();
+  if (post.art === "kommt") blase(x, y - 18, t, (a, b) => { r(g, DUNKEL, a + 1, b + 2, 9, 7); r(g, "#ffd02e", a + 2, b + 3, 7, 5); r(g, "#b5852a", a + 4, b + 5, 3, 1); });
+  if (wirft && post.t > .35 && post.t < 1) { const q = (post.t - .35) / .65; g.save(); g.translate(Math.round(post.x + (TUER[0] - post.x) * q), Math.round(post.y - 12 + (TUER[1] - post.y + 12) * q - Math.sin(q * Math.PI) * 42)); g.rotate(-q * Math.PI * 4); umschlag(0, 0); g.restore(); }
+  if (flieht && post.t > .15) {
+    // Das Huhn folgt demselben Weg mit etwas Abstand.
+    let weg = 18, hx = post.x, hy = post.y; for (const [a, b] of POSTWEG.slice(post.ziel + 1)) { const l = Math.hypot(a - hx, b - hy); if (weg <= l) { hx += (a - hx) / l * weg; hy += (b - hy) / l * weg; weg = 0; break; } weg -= l; hx = a; hy = b; } if (weg) hx -= weg;
+    const a = Math.round(hx) - 4, b = Math.round(hy - 6 - Math.abs(Math.sin(t * 18)) * 4); g.globalAlpha = .25; r(g, "#1b1424", a + 1, Math.round(hy), 7, 1); g.globalAlpha = 1;
+    g.save(); if (!rechts) { g.translate(a * 2 + 9, 0); g.scale(-1, 1); } g.drawImage(figur("jagdhuhn", JAGDHUHN, HUHNFARBEN), a, b); g.restore();
+  }
+}
 function ereignisse() {
   const neu = z.log.slice(logStand); logStand = z.log.length; let platz = 0;
   for (const { text } of neu) {
     const verkauft = text.match(/verkauft, (\+\d+) Fr/), kiste = text.match(/^Feld (\d): \S+ geerntet, (\d+)/);
-    const staat = /^Direktzahlung/.test(text) && [...text.matchAll(/(\d+) Fr/g)].reduce((a, m) => a + +m[1], 0);
-    if (staat) { wirkung.push({ feld: null, text: "+" + staat, gut: true, t: 0, platz: platz++ }); continue; }
+    if (/^Direktzahlung/.test(text)) { postKommt(text); continue; }
     if (verkauft) { wirkung.push({ feld: null, text: verkauft[1], gut: true, t: 0, platz: platz++ }); continue; }
     if (kiste) { wirkung.push({ feld: kiste[1] - 1, text: "+" + kiste[2], gut: false, t: 0, platz: platz++ }); if (!ruhig) { auftraege.push({ feld: kiste[1] - 1, art: "ernten" }); if (auftraege.length > 4) auftraege.splice(1, 1); } continue; }
     const m = text.match(/^Feld (\d)(?: gekauft|:)(.*?)(?:([+−]\d+) Fr\.)$/); if (!m) continue;
@@ -844,7 +892,7 @@ function huehnerMalen(t) { for (let i = 0; i < 4; i++) { const x = Math.round(24
 const welt = flaeche(B, H).getContext("2d"), umriss = flaeche(B, H).getContext("2d");
 function malen(d) {
   uhr += ruhig ? 0 : d; const t = uhr;
-  let a = ablauf[0]; if (a && (a.t += d) >= a.dauer) { ablauf.shift(); a = ablauf[0]; }
+  let a = ablauf[0]; if (a && (a.t += d) >= a.dauer) { ablauf.shift(); a = ablauf[0]; } kopfZeigen();
   const p = a ? a.t / a.dauer : 0, nacht = a?.art === "nacht", soll12 = R.stunden - z.stunden;
   // Im Ablauf zieht der Himmel bis zum Abend oder Morgen durch, sonst gleitet er zur aktuellen Uhrzeit.
   if (nacht) stundeJetzt = R.stunden; else if (a) stundeJetzt = a.von + p * (R.stunden - a.von); else stundeJetzt = ruhig || soll12 < stundeJetzt ? soll12 : Math.min(soll12, stundeJetzt + d * 4.5);
@@ -860,8 +908,8 @@ function malen(d) {
   for (let i = 0; i < 9; i++) if (Math.sin(t * 1.8 + i * 1.7) > .1) r(g, "#d6f4f7", 30 + (i * 17) % 58, 228 + (i * 7) % 22, 5, 1);
   kistenMalen();
   if (z.bewaesserung === 1) { scheibe(g, DUNKEL, 113, 163, 5); scheibe(g, "#4f9a3c", 113, 163, 4); scheibe(g, DUNKEL, 113, 163, 2); r(g, "#86c84b", 111, 160, 3, 1); r(g, "#ffd45e", 117, 165, 4, 2); }
-  if (!nachts) huehnerMalen(t);
-  for (let i = 0; i < 3; i++) feldMalen(i, bild[i], wasserVon(i), t, still); const vorn = bauer.y > 225; if (!vorn) bauerMalen(t); for (let i = 3; i < 6; i++) feldMalen(i, bild[i], wasserVon(i), t, still); if (vorn) bauerMalen(t); traktorSzene(t);
+  if (!nachts) huehnerMalen(t); postBewegen(d);
+  for (let i = 0; i < 3; i++) feldMalen(i, bild[i], wasserVon(i), t, still); const vorn = bauer.y > 225; if (!vorn) bauerMalen(t); for (let i = 3; i < 6; i++) feldMalen(i, bild[i], wasserVon(i), t, still); if (vorn) bauerMalen(t); traktorSzene(t); postMalen(t);
   if (!nachts && luft.regen < .2) for (let i = 0; i < 6; i++) { const f = bild[i]; if (f.gekauft && f.sorte !== "Kartoffeln") continue; const q = PLOTS[i], x = q.x + 55 + Math.sin(t * .6 + i * 2) * 44, y = q.y + 24 + Math.cos(t * .9 + i * 1.3) * 18, fl = Math.floor(t * 8 + i) % 2, c = i % 2 ? "#ffffff" : "#ffb84d"; r(g, c, x - (fl ? 2 : 1), y, fl ? 2 : 1, 2); r(g, c, x + 1, y, fl ? 2 : 1, 2); r(g, DUNKEL, x, y, 1, 2); }
   // Farbton der Tageszeit, nur auf dem Land
   umriss.clearRect(0, 0, B, H); umriss.drawImage(welt.canvas, 0, 0);
@@ -941,6 +989,9 @@ pixelStand = (n, menge) => {
 const knoepfe = PLOTS.map((p, i) => { const b = el("button", undefined, "feldknopf"); Object.assign(b.style, { left: p.x / B * 100 + "%", top: (p.y - 10) / H * 100 + "%", width: p.w / B * 100 + "%", height: (p.h + 24) / H * 100 + "%" }); b.onclick = () => { gewaehlt = gewaehlt === i ? null : i; menueZeigen(); }; $("bildflaeche").append(b); return b; });
 // Das Ausrufezeichen über dem Feld: Ein Klick darauf zeigt, was los ist.
 const warnknoepfe = PLOTS.map((p) => { const b = el("button", undefined, "warnknopf"); Object.assign(b.style, { top: (p.y - 18) / H * 100 + "%", width: 19 / B * 100 + "%", height: 21 / H * 100 + "%" }); hilfeKnopf(b, b); $("bildflaeche").append(b); return b; });
+const briefknopf = el("button", undefined, "warnknopf"); Object.assign(briefknopf.style, { left: (TUER[0] - 11) / B * 100 + "%", top: (TUER[1] - 13) / H * 100 + "%", width: 22 / B * 100 + "%", height: 21 / H * 100 + "%" });
+briefknopf.hidden = true; briefknopf.setAttribute("aria-label", "Brief vom Staat lesen"); hilfeKnopf(briefknopf, briefknopf); briefknopf.addEventListener("click", () => { if (brief) brief.gelesen = true; }); $("bildflaeche").append(briefknopf);
+function postWeg() { post = null; brief = null; briefknopf.hidden = true; }
 function warnknoepfeZeigen() {
   warnknoepfe.forEach((b, i) => { const f = z.felder[i], liste = feldHinweise(f); b.hidden = !liste.length; b.style.left = (warnX(PLOTS[i], f) - 3) / B * 100 + "%"; b.tipp = { titel: `${warnungen(z, f).length ? "Achtung" : "Hinweis"}, Feld ${i + 1}`, was: liste }; b.setAttribute("aria-label", `Hinweis zu Feld ${i + 1}`); b.setAttribute("aria-expanded", "false"); });
 }
@@ -953,12 +1004,12 @@ function menueZeigen() {
 document.addEventListener("click", (e) => { if (gewaehlt !== null && !$("menue").contains(e.target) && !tipp.contains(e.target) && !e.target.closest(".feldknopf")) { gewaehlt = null; menueZeigen(); } }, true);
 addEventListener("keydown", (e) => { if (e.key === "Escape" && ansicht === "pixel" && gewaehlt !== null) { gewaehlt = null; menueZeigen(); } });
 pixelZeigen = () => { ereignisse(); knoepfe.forEach((b, i) => { const f = z.felder[i]; b.setAttribute("aria-label", `Feld ${i + 1}, ${!f.gekauft ? "zu kaufen" : f.sorte ?? "leer"}`); }); warnknoepfeZeigen(); menueZeigen(); };
-pixelZeit = (schritte) => { ablauf = ruhig ? [] : schritte.map((s) => ({ ...s, t: 0, dauer: s.art === "tag" ? .5 + (R.stunden - s.von) * .2 : 2.2 })); };
-pixelNeu = () => { ablauf = []; auftraege = []; wirkung = []; gewaehlt = null; logStand = z.log.length; };
+pixelZeit = (schritte) => { if (brief?.gelesen) { brief = null; briefknopf.hidden = true; } ablauf = ruhig ? [] : schritte.map((s) => ({ ...s, t: 0, dauer: s.art === "tag" ? .5 + (R.stunden - s.von) * .2 : 2.2 })); };
+pixelNeu = () => { postWeg(); ablauf = []; auftraege = []; wirkung = []; gewaehlt = null; logStand = z.log.length; };
 function ansichtSetzen(a) {
   ansicht = a; document.body.classList.toggle("pixel", a === "pixel"); $("szene").hidden = a !== "pixel"; $("felder").hidden = a === "pixel";
   for (const b of document.querySelectorAll("[data-ansicht]")) b.setAttribute("aria-pressed", String(b.dataset.ansicht === a));
-  ablauf = []; logStand = z.log.length; zeigen(); if (a === "pixel" && !laeuft) { laeuft = true; vorherT = performance.now(); requestAnimationFrame(runde); }
+  postWeg(); ablauf = []; logStand = z.log.length; zeigen(); if (a === "pixel" && !laeuft) { laeuft = true; vorherT = performance.now(); requestAnimationFrame(runde); }
   try { localStorage.setItem("hof-ansicht", a); } catch { /* ohne Speicher startet immer der Simulator */ }
 }
 for (const b of document.querySelectorAll("[data-ansicht]")) b.onclick = () => ansichtSetzen(b.dataset.ansicht);
