@@ -1,6 +1,6 @@
-# Hof: Bauernhof-Simulation als Prüfstand über MCP
+# Pixel Hofduell: Bauernhof-Simulation als Prüfstand über MCP
 
-Nächstes Projekt nach dem Aquarium. Dieser Ordner enthält nur Entwürfe, das Projekt bekommt später seinen eigenen Ordner.
+Nächstes Projekt nach dem Aquarium. Hiess bis zum 13. Dezember 2026 „Hof“. „Pixel Harvest“ war der erste Wunsch, so heisst aber schon ein Farmspiel auf Steam.
 
 - Zuschauen: `hof-zuschauen.html` (eine fest programmierte Strategie spielt Partie 1, noch kein Modell)
 - Partie eines Modells starten: `node versuch/partie.mjs <modell> <seed> <spieler>`, zum Beispiel `sonnet 3 sonnet`. Notizbuch und Partien liegen in `laeufe/hof-<spieler>/` (nicht im Git). Das Notizbuch von `sonnet` beginnt mit den Partien 3 und 4 von unten, die Partien mit den alten Regeln sind weggelassen.
