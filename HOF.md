@@ -35,6 +35,7 @@ Nächstes Projekt nach dem Aquarium. Dieser Ordner enthält nur Entwürfe, das P
 - **Fixkosten:** zum Starten ausgeschaltet.
 - **Grafik:** Der Pixel-Art-Stil in `hof-spielen.html` ist abgenommen.
 - **Spielmodi** mit Limit, zum Beispiel 20 Minuten oder 1 Dollar.
+- **Knöpfe einheitlich (13. Dezember 2026):** Jeder Spielknopf zeigt links das Icon, dann die Beschriftung und rechtsbündig den Preis (Einnahmen grün mit Plus, sonst „gratis“). Alles Weitere steht im Tooltip: was es macht, Dauer, weitere Angaben und, falls gesperrt, warum. Er erscheint beim Darüberfahren, mit der Tastatur und auf dem Handy beim langen Drücken. Warten, Tag beenden und Neustart haben keinen Preis.
 - **Version 1 ohne Wende (13. Dezember 2026):** Die erste Version besteht aus festen Regeln, die es zu finden gibt. Sie ändern sich während der Partie nicht. Dass ein starkes Modell sie beim ersten Anlauf findet, ist in Ordnung. Eine Wende (zum Beispiel eine Dürre) ist eine Idee für später.
 - **Reihenfolge:** zuerst die Regeln im Entwurf, dann schöne Pixel Art, dann Webseite und Kotlin-Backend mit MCP.
 

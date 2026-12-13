@@ -21,11 +21,11 @@
   .balken { height: 9px; background: #e8e3d6; border-radius: 5px; overflow: hidden; }
   .balken i { display: block; height: 100%; }
   button { font: inherit; padding: 6px 10px; border: 1px solid #b9b2a1; border-radius: 6px; background: #fff; color: inherit; cursor: pointer; text-align: left; }
-  button:hover:not(:disabled) { background: #f0ece1; }
-  button:disabled { opacity: .45; cursor: default; }
+  button:hover:not([aria-disabled="true"]) { background: #f0ece1; }
+  button[aria-disabled="true"] { cursor: default; } button[aria-disabled="true"] > * { opacity: .42; }
   button:focus-visible { outline: 2px solid #2f6fa8; outline-offset: 1px; }
   .weiter { background: #2f6b3c; border-color: #2f6b3c; color: #fff; font-weight: 600; padding: 10px 16px; }
-  .weiter:hover:not(:disabled) { background: #24552f; }
+  .weiter:hover:not([aria-disabled="true"]) { background: #24552f; }
   .rechts { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
   .seite { background: #fff; border: 1px solid #d8d2c4; border-radius: 8px; padding: 12px 14px; }
   .wetter { margin-top: 14px; border-radius: 16px; padding: 14px 18px; background: #2f6fa8; color: #fff; display: grid; grid-template-columns: minmax(230px, 1.3fr) 3fr; gap: 18px; align-items: center; }
@@ -43,20 +43,22 @@
   .warnung { background: #fde9e2; color: #8f2a15; border-left: 3px solid #c4452d; padding: 4px 8px; font-size: 13px; font-weight: 600; }
   .hinweis { background: #e3eefb; color: #1f4a80; border-left: 3px solid #2f62c9; padding: 4px 8px; font-size: 13px; }
   .muede { background: #f1e6d3; color: #6b4423; border-left: 3px solid #a9713c; padding: 3px 8px; font-size: 13px; }
-  .mitIcon { display: flex; align-items: center; gap: 9px; } .icon { width: 28px; height: 28px; flex: none; display: block; } .wort { line-height: 1.25; } .wort small { display: block; font-size: 12px; opacity: .78; font-weight: 400; } .karte .mitIcon { padding: 5px 9px; }
-  .pixel .icon { width: 32px; height: 32px; image-rendering: pixelated; } .pixel .karte .mitIcon { padding: 3px 8px 5px; } .pixel .wort small { font-size: 11px; letter-spacing: -0.5px; white-space: nowrap; }
+  .mitIcon { display: flex; align-items: center; gap: 9px; } .mitIcon .wort { flex: 1; min-width: 0; } .preis { flex: none; text-align: right; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; } .preis.plus { color: #24692f; } .tun .icon, .verkauf .icon, .maschine button .icon { width: 24px; height: 24px; }
+  .tipp { position: fixed; z-index: 20; width: max-content; max-width: min(300px, calc(100vw - 16px)); padding: 10px 12px; border: 1px solid #b9b2a1; border-radius: 8px; background: #fff; color: #2b2a27; box-shadow: 0 6px 20px #0003; font-size: 13px; line-height: 1.4; pointer-events: none; } .tipp b { display: block; font-size: 14px; } .tipp p { margin: 2px 0 0; } .tipp dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; margin: 7px 0 0; padding-top: 6px; border-top: 1px solid #e4dece; } .tipp dt { color: #6b675e; } .tipp dd { margin: 0; text-align: right; font-weight: 600; } .tipp .warum { margin-top: 7px; color: #a5341f; font-weight: 600; }
+  .pixel .tipp { background: #fff2d4; border: 3px solid #33223b; border-radius: 0; box-shadow: 4px 4px 0 #33223b66; color: #3d241f; font-size: 12px; } .pixel .tipp dl { border-color: #dcc08c; } .pixel .tipp dt { color: #7a5545; }
+  .icon { width: 28px; height: 28px; flex: none; display: block; } .wort { line-height: 1.25; } .wort small { display: block; font-size: 12px; opacity: .78; font-weight: 400; } .karte .mitIcon { padding: 5px 9px; }
+  .pixel .icon { image-rendering: pixelated; } .pixel .warenkopf .icon { width: 32px; height: 32px; } .pixel .verkauf .icon { width: 16px; height: 16px; } .pixel .karte .mitIcon { padding: 3px 8px 5px; } .pixel .wort small { font-size: 11px; letter-spacing: -0.5px; white-space: nowrap; }
   .markt { margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; }
   .ware { background: #fff; border: 1px solid #d8d2c4; border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; gap: 5px; } .warenkopf { display: flex; gap: 10px; align-items: center; } .ware b { font-size: 17px; font-variant-numeric: tabular-nums; }
   .pfeil.hoch { color: #24692f; } .pfeil.tief { color: #a5341f; } .messer { display: block; height: 5px; width: 150px; background: #e8e3d6; border-radius: 3px; overflow: hidden; margin-top: 3px; } .messer i { display: block; height: 100%; }
-  .lager { font-size: 13px; } .lager.leer { color: #8a867b; } .lager.eilig { color: #a5341f; font-weight: 600; } .verkauf { display: flex; gap: 6px; } .verkauf button { flex: 1; min-width: 0; padding: 3px 8px; }
-  .pixel .ware { background: #f6e3b8; border: 4px solid #33223b; border-radius: 0; box-shadow: inset 0 0 0 3px #c98d52; padding: 8px 12px; } .pixel .messer { border-radius: 0; background: #cfae78; } .pixel .verkauf button { padding: 1px 6px 3px; } .pixel .lager { font-size: 12px; }
-  .mitIcon { position: relative; } .std { position: absolute; right: 5px; top: 4px; font-size: 11px; line-height: 1.4; white-space: nowrap; background: #ece7da; border-radius: 4px; padding: 0 5px; } .std.knapp { background: #fde0d8; color: #8f2a15; } .weiter .std { display: none; }
+  .lager { font-size: 13px; } .lager.leer { color: #8a867b; } .lager.eilig { color: #a5341f; font-weight: 600; } .verkauf { display: grid; gap: 5px; } .verkauf button { padding: 3px 9px; }
+  .pixel .ware { background: #f6e3b8; border: 4px solid #33223b; border-radius: 0; box-shadow: inset 0 0 0 3px #c98d52; padding: 8px 12px; } .pixel .messer { border-radius: 0; background: #cfae78; } .pixel .verkauf { gap: 2px; } .pixel .verkauf button { padding: 0 7px 2px; font-size: 13px; line-height: 1.2; border-width: 2px; } .pixel .preis.plus { color: #1c4a1f; } .pixel .lager { font-size: 12px; }
   .tagesuhr { min-width: 220px; } .uhr { display: block; position: relative; height: 8px; margin: 5px 8px 3px; border-radius: 4px; background: repeating-linear-gradient(90deg, #cfc8b6 0 1px, transparent 1px calc(100% / var(--schritte, 8))), #e8e3d6; }
   .uhr i { display: block; height: 100%; border-radius: 4px; background: #f2c14a; transition: width .7s; } .uhr b { position: absolute; top: -4px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #ffb92e; border: 2px solid #d98c10; transition: left .7s; } .uhr.abends i { background: #e98b5a; } .uhr.abends b { background: #f0703a; border-color: #b84a1c; }
   @media (prefers-reduced-motion: reduce) { .uhr i, .uhr b { transition: none; } }
   #staat { align-content: start; display: grid; gap: 4px; } .punkt { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 6px; font-size: 13px; } .punkt i { font-style: normal; font-weight: 700; color: #a5341f; } .punkt.ok i { color: #24692f; } .punkt small { display: block; color: #6b675e; }
   .rand { display: grid; gap: 12px; } #maschinen { display: grid; gap: 8px; } .maschine { display: grid; gap: 5px; } .maschine + .maschine { border-top: 1px solid #eee9dc; padding-top: 8px; } .maschine button { padding: 4px 8px; }
-  .pixel .verkauf .std { top: auto; bottom: 4px; } .karte .tun { grid-template-columns: minmax(0, 1fr); } .pixel .std { right: 2px; font-size: 10px; letter-spacing: -0.5px; padding: 0 3px; border-radius: 0; background: #f6dfb0; } .pixel .std.knapp { background: #f0b9a4; } .pixel .uhr, .pixel .uhr i { border-radius: 0; } .pixel .uhr { background-color: #cfae78; } .pixel .uhr b { border-radius: 0; border-color: #33223b; } .pixel .rand { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px; margin-top: 10px; } .pixel .rand .seite { margin-top: 0; } .pixel #maschinen { align-content: start; } .pixel .maschine + .maschine { border-color: #dcc08c; }
+  .karte .tun { grid-template-columns: minmax(0, 1fr); } .pixel .uhr, .pixel .uhr i { border-radius: 0; } .pixel .uhr { background-color: #cfae78; } .pixel .uhr b { border-radius: 0; border-color: #33223b; } .pixel .rand { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px; margin-top: 10px; } .pixel .rand .seite { margin-top: 0; } .pixel #maschinen { align-content: start; } .pixel .maschine + .maschine { border-color: #dcc08c; }
   .kalt { background: #d8efff; color: #174a73; border-radius: 4px; padding: 0 5px; }
   .karte.fremd { background: #ebe6da; border-style: dashed; min-height: 0; }
   #log { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13px; max-height: 480px; overflow: auto; }
@@ -72,7 +74,7 @@
   .szene { position: relative; width: 100%; margin: 0 auto; border: 4px solid #33223b; }
   .bildflaeche { position: relative; }
   .szene canvas { display: block; width: 100%; image-rendering: pixelated; }
-  .feldknopf, .feldknopf:hover:not(:disabled) { position: absolute; background: transparent !important; border: 0 !important; padding: 0; box-shadow: none !important; }
+  .feldknopf, .feldknopf:hover:not([aria-disabled="true"]) { position: absolute; background: transparent !important; border: 0 !important; padding: 0; box-shadow: none !important; }
   .feldknopf:hover { outline: 3px solid #ffe27a88; }
   .menue { position: absolute; left: 8px; bottom: 8px; width: 25.5%; min-width: 258px; max-height: calc(100% - 16px); overflow: auto; z-index: 2; }
   .menue .zu { position: absolute; right: 8px; top: 8px; padding: 0 8px; z-index: 1; }
@@ -82,9 +84,9 @@
   .pixel .karte { min-height: 0; padding: 12px; } .pixel .klein { color: #7a5545; }
   .pixel .seite { margin-top: 10px; } .pixel #log { max-height: 150px; } .pixel #log li { border-color: #dcc08c; }
   .pixel button { background: #e9b872; border: 3px solid #33223b; border-radius: 0; box-shadow: inset 0 2px 0 #f9dca6, inset 0 -3px 0 #c4864a; color: #3d241f; padding: 6px 10px 8px; }
-  .pixel button:hover:not(:disabled) { background: #f5cb8b; }
+  .pixel button:hover:not([aria-disabled="true"]) { background: #f5cb8b; }
   .pixel button:focus-visible { outline: 3px solid #ffe27a; }
-  .pixel .weiter { background: #6fb24c; box-shadow: inset 0 2px 0 #a6db77, inset 0 -3px 0 #48863a; color: #17300f; } .pixel .weiter:hover:not(:disabled) { background: #84c65c; }
+  .pixel .weiter { background: #6fb24c; box-shadow: inset 0 2px 0 #a6db77, inset 0 -3px 0 #48863a; color: #17300f; } .pixel .weiter:hover:not([aria-disabled="true"]) { background: #84c65c; }
   .pixel .wechsel button[aria-pressed="true"] { background: #33223b; color: #ffe27a; box-shadow: none; }
   .pixel .wetter { margin-top: 10px; border: 4px solid #33223b; border-radius: 0; background: #3f77a8; box-shadow: inset 0 0 0 3px #6fa6d0; padding: 8px 14px; }
   .pixel .reihe > div { background: #2f5f8d; border-radius: 0; padding: 4px; } .pixel .gross .grad { font-size: 28px; }
@@ -95,8 +97,8 @@
   @media (min-width: 900px) {
     .pixel main { display: grid; grid-template-columns: auto minmax(0, 1fr) clamp(260px, 22vw, 330px); grid-template-rows: auto auto auto 1fr auto; gap: 10px; justify-content: center; }
     .pixel .wechsel { margin: 0; align-self: stretch; } .pixel .kopf { grid-column: 2 / 4; padding: 5px 14px; gap: 4px 18px; } .pixel .tagesuhr { min-width: 190px; } .pixel .kopf button { padding: 2px 9px 4px; } .pixel #ende { grid-column: 1 / 4; grid-row: 2; margin: 0; }
-    .pixel .haupt { grid-column: 1 / 3; grid-row: 3 / 5; margin: 0; min-width: 0; } .pixel .wetter { grid-column: 3; grid-row: 3; margin: 0; } .pixel .markt { grid-column: 3; grid-row: 4; margin: 0; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; }
-    .pixel #ende[hidden] ~ .haupt, .pixel #ende[hidden] ~ .wetter { margin-top: -10px; } .pixel .verkauf .icon { width: 24px; height: 24px; } .pixel .verkauf .mitIcon { padding: 0 5px 2px; gap: 6px; } .pixel .ware { padding-bottom: 5px; }
+    .pixel .haupt { grid-column: 1 / 3; grid-row: 3 / 5; margin: 0; min-width: 0; } .pixel .wetter { grid-column: 3; grid-row: 3; margin: 0; } .pixel .markt { grid-column: 3; grid-row: 4; margin: 0; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 5px; }
+    .pixel #ende[hidden] ~ .haupt, .pixel #ende[hidden] ~ .wetter { margin-top: -10px; } .pixel .ware { padding-bottom: 4px; }
     .pixel .unten { grid-column: 1 / 4; grid-row: 5; margin: 0; }
     .pixel .szene { width: min(100%, max(560px, calc((100vh - 100px) * 16 / 9))); }
   }
@@ -104,7 +106,7 @@
   @media (max-width: 899px) {
     .pixel main { display: flex; flex-direction: column; gap: 8px; padding: 8px 10px; } .pixel .wechsel { margin: 0; align-self: flex-start; } .pixel .kopf { padding: 5px 12px; gap: 4px 18px; } .pixel .kopf button { padding: 2px 8px 4px; }
     .pixel .haupt { display: contents; } .pixel .szene { order: 2; margin: 0; } .pixel .wetter { order: 3; margin: 0; grid-template-columns: auto minmax(0, 1fr); } .pixel .markt { order: 4; margin: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .pixel .rand { order: 5; margin: 0; } .pixel .unten { order: 6; margin: 0; }
-    .pixel .ware { grid-template-columns: minmax(0, 1fr); } .pixel .ware .lager { text-align: left; margin-left: 10px; } .pixel .verkauf { flex-direction: column; }
+    .pixel .ware { grid-template-columns: minmax(0, 1fr); } .pixel .ware .lager { text-align: left; margin-left: 10px; }
   }
   @media (max-width: 680px) { .pixel .wetter { grid-template-columns: minmax(0, 1fr); } .pixel .markt { grid-template-columns: minmax(0, 1fr); } .pixel .ware { grid-template-columns: 40% minmax(0, 1fr); padding: 0; } .pixel .ware .stand { grid-column: 1; grid-row: 1 / 4; border: 0; } .pixel .ware .warenkopf, .pixel .ware .lager, .pixel .ware .verkauf { grid-column: 2; } .pixel .ware .verkauf { margin-bottom: 8px; } }
   .psymbol { image-rendering: pixelated; width: 72px; display: block; margin: 0 auto; flex: none; } .reihe .psymbol { width: 36px; margin: 2px auto; }
@@ -130,7 +132,7 @@
     <div class="szene" id="szene" hidden><div class="bildflaeche" id="bildflaeche"><canvas id="leinwand" width="512" height="288" role="img" aria-label="Dein Hof in Pixel Art"></canvas></div><div class="menue" id="menue" hidden></div></div>
     <div class="rand"><section class="seite" id="maschinen" aria-label="Maschinen"></section><section class="seite" id="staat" aria-label="Direktzahlung vom Staat"></section><aside class="seite"><h2>Was passiert ist</h2><ul id="log" aria-live="polite"></ul></aside></div>
   </div>
-  <div class="unten"><button id="neu">Neue Partie, anderes Wetter</button><button id="nochmal">Gleiche Partie nochmals</button><span class="klein" id="seed"></span></div>
+  <div class="unten"><button id="neu"></button><button id="nochmal"></button><span class="klein" id="seed"></span></div>
 </main>
 
 <script id="logik">
@@ -414,14 +416,47 @@ const ICONS = {
   raeumen: `<path d="M22 4L13 17" stroke="#94622e" stroke-width="3" stroke-linecap="round"/><path d="M14 15l4 4-6 9c-4 1-7-2-6-6z" fill="#8a8f9c" stroke="#5f6470" stroke-width="1.4"/><path d="M20 27h9M23 22l5 5M28 21l-4 6" stroke="#7f9a3a" stroke-width="2" stroke-linecap="round"/>`,
   warten: `<circle cx="16" cy="16" r="12" fill="#fff" stroke="#6b675e" stroke-width="2.6"/><path d="M16 9v7l5 3" fill="none" stroke="#6b675e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`,
   tag: `<circle cx="16" cy="16" r="7" fill="#ffd24a"/><g stroke="#ffd24a" stroke-width="2.6" stroke-linecap="round"><path d="M16 3v3M16 26v3M3 16h3M26 16h3M7 7l2 2M23 23l2 2M25 7l-2 2M7 25l2-2"/></g>`,
+  neu: `<rect x="5" y="5" width="22" height="22" rx="5" fill="#fff" stroke="#6b675e" stroke-width="2.4"/><g fill="#d9493f"><circle cx="11" cy="11" r="2.2"/><circle cx="21" cy="11" r="2.2"/><circle cx="16" cy="16" r="2.2"/><circle cx="11" cy="21" r="2.2"/><circle cx="21" cy="21" r="2.2"/></g>`,
+  nochmal: `<path d="M25 12A10.5 10.5 0 1 0 26.5 18" fill="none" stroke="#2f6b9c" stroke-width="3.4" stroke-linecap="round"/><path d="M27.5 5v9h-9z" fill="#2f6b9c"/>`,
   nacht: `<path d="M21 4a12.5 12.5 0 1 0 7 17A11 11 0 0 1 21 4z" fill="#ffe9a0"/>`,
 };
 const icon = (name) => ansicht === "pixel" ? pixelIcon(name) : `<svg class="icon" viewBox="0 0 32 32" aria-hidden="true">${ICONS[name]}</svg>`;
-// Zuerst das Icon, dann was der Knopf tut, darunter klein die Einzelheiten.
-function beschriften(b, name, text, klein) { b.innerHTML = icon(name); const t = el("span", text, "wort"); if (klein) t.append(" ", el("small", klein)); b.append(t); b.classList.add("mitIcon"); return b; }
-// a ist der Aufwand aus der Logik: Der Knopf zeigt die Stunden und ist aus, wenn Zeit oder Geld fehlt.
-function arbeitsknopf(name, text, klein, tun, a, aus) { const b = knopf(name, text, klein, tun, aus || !machbar(z, a)); b.append(el("span", a.std ? `${a.std} Std.` : "sofort", "std" + (a.std > z.stunden ? " knapp" : ""))); if (a.std > z.stunden) b.title = "Dafür reicht die Zeit jetzt nicht mehr"; return b; }
-function knopf(name, text, klein, tun, aus) { const b = beschriften(el("button"), name, text, klein); b.disabled = !!aus || !!z.ende; b.onclick = () => { tun(); zeigen(); }; return b; }
+// Jeder Knopf sieht gleich aus: links das Icon, dann was er tut, rechts der Preis. Alles Weitere steht im Tooltip.
+function beschriften(b, name, text, preis, tipp) {
+  b.innerHTML = icon(name); b.append(el("span", text, "wort")); if (preis) b.append(el("span", preis, "preis" + (preis[0] === "+" ? " plus" : "")));
+  b.classList.add("mitIcon"); b.tipp = { titel: text, ...tipp }; return b;
+}
+const stunden = (n) => n === 1 ? "1 Stunde" : `${n} Stunden`, naechte = (n) => n === 1 ? "1 Nacht" : `${n} Nächte`, tageText = (n) => n === 1 ? "1 Tag" : `${n} Tage`;
+// k: { icon, text, was, infos: [[Name, Wert]], tun, a, geld, plus, aus }. a ist der Aufwand aus der Logik, aus ein Grund, warum es nicht geht.
+function knopf(k) {
+  const a = k.a ?? { std: 0, geld: k.geld }, warum = z.ende ? "Die Partie ist vorbei." : k.aus || (a.std > z.stunden ? z.stunden ? `Zu wenig Zeit: Du hast heute nur noch ${stunden(z.stunden)}.` : "Es ist Feierabend." : a.geld > z.geld ? `Zu wenig Geld: Dir fehlen ${a.geld - z.geld} Fr.` : null);
+  const b = beschriften(el("button"), k.icon, k.text, k.plus === undefined ? a.geld ? `${a.geld} Fr.` : "gratis" : `+${k.plus} Fr.`, { was: k.was, infos: [["Dauer", a.std ? stunden(a.std) : "keine"], ...(k.infos ?? [])], warum });
+  b.setAttribute("aria-disabled", String(!!warum)); b.onclick = () => { if (warum) return; k.tun(); zeigen(); }; return b;
+}
+// ---------- Tooltip: beim Darüberfahren, beim Ansteuern mit der Tastatur und beim langen Drücken auf dem Handy ----------
+const tipp = el("div", undefined, "tipp"); tipp.id = "tipp"; tipp.setAttribute("role", "tooltip"); tipp.hidden = true; document.body.append(tipp);
+let tippKnopf = null, zeiger = null, druckUhr = 0, langGedrueckt = false;
+function tippZeigen(b) {
+  if (tippKnopf && tippKnopf !== b) tippKnopf.removeAttribute("aria-describedby"); tippKnopf = b?.tipp ? b : null; tipp.hidden = !tippKnopf; if (!tippKnopf) return;
+  const { titel, was, infos = [], warum } = b.tipp, dl = el("dl"); for (const [n, w] of infos) dl.append(el("dt", n), el("dd", w));
+  tipp.replaceChildren(el("b", titel), el("p", was)); if (infos.length) tipp.append(dl); if (warum) tipp.append(el("div", warum, "warum"));
+  b.setAttribute("aria-describedby", "tipp");
+  const k = b.getBoundingClientRect(), w = tipp.offsetWidth, h = tipp.offsetHeight, oben = k.top - h - 8;
+  tipp.style.left = Math.max(8, Math.min(innerWidth - w - 8, k.left + k.width / 2 - w / 2)) + "px"; tipp.style.top = (oben >= 8 ? oben : Math.max(8, Math.min(innerHeight - h - 8, k.bottom + 8))) + "px";
+}
+const knopfVon = (ziel) => ziel?.closest?.("button") ?? null;
+// Nach jedem Zug sind die Knöpfe neu. Der Tooltip gehört dann zu dem, was jetzt unter dem Zeiger liegt.
+function tippAuffrischen() { tippZeigen(zeiger ? knopfVon(document.elementFromPoint(...zeiger)) : null); }
+document.addEventListener("pointermove", (e) => { if (e.pointerType === "touch") return; zeiger = [e.clientX, e.clientY]; const b = knopfVon(e.target); if (b !== tippKnopf) tippZeigen(b); });
+document.documentElement.addEventListener("pointerleave", () => { zeiger = null; tippZeigen(null); });
+document.addEventListener("focusin", (e) => { if (e.target.matches("button:focus-visible")) tippZeigen(e.target); });
+document.addEventListener("focusout", () => tippZeigen(null));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") tippZeigen(null); });
+document.addEventListener("scroll", () => { if (tippKnopf) tippZeigen(null); }, true);
+document.addEventListener("pointerdown", (e) => { langGedrueckt = false; clearTimeout(druckUhr); if (e.pointerType !== "touch") return; zeiger = null; tippZeigen(null); const b = knopfVon(e.target); if (b?.tipp) druckUhr = setTimeout(() => { langGedrueckt = true; tippZeigen(b); }, 450); });
+for (const art of ["pointerup", "pointercancel"]) document.addEventListener(art, () => clearTimeout(druckUhr));
+document.addEventListener("click", (e) => { if (langGedrueckt) { langGedrueckt = false; e.preventDefault(); e.stopPropagation(); } }, true);
+document.addEventListener("contextmenu", (e) => { if (langGedrueckt) e.preventDefault(); });
 function balken(name, anteil, text, farbe) { const d = el("div", undefined, "zeile"), b = el("div", undefined, "balken"), i = el("i"); i.style.width = Math.min(100, anteil) + "%"; i.style.background = farbe; b.append(i); d.append(el("span", name), b, el("span", text)); return d; }
 const URSACHEN = { trocken: ["trocken", "#e08a2e"], nass: ["überwässert", "#2f62c9"], frost: ["Frost", "#8fd0ee"], ueberreif: ["überreif", "#80523a"], laeuse: ["Läuse", "#b04a9c"] };
 function gesundheitsBalken(f) {
@@ -456,22 +491,23 @@ function marktTafel() {
     const preis = el("b", `${p.toFixed(2)} Fr.`), pfeil = el("span", hoch ? " ▲" : tief ? " ▼" : "", hoch ? "pfeil hoch" : "pfeil tief"); pfeil.title = hoch ? "steigt" : "fällt";
     w.append(preis, pfeil, el("small", ansicht === "pixel" ? `${n}, normal ${normal.toFixed(2)}` : `${n} pro Kiste, normal ${normal.toFixed(2)}`), m); kopf.append(w);
     const lager = el("div", menge ? `${ansicht === "pixel" ? "" : "Lager: "}${menge} ${menge === 1 ? "Kiste" : "Kisten"}${frist <= 1 ? `, ${bald} verderben heute Nacht!` : `, ${bald === menge ? "" : bald + " davon "}haltbar noch ${frist} Tage`}` : "Lager: leer", "lager" + (menge && frist <= 1 ? " eilig" : menge ? "" : " leer"));
-    const tun = el("div", undefined, "verkauf"), v = (k) => `+${Math.floor(verkaufswert(z, n, k))} Fr.`;
-    if (menge > 5) tun.append(arbeitsknopf("geld", "5 Kisten", v(5), () => verkaufen(z, n, 5), aufwand(z, "verkaufen")));
-    if (menge) tun.append(arbeitsknopf("geld", menge > 5 ? `Alle ${menge}` : `Alle ${menge} verkaufen`, v(menge), () => verkaufen(z, n, menge), aufwand(z, "verkaufen")));
+    const tun = el("div", undefined, "verkauf");
+    const verkauf = (text, k) => { const wert = verkaufswert(z, n, k); tun.append(knopf({ icon: "geld", text, plus: Math.floor(wert), a: aufwand(z, "verkaufen"), tun: () => verkaufen(z, n, k), was: `Verkauft ${k === 1 ? "eine Kiste" : `${k} Kisten`} ${n} auf dem Markt. Jede verkaufte Kiste drückt den Preis ein wenig, über Nacht erholt er sich wieder.`, infos: [["Preis pro Kiste", `${p.toFixed(2)} Fr.`], ["Im Schnitt bekommst du", `${(wert / k).toFixed(2)} Fr.`], ["Normaler Preis", `${normal.toFixed(2)} Fr.`]] })); };
+    if (menge > 5) verkauf("5 Kisten", 5);
+    if (menge) verkauf(menge === 1 ? "1 Kiste" : `Alle ${menge} Kisten`, menge);
     if (ansicht === "pixel") d.append(pixelStand(n, menge));
     d.append(kopf, lager, tun); return d;
   }));
 }
 const BILD = { traktor: ["hacke", "traktor"], bewaesserung: ["giessen", "schlauch", "sprinkler"] };
 function maschinenTafel() {
-  const std = (n) => n ? `${n} Std. pro Feld` : "kostet keine Zeit", teil = (art, zeit, dann) => {
+  const std = (n) => n ? `${n} Std. pro Feld` : "kostet keine Zeit", dauer = (n) => n ? `${n} Std.` : "keine Zeit", teil = (art, zeit, mehr) => {
     const jetzt = R[art][z[art]], naechste = R[art][z[art] + 1], d = el("div", undefined, "maschine"), kopf = el("div", undefined, "warenkopf"); kopf.innerHTML = icon(BILD[art][z[art]]);
     const w = el("span", jetzt.name, "wort"); w.append(el("small", zeit(jetzt))); kopf.append(w); d.append(kopf);
-    if (naechste) d.append(knopf(BILD[art][z[art] + 1], `${naechste.name} kaufen`, `${naechste.preis} Fr., dann ${dann(naechste)}`, () => maschineKaufen(z, art), z.geld < naechste.preis));
+    if (naechste) d.append(knopf({ icon: BILD[art][z[art] + 1], text: `${naechste.name} kaufen`, geld: naechste.preis, tun: () => maschineKaufen(z, art), ...mehr(jetzt, naechste) }));
     return d;
   };
-  $("maschinen").replaceChildren(el("h2", "Maschinen"), teil("traktor", (m) => m.saeen === m.ernten ? `Säen und ernten: je ${std(m.saeen)}` : `Säen: ${m.saeen}, ernten: ${std(m.ernten)}`, (m) => `je ${std(m.saeen)}`), teil("bewaesserung", (m) => `Giessen: ${std(m.std)}`, (m) => m.std ? std(m.std) : "keine Zeit mehr"));
+  $("maschinen").replaceChildren(el("h2", "Maschinen"), teil("traktor", (m) => m.saeen === m.ernten ? `Säen und ernten: je ${std(m.saeen)}` : `Säen: ${m.saeen}, ernten: ${std(m.ernten)}`, (a, b) => ({ was: "Damit säst und erntest du auf allen Feldern schneller. Er gehört dir bis zum Schluss.", infos: [["Säen pro Feld", `${a.saeen} → ${dauer(b.saeen)}`], ["Ernten pro Feld", `${a.ernten} → ${dauer(b.ernten)}`]] })), teil("bewaesserung", (m) => `Giessen: ${std(m.std)}`, (a, b) => ({ was: b.std ? "Damit giesst du auf allen Feldern schneller." : "Giessen kostet damit keine Zeit mehr. Drücken musst du den Knopf pro Feld weiterhin selbst.", infos: [["Giessen pro Feld", `${a.std} → ${dauer(b.std)}`]] })));
 }
 function staatTafel() {
   const ok = staatErfuellt(z), tage = tageBisStaat(z), leer = Math.max(0, ...z.felder.map((f) => f.leer)), soll = R.staat.leereNaechte;
@@ -482,7 +518,7 @@ function staatTafel() {
 }
 function feldKarte(f, i) {
   const k = el("section", undefined, "karte"), tun = el("div", undefined, "tun");
-  if (!f.gekauft) { k.classList.add("fremd"); tun.append(knopf("feld", "Feld kaufen", `${naechsterPreis(z)} Fr.`, () => feldKaufen(z, i), z.geld < naechsterPreis(z))); k.append(el("h2", `Feld ${i + 1}`), el("div", "Gehört dir noch nicht", "klein"), tun); return k; }
+  if (!f.gekauft) { k.classList.add("fremd"); tun.append(knopf({ icon: "feld", text: "Feld kaufen", geld: naechsterPreis(z), tun: () => feldKaufen(z, i), was: "Das Feld gehört dann dir und du kannst sofort säen. Jedes weitere Feld kostet mehr." })); k.append(el("h2", `Feld ${i + 1}`), el("div", "Gehört dir noch nicht", "klein"), tun); return k; }
   k.append(el("h2", `Feld ${i + 1}: ${f.sorte ?? "leer"}`));
   if (f.gewaechshaus) k.append(el("div", "Mit Gewächshaus", "klein"));
   const muede = Object.entries(f.muede).filter(([, m]) => m > 0);
@@ -493,18 +529,18 @@ function feldKarte(f, i) {
     k.append(...gesundheitsBalken(f));
     k.append(balken("Reife", f.alter / s.tage * 100, reif(f) ? "reif" : `${f.alter}/${s.tage}`, "#c9962b"));
     k.append(...warnungen(z, f).map((w) => el("div", w, "warnung")));
-    if (reif(f)) tun.append(arbeitsknopf("ernten", "Ernten", `${kisten(f)} Kisten ins Lager`, () => ernten(z, i), aufwand(z, "ernten")));
-  } else for (const [n, s] of Object.entries(R.sorten)) tun.append(arbeitsknopf(n, `${n} säen`, `${aufwand(z, "saeen", n).geld} Fr., ${s.tage} Tage → ${Math.floor(verkaufswert(z, n, kisten(f, n, 100), false))} Fr.`, () => saeen(z, i, n), aufwand(z, "saeen", n)));
+    if (reif(f)) tun.append(knopf({ icon: "ernten", text: "Ernten", a: aufwand(z, "ernten"), tun: () => ernten(z, i), was: "Bringt die Ware ins Lager. Geld gibt es erst, wenn du sie auf dem Markt verkaufst.", infos: [["Ertrag", `${kisten(f)} Kisten`], ["Haltbar", tageText(s.haltbar)]] }));
+  } else for (const [n, s] of Object.entries(R.sorten)) tun.append(knopf({ icon: n, text: `${n} säen`, a: aufwand(z, "saeen", n), tun: () => saeen(z, i, n), was: f.muede[n] ? `Der Boden ist müde von ${n}, der Ertrag ist kleiner. Eine andere Sorte erholt ihn.` : "Säen, giessen, wachsen lassen, ernten und dann verkaufen.", infos: [["Wächst", tageText(s.tage)], ["Ertrag, wenn gesund", `${kisten(f, n, 100)} Kisten`], ["Wert beim heutigen Preis", `${Math.floor(verkaufswert(z, n, kisten(f, n, 100), false))} Fr.`], ["Durst", s.durst < 1 ? "wenig" : s.durst > 1 ? "viel" : "mittel"], ["Haltbar im Lager", tageText(s.haltbar)]] }));
   if (f.kaefer) k.append(el("div", `Marienkäfer noch ${f.kaefer} ${f.kaefer === 1 ? "Nacht" : "Nächte"}`, "klein"));
   if (f.gespritzt) k.append(el("div", `Gespritzt: bringt am Markt ${R.pestizid.abschlag} % weniger`, "klein"));
   const regen = regenhinweis(z, f); if (regen) tun.append(el("div", regen, "hinweis"));
-  tun.append(arbeitsknopf("giessen", "Giessen", `${R.giessen.preis} Fr., +${R.giessen.wasser} Wasser`, () => giessen(z, i), aufwand(z, "giessen"), f.wasser >= 100));
+  tun.append(knopf({ icon: "giessen", text: "Giessen", a: aufwand(z, "giessen"), tun: () => giessen(z, i), aus: f.wasser >= 100 && "Der Boden ist schon ganz nass.", was: "Gibt dem Feld Wasser. Regnet es am gleichen Tag noch, kann es überwässert werden.", infos: [["Wasser", `${wasser} → ${Math.round(Math.min(100, f.wasser + R.giessen.wasser))}`]] }));
   if (f.laeuse) {
-    tun.append(arbeitsknopf("spritzen", "Pestizid", `${R.pestizid.geld} Fr., wirkt sofort`, () => spritzen(z, i), aufwand(z, "spritzen")));
-    tun.append(arbeitsknopf("raeumen", "Feld räumen", "alles ausreissen", () => feldRaeumen(z, i), aufwand(z, "raeumen")));
+    tun.append(knopf({ icon: "spritzen", text: "Pestizid", a: aufwand(z, "spritzen"), tun: () => spritzen(z, i), was: "Tötet alle Läuse sofort, aber auch die Marienkäfer. Der Staat zahlt beim nächsten Besuch nichts für Natur.", infos: [["Läuse", `${f.laeuse} % → 0 %`], ["Ware bringt", `${R.pestizid.abschlag} % weniger`]] }));
+    tun.append(knopf({ icon: "raeumen", text: "Feld räumen", a: aufwand(z, "raeumen"), tun: () => feldRaeumen(z, i), was: `Reisst alle Pflanzen aus. Die Läuse sind weg, aber auch deine ${f.sorte}.` }));
   }
-  if (f.sorte && !f.kaefer) tun.append(arbeitsknopf("kaefer", "Marienkäfer", `${R.kaefer.geld} Fr., fressen Läuse`, () => kaeferAussetzen(z, i), aufwand(z, "kaefer")));
-  if (!f.gewaechshaus) tun.append(arbeitsknopf("haus", "Gewächshaus", `${R.gewaechshaus} Fr.`, () => gewaechshausKaufen(z, i), aufwand(z, "bauen")));
+  if (f.sorte && !f.kaefer) tun.append(knopf({ icon: "kaefer", text: "Marienkäfer", a: aufwand(z, "kaefer"), tun: () => kaeferAussetzen(z, i), was: "Fressen jede Nacht Läuse und schützen das Feld vor neuen. Gegen einen starken Befall kommen sie nicht mehr an.", infos: [["Bleiben", naechte(R.kaefer.naechte)], ...(f.laeuse ? [["Läuse jetzt", `${f.laeuse} %`]] : [])] }));
+  if (!f.gewaechshaus) tun.append(knopf({ icon: "haus", text: "Gewächshaus", a: aufwand(z, "bauen"), tun: () => gewaechshausKaufen(z, i), was: `Schützt dieses Feld für immer vor Kälte und Frost. Ohne wächst in Nächten unter ${R.kalteNacht} °C nichts, unter ${R.frost.unter} °C gibt es Schaden.` }));
   k.append(tun); return k;
 }
 function zeigen() {
@@ -514,12 +550,18 @@ function zeigen() {
   const voll = R.stunden; $("zeit").textContent = `${uhrzeit(z)} Uhr`; $("zeitrest").textContent = z.stunden ? `noch ${z.stunden} Std. bis Feierabend` : "Feierabend";
   // Die Sonne wandert mit jeder Arbeit weiter, von 6 bis 18 Uhr.
   const weg = (voll - z.stunden) / voll * 100; $("uhr").children[0].style.width = weg + "%"; $("uhr").children[1].style.left = weg + "%"; $("uhr").classList.toggle("abends", z.stunden <= 2); $("uhr").style.setProperty("--schritte", voll);
-beschriften($("weiter"), "nacht", "Tag beenden"); beschriften($("warten"), "warten", `${Math.min(3, z.stunden) || 3} Std. warten`); $("warten").disabled = !!z.ende || !z.stunden; $("weiter").disabled = !!z.ende;
+  const pause = Math.min(3, z.stunden) || 3, vorbei = z.ende ? "Die Partie ist vorbei." : null;
+  beschriften($("weiter"), "nacht", "Tag beenden", null, { was: "Der Rest des Tages und die Nacht vergehen. Weiter geht es am nächsten Morgen um 06:00 Uhr.", infos: z.ende ? [] : [["Ungenutzt heute", z.stunden ? stunden(z.stunden) : "nichts"]], warum: vorbei });
+  beschriften($("warten"), "warten", `${pause} Std. warten`, null, { was: "Die Zeit vergeht, ohne dass du arbeitest. Nützlich, um zuerst den Regen abzuwarten.", warum: vorbei ?? (z.stunden ? null : "Es ist Feierabend.") });
+  beschriften($("neu"), "neu", "Neue Partie", null, { was: "Beginnt von vorne, mit anderem Wetter und anderen Preisen. Die jetzige Partie geht verloren." });
+  beschriften($("nochmal"), "nochmal", "Nochmals", null, { was: "Beginnt die gleiche Partie von vorne, mit gleichem Wetter und gleichen Preisen. Die jetzige Partie geht verloren." });
+  $("warten").setAttribute("aria-disabled", String(!!z.ende || !z.stunden)); $("weiter").setAttribute("aria-disabled", String(!!z.ende));
   $("seed").textContent = `Partie ${z.seed}. ${R.fixkosten ? `Pro Tag kostet der Hof ${R.fixkosten} Fr. ` : ""}In Nächten unter ${R.kalteNacht} °C wächst ohne Gewächshaus nichts, unter ${R.frost.unter} °C gibt es Frostschaden.`;
   $("ende").hidden = !z.ende; $("ende").textContent = z.ende === "pleite" ? `Pleite an Tag ${z.tag}.` : `Geschafft! 100 Tage, am Schluss ${z.geld} Fr. in der Kasse.`;
   $("felder").replaceChildren(...z.felder.map(feldKarte));
   $("log").replaceChildren(...z.log.slice(-60).reverse().map((l) => el("li", l.text, l.art)));
   if (ansicht === "pixel") pixelZeigen();
+  tippAuffrischen();
 }
 // Beendet den Tag: Die restlichen Stunden vergehen, dann die Nacht. Gibt zurück, was die Pixel-Ansicht zum Abspielen braucht.
 function tagesende() {
@@ -527,7 +569,7 @@ function tagesende() {
   const abend = structuredClone(z.felder); nachtVergeht(z);
   return [...(von < R.stunden ? [{ art: "tag", von, felder: frueh, nachher: abend, ...rahmen }] : []), { art: "nacht", felder: abend, nachher: structuredClone(z.felder), ...rahmen }];
 }
-$("weiter").onclick = () => { pixelZeit(tagesende()); zeigen(); };
+$("weiter").onclick = () => { if (z.ende) return; pixelZeit(tagesende()); zeigen(); };
 $("warten").onclick = () => { vergehen(z, 3); zeigen(); };
 $("neu").onclick = () => { z = neuesSpiel(z.seed + 1); pixelNeu(); zeigen(); };
 $("nochmal").onclick = () => { z = neuesSpiel(z.seed); pixelNeu(); zeigen(); };
@@ -858,6 +900,8 @@ const PIXELICONS = {
   warten: [".....oooooo.....", "...oowwwwwwoo...", "..owwwwoowwwwo..", ".owwwwwoowwwwwo.", ".owwwwwoowwwwwo.", "owwwwwwoowwwwwwo", "owwwwwwoowwwwwwo", "owwwwwwooooowwwo", "owwwwwwwoooowwwo", "owwwwwwwwwwwwwwo", ".owwwwwwwwwwwwo.", ".owwwwwwwwwwwwo.", "..owwwwwwwwwwo..", "...oowwwwwwoo...", ".....oooooo....."],
   geld: [".....oooooo.....", "...ooQQQQQQoo...", "..oQQqqqqqqQQo..", ".oQqqmmqqqqqqQo.", ".oQqmqxxxxxqqQo.", "oQqmqqxqqqqqqqQo", "oQqqqqxqqqqqqqQo", "oQqqqqxxxxqqqqQo", "oQqqqqxqqqqqqqQo", "oQqqqqxqqqqqqqQo", ".oQqqqxqqqqqqQo.", ".oQqqqqqqqqqqQo.", "..oQQqqqqqqQQo..", "...ooQQQQQQoo...", ".....oooooo....."],
   tag: ["................", ".......qq.......", "..q....qq....q..", "...q........q...", ".....oooooo.....", "....oqqqqqqo....", "...oqmmqqqqqo...", ".qqoqmqqqqqqoqq.", ".qqoqqqqqqqqoqq.", "...oqqqqqqQQo...", "....oqqqQQQo....", ".....oooooo.....", "...q........q...", "..q....qq....q..", ".......qq......."],
+  neu: ["................", ".oooooooooooooo.", "owwwwwwwwwwwwwwo", "owrrwwwwwwwwrrwo", "owrrwwwwwwwwrrwo", "owwwwwwwwwwwwwwo", "owwwwwwwwwwwwwwo", "owwwwwwrrwwwwwwo", "owwwwwwrrwwwwwwo", "owwwwwwwwwwwwwwo", "owwwwwwwwwwwwwwo", "owrrwwwwwwwwrrwo", "owrrwwwwwwwwrrwo", "owwwwwwwwwwwwwwo", ".oooooooooooooo."],
+  nochmal: ["............oo..", ".....oooooo.oso.", "...oossssssooso.", "..ossssssssssso.", ".ossssoooosssso.", ".ossso...ossssso", "osso....osssssso", "osso....oooooooo", "osso............", "osso.........oo.", ".ossso......osso", ".ossssoo..oosso.", "..osssssoossso..", "...oosssssssoo..", ".....ooooooo...."],
   nacht: ["................", "......oooo......", "....oommmo......", "...ommmmo....m..", "..ommmmo........", "..ommmo...m.....", ".ommmmo.........", ".ommmmo......m..", ".ommmmmo........", ".ommmmmmoo..ooo.", "..ommmmmmmoomo..", "..oqmmmmmmmmqo..", "...oqqmmmmqqo...", "....ooqqqqoo....", "......oooo......"],
 };
 const iconBilder = {};
