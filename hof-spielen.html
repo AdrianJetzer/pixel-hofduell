@@ -43,8 +43,13 @@
   .warnung { background: #fde9e2; color: #8f2a15; border-left: 3px solid #c4452d; padding: 4px 8px; font-size: 13px; font-weight: 600; }
   .hinweis { background: #e3eefb; color: #1f4a80; border-left: 3px solid #2f62c9; padding: 4px 8px; font-size: 13px; }
   .muede { background: #f1e6d3; color: #6b4423; border-left: 3px solid #a9713c; padding: 3px 8px; font-size: 13px; }
-  .mitIcon { display: flex; align-items: center; gap: 9px; } .mitIcon .wort { flex: 1; min-width: 0; } .preis { flex: none; text-align: right; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; } .preis.plus { color: #24692f; } .tun .icon, .verkauf .icon, .maschine button .icon { width: 24px; height: 24px; }
-  .tipp { position: fixed; z-index: 20; width: max-content; max-width: min(300px, calc(100vw - 16px)); padding: 10px 12px; border: 1px solid #b9b2a1; border-radius: 8px; background: #fff; color: #2b2a27; box-shadow: 0 6px 20px #0003; font-size: 13px; line-height: 1.4; pointer-events: none; } .tipp b { display: block; font-size: 14px; } .tipp p { margin: 2px 0 0; } .tipp dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; margin: 7px 0 0; padding-top: 6px; border-top: 1px solid #e4dece; } .tipp dt { color: #6b675e; } .tipp dd { margin: 0; text-align: right; font-weight: 600; } .tipp .warum { margin-top: 7px; color: #a5341f; font-weight: 600; }
+  .mitIcon { display: flex; align-items: center; gap: 9px; } .mitIcon .wort { flex: 1; min-width: 0; } .preis { flex: none; text-align: right; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; } .preis.plus { color: #24692f; } .verkauf .icon, .maschine button .icon { width: 24px; height: 24px; } .tun .icon { width: 20px; height: 20px; }
+  /* Das Fragezeichen liegt rechts im Knopf, ist aber ein eigener Knopf. */
+  .knopf { position: relative; display: grid; } .knopf > button.mitIcon.mitIcon.mitIcon { width: 100%; padding-right: 33px; } .tun .knopf > button.mitIcon.mitIcon.mitIcon { padding-left: 7px; padding-right: 27px; gap: 6px; font-size: 14px; } .tun button.hilfe.hilfe.hilfe { width: 26px; } .pixel .tun .knopf > button.mitIcon.mitIcon.mitIcon { font-size: 13px; }
+  button.hilfe.hilfe.hilfe { position: absolute; right: 0; top: 0; bottom: 0; width: 31px; padding: 0; border: 0; background: none !important; box-shadow: none; display: grid; place-items: center; color: inherit; } .weiter + button.hilfe.hilfe.hilfe { color: #fff; } .pixel .weiter + button.hilfe.hilfe.hilfe { color: #17300f; }
+  .hilfe span { width: 17px; height: 17px; border: 1.5px solid currentColor; border-radius: 50%; font: 700 11px/14px system-ui, sans-serif; text-align: center; opacity: .55; } .hilfe:hover span, .hilfe[aria-expanded="true"] span { opacity: 1; background: #2b2a27; border-color: #2b2a27; color: #fff; }
+  .pixel .hilfe span { border-radius: 0; font-family: inherit; } .pixel .hilfe:hover span, .pixel .hilfe[aria-expanded="true"] span { background: #33223b; border-color: #33223b; color: #ffe27a; }
+  .tipp { position: fixed; z-index: 20; width: max-content; max-width: min(300px, calc(100vw - 16px)); padding: 10px 12px; border: 1px solid #b9b2a1; border-radius: 8px; background: #fff; color: #2b2a27; box-shadow: 0 6px 20px #0003; font-size: 13px; line-height: 1.4; } .tipp b { display: block; font-size: 14px; } .tipp p { margin: 2px 0 0; } .tipp dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; margin: 7px 0 0; padding-top: 6px; border-top: 1px solid #e4dece; } .tipp dt { color: #6b675e; } .tipp dd { margin: 0; text-align: right; font-weight: 600; } .tipp .warum { margin-top: 7px; color: #a5341f; font-weight: 600; }
   .pixel .tipp { background: #fff2d4; border: 3px solid #33223b; border-radius: 0; box-shadow: 4px 4px 0 #33223b66; color: #3d241f; font-size: 12px; } .pixel .tipp dl { border-color: #dcc08c; } .pixel .tipp dt { color: #7a5545; }
   .icon { width: 28px; height: 28px; flex: none; display: block; } .wort { line-height: 1.25; } .wort small { display: block; font-size: 12px; opacity: .78; font-weight: 400; } .karte .mitIcon { padding: 5px 9px; }
   .pixel .icon { image-rendering: pixelated; } .pixel .warenkopf .icon { width: 32px; height: 32px; } .pixel .verkauf .icon { width: 16px; height: 16px; } .pixel .karte .mitIcon { padding: 3px 8px 5px; } .pixel .wort small { font-size: 11px; letter-spacing: -0.5px; white-space: nowrap; }
@@ -421,42 +426,40 @@ const ICONS = {
   nacht: `<path d="M21 4a12.5 12.5 0 1 0 7 17A11 11 0 0 1 21 4z" fill="#ffe9a0"/>`,
 };
 const icon = (name) => ansicht === "pixel" ? pixelIcon(name) : `<svg class="icon" viewBox="0 0 32 32" aria-hidden="true">${ICONS[name]}</svg>`;
-// Jeder Knopf sieht gleich aus: links das Icon, dann was er tut, rechts der Preis. Alles Weitere steht im Tooltip.
+// Jeder Knopf sieht gleich aus: links das Icon, dann was er tut, rechts der Preis und ein Fragezeichen. Alles Weitere steht in der Hilfe dahinter.
 function beschriften(b, name, text, preis, tipp) {
   b.innerHTML = icon(name); b.append(el("span", text, "wort")); if (preis) b.append(el("span", preis, "preis" + (preis[0] === "+" ? " plus" : "")));
-  b.classList.add("mitIcon"); b.tipp = { titel: text, ...tipp }; return b;
+  b.classList.add("mitIcon"); b.tipp = { titel: text, ...tipp };
+  // Beim ersten Mal kommt das Fragezeichen dazu. Zurück kommt der Rahmen, in dem beide liegen.
+  if (!b.hilfe) { const d = el("div", undefined, "knopf"), h = b.hilfe = el("button", undefined, "hilfe"); b.replaceWith(d); h.append(el("span", "?")); h.onclick = () => tippZeigen(tippKnopf === b ? null : b); d.append(b, h); }
+  b.hilfe.setAttribute("aria-label", `Hilfe: ${text}`); b.hilfe.setAttribute("aria-expanded", "false"); return b.parentNode;
 }
 const stunden = (n) => n === 1 ? "1 Stunde" : `${n} Stunden`, naechte = (n) => n === 1 ? "1 Nacht" : `${n} Nächte`, tageText = (n) => n === 1 ? "1 Tag" : `${n} Tage`;
 // k: { icon, text, was, infos: [[Name, Wert]], tun, a, geld, plus, aus }. a ist der Aufwand aus der Logik, aus ein Grund, warum es nicht geht.
 function knopf(k) {
   const a = k.a ?? { std: 0, geld: k.geld }, warum = z.ende ? "Die Partie ist vorbei." : k.aus || (a.std > z.stunden ? z.stunden ? `Zu wenig Zeit: Du hast heute nur noch ${stunden(z.stunden)}.` : "Es ist Feierabend." : a.geld > z.geld ? `Zu wenig Geld: Dir fehlen ${a.geld - z.geld} Fr.` : null);
-  const b = beschriften(el("button"), k.icon, k.text, k.plus === undefined ? a.geld ? `${a.geld} Fr.` : "gratis" : `+${k.plus} Fr.`, { was: k.was, infos: [["Dauer", a.std ? stunden(a.std) : "keine"], ...(k.infos ?? [])], warum });
-  b.setAttribute("aria-disabled", String(!!warum)); b.onclick = () => { if (warum) return; k.tun(); zeigen(); }; return b;
+  const b = el("button"), d = beschriften(b, k.icon, k.text, k.plus === undefined ? a.geld ? `${a.geld} Fr.` : "gratis" : `+${k.plus} Fr.`, { was: k.was, infos: [["Dauer", a.std ? stunden(a.std) : "keine"], ...(k.infos ?? [])], warum });
+  b.setAttribute("aria-disabled", String(!!warum)); b.onclick = () => { if (warum) return; k.tun(); zeigen(); }; return d;
 }
-// ---------- Tooltip: beim Darüberfahren, beim Ansteuern mit der Tastatur und beim langen Drücken auf dem Handy ----------
-const tipp = el("div", undefined, "tipp"); tipp.id = "tipp"; tipp.setAttribute("role", "tooltip"); tipp.hidden = true; document.body.append(tipp);
-let tippKnopf = null, zeiger = null, druckUhr = 0, langGedrueckt = false;
+// ---------- Hilfe: öffnet sich nur beim Klick auf das Fragezeichen ----------
+const tipp = el("div", undefined, "tipp"); tipp.id = "tipp"; tipp.setAttribute("role", "status"); tipp.hidden = true; document.body.append(tipp);
+let tippKnopf = null;
 function tippZeigen(b) {
-  if (tippKnopf && tippKnopf !== b) tippKnopf.removeAttribute("aria-describedby"); tippKnopf = b?.tipp ? b : null; tipp.hidden = !tippKnopf; if (!tippKnopf) return;
+  tippKnopf?.hilfe.setAttribute("aria-expanded", "false"); tippKnopf = b; tipp.hidden = !b; if (!b) return;
   const { titel, was, infos = [], warum } = b.tipp, dl = el("dl"); for (const [n, w] of infos) dl.append(el("dt", n), el("dd", w));
   tipp.replaceChildren(el("b", titel), el("p", was)); if (infos.length) tipp.append(dl); if (warum) tipp.append(el("div", warum, "warum"));
-  b.setAttribute("aria-describedby", "tipp");
-  const k = b.getBoundingClientRect(), w = tipp.offsetWidth, h = tipp.offsetHeight, oben = k.top - h - 8;
-  tipp.style.left = Math.max(8, Math.min(innerWidth - w - 8, k.left + k.width / 2 - w / 2)) + "px"; tipp.style.top = (oben >= 8 ? oben : Math.max(8, Math.min(innerHeight - h - 8, k.bottom + 8))) + "px";
+  b.hilfe.setAttribute("aria-expanded", "true");
+  // Am liebsten neben dem Knopf, damit die anderen Knöpfe frei bleiben. Sonst darüber oder darunter.
+  const k = b.getBoundingClientRect(), w = tipp.offsetWidth, h = tipp.offsetHeight, klemmen = (n, gross, platz) => Math.max(8, Math.min(platz - gross - 8, n));
+  const rechts = k.right + 10 + w <= innerWidth - 8, links = k.left - 10 - w >= 8, oben = k.top - h - 8 >= 8;
+  tipp.style.left = (rechts ? k.right + 10 : links ? k.left - 10 - w : klemmen(k.left + k.width / 2 - w / 2, w, innerWidth)) + "px";
+  tipp.style.top = (rechts || links ? klemmen(k.top + k.height / 2 - h / 2, h, innerHeight) : oben ? k.top - h - 8 : klemmen(k.bottom + 8, h, innerHeight)) + "px";
 }
-const knopfVon = (ziel) => ziel?.closest?.("button") ?? null;
-// Nach jedem Zug sind die Knöpfe neu. Der Tooltip gehört dann zu dem, was jetzt unter dem Zeiger liegt.
-function tippAuffrischen() { tippZeigen(zeiger ? knopfVon(document.elementFromPoint(...zeiger)) : null); }
-document.addEventListener("pointermove", (e) => { if (e.pointerType === "touch") return; zeiger = [e.clientX, e.clientY]; const b = knopfVon(e.target); if (b !== tippKnopf) tippZeigen(b); });
-document.documentElement.addEventListener("pointerleave", () => { zeiger = null; tippZeigen(null); });
-document.addEventListener("focusin", (e) => { if (e.target.matches("button:focus-visible")) tippZeigen(e.target); });
-document.addEventListener("focusout", () => tippZeigen(null));
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") tippZeigen(null); });
+// Ein Klick daneben, Escape oder Scrollen schliesst die Hilfe wieder.
+document.addEventListener("click", (e) => { if (tippKnopf && !tipp.contains(e.target) && !tippKnopf.hilfe.contains(e.target)) tippZeigen(null); }, true);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tippKnopf) { e.stopPropagation(); tippZeigen(null); } }, true);
 document.addEventListener("scroll", () => { if (tippKnopf) tippZeigen(null); }, true);
-document.addEventListener("pointerdown", (e) => { langGedrueckt = false; clearTimeout(druckUhr); if (e.pointerType !== "touch") return; zeiger = null; tippZeigen(null); const b = knopfVon(e.target); if (b?.tipp) druckUhr = setTimeout(() => { langGedrueckt = true; tippZeigen(b); }, 450); });
-for (const art of ["pointerup", "pointercancel"]) document.addEventListener(art, () => clearTimeout(druckUhr));
-document.addEventListener("click", (e) => { if (langGedrueckt) { langGedrueckt = false; e.preventDefault(); e.stopPropagation(); } }, true);
-document.addEventListener("contextmenu", (e) => { if (langGedrueckt) e.preventDefault(); });
+addEventListener("resize", () => { if (tippKnopf) tippZeigen(null); });
 function balken(name, anteil, text, farbe) { const d = el("div", undefined, "zeile"), b = el("div", undefined, "balken"), i = el("i"); i.style.width = Math.min(100, anteil) + "%"; i.style.background = farbe; b.append(i); d.append(el("span", name), b, el("span", text)); return d; }
 const URSACHEN = { trocken: ["trocken", "#e08a2e"], nass: ["überwässert", "#2f62c9"], frost: ["Frost", "#8fd0ee"], ueberreif: ["überreif", "#80523a"], laeuse: ["Läuse", "#b04a9c"] };
 function gesundheitsBalken(f) {
@@ -561,7 +564,7 @@ function zeigen() {
   $("felder").replaceChildren(...z.felder.map(feldKarte));
   $("log").replaceChildren(...z.log.slice(-60).reverse().map((l) => el("li", l.text, l.art)));
   if (ansicht === "pixel") pixelZeigen();
-  tippAuffrischen();
+  tippZeigen(null);
 }
 // Beendet den Tag: Die restlichen Stunden vergehen, dann die Nacht. Gibt zurück, was die Pixel-Ansicht zum Abspielen braucht.
 function tagesende() {
