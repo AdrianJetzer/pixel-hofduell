@@ -53,7 +53,7 @@ zurueck.onclick = () => { const ziel = vorige(); if (ziel >= 0) springen(ziel); 
 function vorige() { for (let i = zugNr - 1; i >= 0; i--) if (zuege[i].lesen) return i; return -1; }
 // Spielt die Partie lautlos bis zu einer Stelle nach. Das geht, weil gleiche Züge immer die gleiche Partie ergeben.
 function springen(ziel) {
-  wache++; spielt = false; haelt = wunsch = eilt = false; laeuftSchon = false; z = neuesSpiel(PROTOKOLL.seed); notizen.length = 0;
+  schlussWeg(); wache++; spielt = false; haelt = wunsch = eilt = false; laeuftSchon = false; z = neuesSpiel(PROTOKOLL.seed); notizen.length = 0;
   for (const g of zuege.slice(0, ziel)) { if (g.lesen) { if (g.notiz) notizen.unshift([z.tag, g.notiz]); } else if (g.zeit) { if (g.tagende) tagesende(); } else g.tun(); }
   zugNr = ziel; notizenZeigen(); pixelNeu(); zeigen(); druecken(); anwerfen();
 }
@@ -104,8 +104,10 @@ async function spielen(nr) {
       if (!await lesen(nr, g.was.length + g.text.length)) return; g.tun(); zugNr++; zeigen(); if (!await pause(nr, .7)) return;
     }
   }
-  if (z.ende && nr === wache) { spielt = false; gewaehlt = null; menueZeigen(); gedankeZeigen({ was: "Fertig", warum: z.ende === "pleite" ? `Pleite an Tag ${z.tag}.` : `${z.geld} Fr. nach 100 Tagen, mit ${besitz(z)} Feldern.`, versuch: undefined }); druecken(); }
+  if (z.ende && nr === wache) { spielt = false; gewaehlt = null; menueZeigen(); gedankeZeigen({ was: "Fertig", warum: z.ende === "pleite" ? `Pleite an Tag ${z.tag}.` : `${z.geld} Fr. nach 100 Tagen, mit ${besitz(z)} Feldern.`, versuch: undefined }); druecken(); for (let n = 0; ablauf.length && nr === wache && n < 100; n++) await new Promise((f) => setTimeout(f, 60)); if (nr === wache) schlussZeigen(z, [`${PROTOKOLL.modell} ${z.ende === "pleite" ? "hat kein Geld mehr, um weiterzumachen." : "hat den Hof bis zum Schluss geführt."}`], SCHLUSSWAHL); }
 }
+amEnde = () => {}; // Beim Zuschauen kommt der Dialog erst, wenn die letzte Nacht gezeigt ist.
+const SCHLUSSWAHL = [["Nochmals", () => start.click()]]; // Der Spielserver hängt „Zum Highscore“ an.
 // Oben rechts steht immer die Steuerung: Zurück, Pause, Vor, das Tempo und der Schalter für die Infos.
 const schalter = el("div", undefined, "schalter"); schalter.append(zurueck, start, vor);
 const infoknopf = el("button", "Infos"); infoknopf.title = "Gedanken, Erkenntnisse, Direktzahlung und Verlauf ein- oder ausblenden";

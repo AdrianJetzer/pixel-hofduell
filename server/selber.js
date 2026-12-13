@@ -39,12 +39,12 @@ $("neu").hidden = true; $("nochmal").onclick = () => { location.href = "/"; };
 const bisher = zeigen; zeigen = () => { bisher(); beschriften($("nochmal"), "tag", "Zum Menü", null, { was: z.ende ? "Zurück ins Startmenü." : "Die Partie bleibt gespeichert, du kannst später weiterspielen." }); };
 function fertig(s) {
   try { localStorage.setItem("hof-partie", ""); } catch { /* siehe oben */ }
-  const d = el("div", undefined, "schlusstafel"), b = el("button", "Zum Highscore"), m = el("button", "Zum Menü"), reihe = el("div", undefined, "knoepfe");
-  b.onclick = () => { location.href = `/highscore#${s.id}`; }; m.onclick = () => { location.href = "/"; }; reihe.append(b, m);
-  d.append(el("h2", s.ende === "pleite" ? `Pleite an Tag ${s.tag}` : `Geschafft: ${s.geld} Fr.!`), el("p", `${PARTIE.name}, das ist Platz ${s.platz} im Highscore.`), reihe); document.body.append(d); b.focus();
+  // Erst die letzte Nacht zu Ende zeigen, dann den Dialog.
+  let n = 0; (function warte() { if (ablauf.length && n++ < 40) { setTimeout(warte, 150); return; } schlussZeigen(s, [s.ende === "pleite" && PLEITE, `${PARTIE.name}, das ist Platz ${s.platz} im Highscore.`], [["Zum Highscore", () => { location.href = `/highscore#${s.id}`; }], ["Zum Menü", () => { location.href = "/"; }]]); })();
 }
 document.head.append(Object.assign(el("style"), { textContent: `
   .meldung { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 30; background: #fde0d8; color: #8f2a15; border: 3px solid #8f2a15; padding: 10px 14px; display: flex; gap: 10px; align-items: center; }
-  .schlusstafel { position: fixed; inset: 0; margin: auto; width: min(420px, calc(100vw - 32px)); height: max-content; z-index: 25; background: #f6e3b8; color: #4a2f28; border: 4px solid #33223b; box-shadow: inset 0 0 0 3px #c98d52, 0 0 0 100vmax #1b142499; padding: 20px 24px; text-align: center; } .schlusstafel h2 { margin: 0; } .schlusstafel .knoepfe { display: flex; gap: 10px; justify-content: center; }
 ` }));
+amEnde = () => {}; // Hier meldet der Server das Ende, samt Platz im Highscore.
 pixelNeu(); zeigen();
+if (z.ende) fetch(`/api/partie/${PARTIE.schluessel}`).then((a) => a.json()).then(fertig).catch(() => {});

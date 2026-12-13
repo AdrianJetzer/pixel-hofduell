@@ -71,6 +71,10 @@
   .seite > h2, .gedanke > h2 { padding-bottom: 4px; margin-bottom: 4px !important; border-bottom: 1px solid #e4dece; } .pixel .seite > h2, .pixel .gedanke > h2 { border-color: #dcc08c; } #log { margin-top: 0 !important; } .seite li:first-child { border-top: 0 !important; }
   #log li { padding: 4px 0; border-top: 1px solid #eee9dc; }
   #log .gut { color: #24692f; } #log .schlecht { color: #a5341f; } #log .tag { font-weight: 600; }
+  .schluss { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; background: #1b1424b3; animation: schlussAuf .35s ease-out; } @keyframes schlussAuf { from { opacity: 0; } } @media (prefers-reduced-motion: reduce) { .schluss { animation: none; } }
+  .schluss > div { width: min(480px, 100%); max-height: 100%; overflow: auto; padding: 24px 26px; text-align: center; background: #f6e3b8; color: #4a2f28; border: 4px solid #33223b; box-shadow: inset 0 0 0 3px #c98d52, 8px 8px 0 #1b142466; font: 16px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+  .schluss h2 { margin: 0 0 14px; font-size: min(54px, 12.5vw); line-height: 1; letter-spacing: 1px; white-space: nowrap; color: #d94f4a; text-shadow: 3px 0 #33223b, -3px 0 #33223b, 0 3px #33223b, 0 -3px #33223b, 3px 3px #33223b, -3px 3px #33223b, 3px -3px #33223b, -3px -3px #33223b, 0 7px #33223b; } .schluss.gut h2 { color: #7cc957; }
+  .schluss strong { display: block; font-size: 22px; } .schluss p { margin: 6px 0 0; } .schluss .wahl { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 18px; } .schluss button { background: #e9b872; border: 3px solid #33223b; border-radius: 0; box-shadow: inset 0 2px 0 #f9dca6, inset 0 -3px 0 #c4864a; color: #3d241f; padding: 6px 14px 9px; font-weight: 600; } .schluss button:first-child { background: #6fb24c; box-shadow: inset 0 2px 0 #a6db77, inset 0 -3px 0 #48863a; color: #17300f; } .schluss button:focus-visible { outline: 3px solid #ffe27a; }
   #ende { background: #fff4cf; border: 1px solid #d9b84a; border-radius: 8px; padding: 12px 16px; margin-top: 14px; }
   .unten { margin-top: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .wechsel { display: inline-flex; margin-bottom: 10px; }
@@ -625,6 +629,7 @@ function zeigen() {
   beschriften($("nochmal"), "nochmal", "Nochmals", null, { was: "Beginnt die gleiche Partie von vorne, mit gleichem Wetter und gleichen Preisen. Die jetzige Partie geht verloren." });
   $("warten").setAttribute("aria-disabled", String(!!z.ende || !z.stunden)); $("weiter").setAttribute("aria-disabled", String(!!z.ende));
   $("seed").textContent = `Partie ${z.seed}. ${R.fixkosten ? `Pro Tag kostet der Hof ${R.fixkosten} Fr. ` : ""}In Nächten unter ${R.kalteNacht} °C wächst ohne Gewächshaus nichts, unter ${R.frost.unter} °C gibt es Frostschaden.`;
+  if (!z.ende) schlussZu(); else if (!schlussGemeldet) { schlussGemeldet = true; amEnde(); }
   $("ende").hidden = !z.ende; $("ende").textContent = z.ende === "pleite" ? `Pleite an Tag ${z.tag}.` : `Geschafft! 100 Tage, am Schluss ${z.geld} Fr. in der Kasse.`;
   $("felder").replaceChildren(...z.felder.map(feldKarte));
   $("log").replaceChildren(...z.log.slice(-60).reverse().map((l) => el("li", l.text, l.art)));
@@ -632,6 +637,19 @@ function zeigen() {
   tippZeigen(null);
 }
 // Beendet den Tag: Die restlichen Stunden vergehen, dann die Nacht. Gibt zurück, was die Pixel-Ansicht zum Abspielen braucht.
+// Der Dialog am Schluss: Game Over oder geschafft. wahl: [Beschriftung, Tun] pro Knopf. Der letzte Knopf schliesst nur, so kann man den Hof noch anschauen.
+let schlussGemeldet = false, schlussTafel = null;
+function schlussWeg() { schlussTafel?.remove(); schlussTafel = null; }
+function schlussZu() { schlussGemeldet = false; schlussWeg(); }
+function schlussZeigen({ ende, tag, geld }, zeilen, wahl) {
+  schlussWeg(); const pleite = ende === "pleite", d = schlussTafel = el("div", undefined, pleite ? "schluss" : "schluss gut"), k = el("div"), titel = el("h2", pleite ? "Game Over" : "Geschafft!"), reihe = el("div", undefined, "wahl");
+  k.setAttribute("role", "dialog"); k.setAttribute("aria-modal", "true"); titel.id = "schlusstitel"; k.setAttribute("aria-labelledby", titel.id);
+  for (const [text, tun] of [...wahl, ["Hof ansehen", null]]) { const b = el("button", text); b.onclick = () => { schlussWeg(); tun?.(); }; reihe.append(b); }
+  k.append(titel, el("strong", pleite ? `Pleite an Tag ${tag}.` : `${geld} Fr. nach 100 Tagen`), ...zeilen.filter(Boolean).map((z) => el("p", z)), reihe); d.append(k); document.body.append(d); reihe.firstChild.focus();
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && schlussTafel) { e.stopPropagation(); schlussWeg(); } }, true);
+const PLEITE = "Das Geld reicht nicht mehr, um weiterzumachen. Das Spiel ist zu Ende.";
+let amEnde = () => schlussZeigen(z, [z.ende === "pleite" && PLEITE], [["Nochmals", () => $("nochmal").click()], ["Neue Partie", () => $("neu").click()]]);
 let hofWarLeer = false; // Stand am Abend auf keinem Feld Gemüse? Dann zahlt der Staat nichts, und der Brief sagt das.
 function tagesende() {
   const rahmen = { tag: z.tag, wetter: z.plan[z.tag - 1].echt, regenAb: z.regenAb[z.tag - 1] }, von = R.stunden - z.stunden, frueh = structuredClone(z.felder); vergehen(z, z.stunden);
