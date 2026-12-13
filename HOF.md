@@ -257,6 +257,15 @@ Seed 1, gleiche Partie wie Opus, ohne Notizbuch. Wiederholung: `hof-haiku-low-v2
 | Opus 5.5 (low) | 573 Fr. | 130 Fr. | 5:23 Min. | 2.48 Dollar |
 | Haiku 5.5 (low) | 205 Fr. | 50 Fr. | 6:26 Min. | 0.30 Dollar |
 
+## DeepSeek über einen eigenen Link (13. Dezember 2026)
+
+Die erste Partie, die jemand über die Link-Seite gestartet hat: OpenCode mit einem Modell, das sich selbst als „DeepSeek V4.1 Flash 1017“ vorstellte. Als „Fleissige Ente 15“ im Highscore.
+
+- **Ergebnis:** pleite an Tag 25, nach 1:41 Minuten.
+- **Technik:** Eigener Link, Programmname, Selbstvorstellung, Zeit und Highscore funktionierten mit einem fremden Modell und einem fremden Programm.
+- **Warum pleite:** zwei Felder, Schlauch schon an Tag 3, dann kein Geld mehr als Reserve. Dreimal ging ein Feld Tomaten ein, durch Trockenheit und Läuse. Gegen die Läuse unternahm es nichts, sie sprangen von Feld 1 auf Feld 2, weil auf beiden Tomaten standen.
+- **Selbst erkannt, aber zu spät:** „Nie wieder ohne Reserve dastehen!“ (Tag 24).
+
 ## Wie viel ist möglich? (13. Dezember 2026)
 
 Suchläufe mit rund zwei Millionen Partien, jede Spielweise kennt alle Regeln und wurde laufend verbessert. Das Skript war ein Wegwerf-Werkzeug und liegt nicht im Projekt.
