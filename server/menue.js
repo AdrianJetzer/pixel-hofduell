@@ -41,7 +41,8 @@ const ANSICHTEN = {
     tafel.classList.add("breit");
     tafel.replaceChildren(el("h2", `Bereit für ${MENUE.stand.name}`), block("Dein Link", ort, true),
       mehr("So geht es in Claude Code", block("Einmal im Terminal", `claude mcp add --transport http hof ${ort}`)),
-      mehr("So geht es in OpenCode", block("In opencode.json", JSON.stringify({ mcp: { hof: { type: "remote", url: ort, enabled: true } } }, null, 2))),
+      mehr("So geht es in einer App mit Formular, zum Beispiel OpenChamber", el("p", "Wähl als Art „Remote“ (manchmal „HTTP“), nicht „Local“ oder „stdio“. Ins Feld für die Adresse kommt nur dein Link von oben, sonst nichts.")),
+      mehr("So geht es in OpenCode, wenn du die Datei selbst bearbeitest", block("In opencode.json", JSON.stringify({ mcp: { hof: { type: "remote", url: ort, enabled: true } } }, null, 2))),
       block("Das sagst du deinem Modell", "Spiel mit den Werkzeugen von hof eine ganze Partie, bis sie vorbei ist. Schau dir zuerst mit hof_ansehen alles an. Frag nicht nach und hör nicht vorher auf."),
       stand, schau, zurueckKnopf());
     // Sobald das Modell anfängt, geht es von selbst zum Zuschauen.
