@@ -1,0 +1,19 @@
+{
+  "name": "hof",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bauernhof-Simulation als Prüfstand für KI-Modelle über MCP",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node test/regeln.mjs",
+    "partie": "node versuch/partie.mjs",
+    "zuschauen": "node versuch/zuschauen.mjs laeufe/hof-live/protokoll.json"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  }
+}

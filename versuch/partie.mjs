@@ -8,7 +8,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-const hier = path.dirname(fileURLToPath(import.meta.url)), laeufe = path.join(hier, "../../laeufe");
+const hier = path.dirname(fileURLToPath(import.meta.url)), laeufe = path.join(hier, "../laeufe");
 const [modell, seedText, spieler, ...schalter] = process.argv.slice(2), seed = Number(seedText), effort = schalter.includes("--effort") ? schalter[schalter.indexOf("--effort") + 1] : null;
 const grenze = schalter.includes("--grenze") ? Number(schalter[schalter.indexOf("--grenze") + 1]) : 5; // Kostenbremse in Dollar Gegenwert
 if (!(grenze > 0) || !/^[\w.-]+$/.test(modell ?? "") || !Number.isInteger(seed) || seed < 1 || !/^[\w-]+$/.test(spieler ?? "") || (schalter.includes("--effort") && !["low", "medium", "high", "xhigh", "max"].includes(effort))) { console.error("Aufruf: node partie.mjs <modell> <seed> <spieler> [--effort low|medium|high|xhigh|max] [--grenze <Dollar>] [--nur-vorbereiten]"); process.exit(1); }

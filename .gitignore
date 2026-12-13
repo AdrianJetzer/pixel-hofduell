@@ -1,0 +1,4 @@
+node_modules/
+laeufe/
+.DS_Store
+.env

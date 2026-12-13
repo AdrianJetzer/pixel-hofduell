@@ -1,0 +1,14 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "hof-live",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "versuch/zuschauen.mjs",
+        "laeufe/hof-live/protokoll.json"
+      ],
+      "port": 5190
+    }
+  ]
+}

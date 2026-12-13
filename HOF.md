@@ -3,7 +3,7 @@
 Nächstes Projekt nach dem Aquarium. Dieser Ordner enthält nur Entwürfe, das Projekt bekommt später seinen eigenen Ordner.
 
 - Zuschauen: `hof-zuschauen.html` (eine fest programmierte Strategie spielt Partie 1, noch kein Modell)
-- Partie eines Modells starten: `node entwuerfe/versuch/partie.mjs <modell> <seed> <spieler>`, zum Beispiel `sonnet 3 sonnet`. Notizbuch und Partien liegen in `laeufe/hof-<spieler>/` (nicht im Git). Das Notizbuch von `sonnet` beginnt mit den Partien 3 und 4 von unten, die Partien mit den alten Regeln sind weggelassen.
+- Partie eines Modells starten: `node versuch/partie.mjs <modell> <seed> <spieler>`, zum Beispiel `sonnet 3 sonnet`. Notizbuch und Partien liegen in `laeufe/hof-<spieler>/` (nicht im Git). Das Notizbuch von `sonnet` beginnt mit den Partien 3 und 4 von unten, die Partien mit den alten Regeln sind weggelassen.
 - Spielbarer Entwurf: `hof-spielen.html` (die genauen Zahlen stehen dort in `R`)
   - Oben umschaltbar zwischen Simulator und Pixel Art. Beide zeigen denselben Spielstand, die Pixel-Ansicht verändert ihn nie selbst.
 - Erster Grafikversuch: `bauernhof.html` (überholt)

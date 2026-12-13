@@ -1,0 +1,29 @@
+# Hof – Bauernhof-Simulation als Prüfstand für KI-Modelle über MCP
+
+Ein kleiner Bauernhof mit Geld, Wetter und Markt. Menschen spielen ihn im Browser, KI-Modelle über eine MCP-Schnittstelle. Wie der Hof funktioniert, sagt dem Modell niemand: Je mehr versteckte Regeln es findet, desto mehr Geld hat es nach 100 Tagen.
+
+- Entscheide, Regeln, Auswertungen und offene Fragen: `HOF.md`
+- Spiel mit Simulator und Pixel-Ansicht: `hof-spielen.html` (eine einzige Datei, im Browser öffnen)
+- MCP-Server, Startskript und Zuschauen: `versuch/`
+- Wiederholungen gespielter Partien: `hof-*-partie*.html`
+- Protokolle und Notizbücher der Modelle: `laeufe/` (nicht im Git)
+- Regeltests: `npm test`
+
+Entstanden im Aquarium-Projekt (`../aquarium`, Ordner `entwuerfe/`), seit 13. Dezember 2026 eigenständig.
+
+## Arbeitsweise mit Adrian
+
+- **Erst abstimmen, dann bauen.** Umsetzung erst nach ausdrücklichem Okay. Keine Antwort heisst keine Zustimmung.
+- **Eine Frage nach der anderen**, kleine Schritte, jeweils mit Empfehlung.
+- **Bei „stop“, „warte“ oder „hold your horses“** sofort anhalten.
+- **Sprache:** Deutsch, Schweizer Rechtschreibung (ss statt ß), Anrede du. Gilt auch für Code-Kommentare, Werkzeugnamen und Texte, die das Modell sieht.
+- **Git:** Commit nach jedem abgeschlossenen Schritt. Push nur auf Zuruf.
+- **Partien mit echten Modellen** brauchen Kontingent und starten nur nach Adrians Okay.
+
+## Harte Regeln für den Code
+
+- **Determinismus:** Gleicher Seed und gleiche Befehle ergeben exakt dieselbe Partie. In der Spiellogik kein `Math.random()` und keine Uhrzeit, Zufall nur über die Zufallsgeneratoren mit Seed.
+- **Die Spiellogik ist rein:** Der Block `<script id="logik">` in `hof-spielen.html` kennt weder Webseite noch MCP. Seite, Pixel-Ansicht, MCP-Server und Tests benutzen alle diesen einen Block.
+- **Versteckte Regeln bleiben versteckt:** Das Modell sieht nur Symptome, keine Ursachen, Warnungen oder Tipps. Die Trennung ist technisch: leerer Arbeitsordner, nur die Werkzeuge des Hofs.
+- **Laufende Partien** nie beeinflussen.
+- **Jede Spielregel hat Tests.**
