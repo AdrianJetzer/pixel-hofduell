@@ -102,15 +102,29 @@
   .pixel .ware { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: start; padding: 0 0 7px; gap: 3px 8px; } .pixel .ware .stand, .pixel .ware .verkauf { grid-column: 1 / -1; } .pixel .ware > :not(.stand) { margin: 0 10px; } .pixel .ware .warenkopf .icon { display: none; } .pixel .ware .lager { text-align: right; font-size: 11px; line-height: 1.25; margin-left: 0; } .pixel .verkauf:empty { display: none; } .stand { display: block; width: 100%; image-rendering: pixelated; border-bottom: 3px solid #33223b; } .pixel .messer { display: none; }
   .pixel .wetter { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 5px 9px 7px; align-content: start; line-height: 1.3; } .pixel .gross { gap: 12px; } .pixel .gross .psymbol { width: 46px; margin: 0; } .pixel .gross .grad { font-size: 22px; } .pixel .reihe { gap: 5px; } .pixel .reihe > div { font-size: 12px; padding: 3px 1px; } .pixel .reihe .psymbol { width: 26px; margin: 1px auto; }
   @media (min-width: 900px) {
-    .pixel main { display: grid; grid-template-columns: auto minmax(0, 1fr) clamp(260px, 22vw, 330px); grid-template-rows: auto auto auto 1fr auto; gap: 10px; justify-content: center; }
-    .pixel .wechsel { margin: 0; align-self: stretch; } .pixel .kopf { grid-column: 2 / 4; padding: 5px 14px; gap: 4px 18px; } .pixel .tagesuhr { min-width: 190px; } .pixel .kopf button { padding: 2px 9px 4px; } .pixel #ende { grid-column: 1 / 4; grid-row: 2; margin: 0; }
-    .pixel .haupt { grid-column: 1 / 3; grid-row: 3 / 5; margin: 0; min-width: 0; } .pixel .wetter { grid-column: 3; grid-row: 3; margin: 0; } .pixel .markt { grid-column: 3; grid-row: 4; margin: 0; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 5px; }
-    .pixel #ende[hidden] ~ .haupt, .pixel #ende[hidden] ~ .wetter { margin-top: -10px; } .pixel .ware { padding-bottom: 4px; }
-    .pixel .unten { grid-column: 1 / 4; grid-row: 5; margin: 0; }
-    .pixel .szene { width: min(100%, max(560px, calc((100vh - 100px) * 16 / 9))); }
+    /* --rest: so viel Höhe brauchen die obere Zeile, die Tafeln unten und die Abstände. Den Rest bekommt das Spielfeld. */
+    .pixel main { --rest: 244px; display: grid; grid-template-columns: minmax(0, max(520px, calc((100vh - var(--rest)) * 16 / 9))) minmax(268px, 340px); grid-template-rows: auto auto 1fr; gap: 8px; justify-content: center; align-items: start; }
+    .pixel .oben { grid-column: 1 / 3; container-type: inline-size; display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 8px; } .pixel #ende { grid-column: 1 / 3; margin: 0; padding: 4px 14px; } .pixel .haupt { grid-column: 1; margin: 0; min-width: 0; } .pixel .spalte { grid-column: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; }
+    .pixel .wechsel { margin: 0; display: grid; } .pixel .wechsel button { padding: 2px 10px 4px; } .pixel .kopf { padding: 6px 12px; gap: 4px 14px; flex-wrap: nowrap; } .pixel .kopf strong { white-space: nowrap; } .pixel .tagesuhr { min-width: 0; width: 180px; } .pixel .tagesuhr .klein { white-space: nowrap; font-size: 11px; line-height: 20px; } .pixel .kopf .rechts { display: grid; gap: 4px; margin-left: 0; } .pixel .kopf button { padding: 0 9px 2px; } .pixel .kopf .icon { width: 22px; height: 22px; }
+    .pixel .wetter { margin: 0; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; padding: 4px 8px; overflow: hidden; } .pixel .gross { gap: 8px; } .pixel .gross .psymbol { width: 40px; } .pixel .gross { white-space: nowrap; line-height: 1.2; } .pixel .reihe .psymbol { width: 24px; margin: 0 auto; } .pixel .reihe { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } .pixel .reihe > div { line-height: 1.2; white-space: nowrap; }
+    /* Wird es oben eng, fallen zuerst die entferntesten Tage weg. */
+    @container (max-width: 1215px) { .pixel .reihe > div:nth-child(4) { display: none; } } @container (max-width: 1150px) { .pixel .reihe > div:nth-child(3) { display: none; } } @container (max-width: 1080px) { .pixel .reihe > div:nth-child(2) { display: none; } } @container (max-width: 1010px) { .pixel .wetter { grid-column: 1 / -1; } .pixel .kopf { grid-column: 2 / -1; } .pixel .reihe > div:nth-child(n) { display: block; } }
+    .pixel .markt { margin: 0; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 5px; } .pixel .ware { padding-bottom: 4px; } .stand { height: clamp(36px, calc(33vh - 190px), 90px); object-fit: cover; object-position: 50% 60%; }
+    .pixel .seite { padding: 7px 12px; } .pixel #maschinen { margin: 0; gap: 3px; } .pixel #maschinen h2 { display: none; } .pixel .maschine { gap: 1px; } .pixel .maschine + .maschine { padding-top: 4px; } .pixel .maschine .warenkopf .icon { width: 22px; height: 22px; } .pixel .maschine .wort small { display: inline; margin-left: 8px; } .pixel .maschine button { padding: 0 9px 2px; font-size: 13px; } .pixel .maschine button .icon { width: 20px; height: 20px; }
+    .pixel .rand { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) auto; gap: 8px; margin: 8px 0 0; } .pixel .rand > .seite, .pixel .rand > .unten { height: 108px; overflow: hidden; } .pixel .rand h2 { font-size: 13px; } .pixel #log { max-height: 72px; margin-top: 2px; font-size: 12px; } .pixel #log li { padding: 1px 0; }
+    .pixel #staat { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 14px; align-content: start; } .pixel #staat h2 { grid-column: 1; white-space: nowrap; } .pixel #staat > .klein { grid-column: 2 / 4; text-align: right; font-size: 12px; white-space: nowrap; } .pixel .punkt { gap: 2px 4px; font-size: 12px; grid-template-columns: 14px minmax(0, 1fr); position: relative; } .pixel .punkt b { position: absolute; right: 0; top: 0; } .pixel .punkt small { font-size: 11px; line-height: 1.25; letter-spacing: -.3px; }
+    .pixel .unten { margin: 0; display: grid; gap: 6px; align-content: start; } .pixel .unten #seed { display: none; } .pixel .unten button { padding: 2px 9px 4px; }
+    .pixel .szene { width: 100%; }
+    .pixel .menue { min-width: 278px; } .pixel main:has(#ende:not([hidden])) { --rest: 282px; }
+  }
+  @media (min-width: 900px) and (max-width: 1040px) { .pixel main { --rest: 444px !important; } }
+  /* Mittlere Fenster: die Direktzahlung bekommt unten eine eigene Zeile. */
+  @media (min-width: 900px) and (max-width: 1200px) {
+    .pixel main { --rest: 360px; } .pixel .rand { grid-template-columns: minmax(0, 1fr) auto; } .pixel .rand > #staat { grid-column: 1 / -1; height: 92px; }
   }
   /* Schmales Fenster: zuerst das Spielfeld, dann Wetter und Markt. */
   @media (max-width: 899px) {
+    .pixel .oben { display: contents; } .pixel .spalte { order: 4; display: grid; gap: 8px; } .pixel .spalte .seite { margin: 0; }
     .pixel main { display: flex; flex-direction: column; gap: 8px; padding: 8px 10px; } .pixel .wechsel { margin: 0; align-self: flex-start; } .pixel .kopf { padding: 5px 12px; gap: 4px 18px; } .pixel .kopf button { padding: 2px 8px 4px; }
     .pixel .haupt { display: contents; } .pixel .szene { order: 2; margin: 0; } .pixel .wetter { order: 3; margin: 0; grid-template-columns: auto minmax(0, 1fr); } .pixel .markt { order: 4; margin: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .pixel .rand { order: 5; margin: 0; } .pixel .unten { order: 6; margin: 0; }
     .pixel .ware { grid-template-columns: minmax(0, 1fr); } .pixel .ware .lager { text-align: left; margin-left: 10px; }
@@ -124,6 +138,7 @@
 </head>
 <body>
 <main>
+  <div class="oben">
   <div class="wechsel" role="group" aria-label="Ansicht"><button data-ansicht="sim">Simulator</button><button data-ansicht="pixel">Pixel Art</button></div>
   <div class="kopf">
     <div><div class="klein">Tag</div><strong id="tag"></strong></div>
@@ -131,14 +146,16 @@
     <div class="tagesuhr"><div class="klein" id="zeitrest"></div><strong id="zeit"></strong><span class="uhr" id="uhr" aria-hidden="true"><i></i><b></b></span></div>
     <div class="rechts"><button id="warten"></button><button class="weiter" id="weiter"></button></div>
   </div>
-  <div id="ende" hidden></div>
   <section class="wetter" id="wetter" aria-label="Wetter-App"></section>
+  </div>
+  <div id="ende" hidden></div>
   <section class="markt" id="markt" aria-label="Markt"></section>
   <div class="haupt">
     <div class="felder" id="felder"></div>
     <div class="szene" id="szene" hidden><div class="bildflaeche" id="bildflaeche"><canvas id="leinwand" width="512" height="288" role="img" aria-label="Dein Hof in Pixel Art"></canvas></div><div class="menue" id="menue" hidden></div></div>
     <div class="rand"><section class="seite" id="maschinen" aria-label="Maschinen"></section><section class="seite" id="staat" aria-label="Direktzahlung vom Staat"></section><aside class="seite"><h2>Was passiert ist</h2><ul id="log" aria-live="polite"></ul></aside></div>
   </div>
+  <div class="spalte" id="spalte" hidden></div>
   <div class="unten"><button id="neu"></button><button id="nochmal"></button><span class="klein" id="seed"></span></div>
 </main>
 
@@ -508,7 +525,7 @@ function marktTafel() {
 }
 const BILD = { traktor: ["hacke", "traktor"], bewaesserung: ["giessen", "schlauch", "sprinkler"] };
 function maschinenTafel() {
-  const std = (n) => n ? `${n} Std. pro Feld` : "kostet keine Zeit", dauer = (n) => n ? `${n} Std.` : "keine Zeit", teil = (art, zeit, mehr) => {
+  const std = (n) => n ? `${n} Std.` : "kostet keine Zeit", dauer = (n) => n ? `${n} Std.` : "keine Zeit", teil = (art, zeit, mehr) => {
     const jetzt = R[art][z[art]], naechste = R[art][z[art] + 1], d = el("div", undefined, "maschine"), kopf = el("div", undefined, "warenkopf"); kopf.innerHTML = icon(BILD[art][z[art]]);
     const w = el("span", jetzt.name, "wort"); w.append(el("small", zeit(jetzt))); kopf.append(w); d.append(kopf);
     if (naechste) d.append(knopf({ icon: BILD[art][z[art] + 1], text: `${naechste.name} kaufen`, geld: naechste.preis, tun: () => maschineKaufen(z, art), ...mehr(jetzt, naechste) }));
@@ -519,23 +536,23 @@ function maschinenTafel() {
 function staatTafel() {
   const ok = staatErfuellt(z), tage = tageBisStaat(z), leer = Math.max(0, ...z.felder.map((f) => f.leer)), soll = R.staat.leereNaechte;
   const wie = { Vielfalt: "alle drei Sorten wachsen", Natur: "kein Pestizid seit dem letzten Besuch", Ruhe: leer >= soll ? `ein Feld lag ${soll} Nächte leer` : `ein Feld liegt leer, ${leer} von ${soll} Nächten` };
-  $("staat").replaceChildren(el("h2", "Direktzahlung"), el("div", z.ende ? "Die Partie ist vorbei" : `Nächster Besuch: ${tage ? `in ${tage} ${tage === 1 ? "Tag" : "Tagen"}` : "heute Abend"}. Stand jetzt:`, "klein"), ...Object.entries(R.staat.betrag).map(([n, b]) => {
+  $("staat").replaceChildren(el("h2", "Direktzahlung"), el("div", z.ende ? "Die Partie ist vorbei" : `Nächster Besuch: ${tage ? `in ${tage} ${tage === 1 ? "Tag" : "Tagen"}` : "heute Abend"}`, "klein"), ...Object.entries(R.staat.betrag).map(([n, b]) => {
     const d = el("div", undefined, "punkt" + (ok[n] ? " ok" : "")), w = el("span", n); w.append(el("small", wie[n])); d.append(el("i", ok[n] ? "✓" : "✗"), w, el("b", `${b} Fr.`)); return d;
   }));
 }
+function bodenMuede(f) { const m = Object.entries(f.muede).filter(([, n]) => n > 0); return m.length ? "Boden müde: " + m.map(([n, p]) => `${n} −${p} %`).join(", ") : null; }
 function feldKarte(f, i) {
   const k = el("section", undefined, "karte"), tun = el("div", undefined, "tun");
   if (!f.gekauft) { k.classList.add("fremd"); tun.append(knopf({ icon: "feld", text: "Feld kaufen", geld: naechsterPreis(z), tun: () => feldKaufen(z, i), was: "Das Feld gehört dann dir und du kannst sofort säen. Jedes weitere Feld kostet mehr." })); k.append(el("h2", `Feld ${i + 1}`), el("div", "Gehört dir noch nicht", "klein"), tun); return k; }
   k.append(el("h2", `Feld ${i + 1}: ${f.sorte ?? "leer"}`));
   if (f.gewaechshaus) k.append(el("div", "Mit Gewächshaus", "klein"));
-  const muede = Object.entries(f.muede).filter(([, m]) => m > 0);
-  if (muede.length) k.append(el("div", "Boden müde: " + muede.map(([n, m]) => `${n} −${m} %`).join(", "), "muede"));
+  const muede = ansicht !== "pixel" && bodenMuede(f); if (muede) k.append(el("div", muede, "muede"));
   const wasser = Math.round(f.wasser); k.append(balken("Wasser", wasser, wasser, wasser < 20 ? "#c4452d" : "#3b82b8"));
   if (f.sorte) {
     const s = R.sorten[f.sorte];
     k.append(...gesundheitsBalken(f));
     k.append(balken("Reife", f.alter / s.tage * 100, reif(f) ? "reif" : `${f.alter}/${s.tage}`, "#c9962b"));
-    // In der Pixel-Ansicht stehen Warnungen und Regenhinweis hinter dem Ausrufezeichen über dem Feld.
+    // In der Pixel-Ansicht stehen Warnungen, Regenhinweis und müder Boden hinter dem Ausrufezeichen über dem Feld.
     if (ansicht !== "pixel") k.append(...warnungen(z, f).map((w) => el("div", w, "warnung")));
     if (reif(f)) tun.append(knopf({ icon: "ernten", text: "Ernten", a: aufwand(z, "ernten"), tun: () => ernten(z, i), was: "Bringt die Ware ins Lager. Geld gibt es erst, wenn du sie auf dem Markt verkaufst.", infos: [["Ertrag", `${kisten(f)} Kisten`], ["Haltbar", tageText(s.haltbar)]] }));
   } else for (const [n, s] of Object.entries(R.sorten)) tun.append(knopf({ icon: n, text: `${n} säen`, a: aufwand(z, "saeen", n), tun: () => saeen(z, i, n), was: f.muede[n] ? `Der Boden ist müde von ${n}, der Ertrag ist kleiner. Eine andere Sorte erholt ihn.` : "Säen, giessen, wachsen lassen, ernten und dann verkaufen.", infos: [["Wächst", tageText(s.tage)], ["Ertrag, wenn gesund", `${kisten(f, n, 100)} Kisten`], ["Wert beim heutigen Preis", `${Math.floor(verkaufswert(z, n, kisten(f, n, 100), false))} Fr.`], ["Durst", s.durst < 1 ? "wenig" : s.durst > 1 ? "viel" : "mittel"], ["Haltbar im Lager", tageText(s.haltbar)]] }));
@@ -858,8 +875,8 @@ function gewaechshausMalen(p) {
   for (let x = 0; x <= p.w + 3; x += 19) { const s = Math.min(x, p.w + 3); r(g, "#f4ffff", p.x - 2 + s, oben, 1, p.h + 11); } r(g, "#5f7f8a", p.x - 3, p.y + p.h, p.w + 6, 1); r(g, "#b9d3d9", p.x - 3, p.y + p.h - 2, p.w + 6, 2);
 }
 function blase(x, y, t, malen) { y += Math.floor(t * 2.5) % 2; r(g, DUNKEL, x, y, 13, 13); r(g, "#fffaf0", x + 1, y + 1, 11, 11); r(g, DUNKEL, x + 5, y + 13, 3, 2); r(g, "#fffaf0", x + 6, y + 12, 1, 2); malen(x + 1, y + 1); }
-// Alles, was hinter dem Ausrufezeichen steht. Rot: etwas tun. Blau: nur der Hinweis, dass Regen kommt.
-const feldHinweise = (f) => [...warnungen(z, f), regenhinweis(z, f)].filter(Boolean);
+// Alles, was hinter dem Ausrufezeichen steht. Rot: etwas tun. Blau: Regen kommt. Braun: nur müder Boden.
+const feldHinweise = (f) => [...warnungen(z, f), regenhinweis(z, f), bodenMuede(f)].filter(Boolean);
 const warnX = (p, f) => p.x + p.w - (reif(f) ? 31 : 16); // links neben dem Zeichen für reif
 function feldMalen(i, f, wasser, t, still) {
   const p = PLOTS[i];
@@ -881,9 +898,9 @@ function feldMalen(i, f, wasser, t, still) {
   r(g, DUNKEL, p.x + 7, y - 1, 46, 6); r(g, "#5d4a58", p.x + 8, y, 44, 4); r(g, wasser < 20 ? "#e2563c" : "#4aa8e0", p.x + 8, y, Math.round(wasser * .44), 4); r(g, "#ffffff55", p.x + 8, y, Math.round(wasser * .44), 1);
   r(g, "#4aa8e0", p.x + 2, y - 1, 1, 1); r(g, "#4aa8e0", p.x + 1, y, 3, 1); r(g, "#4aa8e0", p.x, y + 1, 5, 3); r(g, "#4aa8e0", p.x + 1, y + 4, 3, 1); r(g, "#d6f4ff", p.x + 1, y + 1, 1, 2);
   if (f.sorte) { const x = p.x + 57; r(g, "#e2453c", x, y, 2, 2); r(g, "#e2453c", x + 3, y, 2, 2); r(g, "#e2453c", x, y + 1, 5, 2); r(g, "#e2453c", x + 1, y + 3, 3, 1); r(g, "#e2453c", x + 2, y + 4, 1, 1); r(g, DUNKEL, x + 6, y - 1, 47, 6); r(g, "#5d4a58", x + 7, y, 45, 4); let a = x + 7; for (const [n, farbe] of [[f.gesundheit, "#66b84f"], ...Object.entries(URSACHEN).map(([u, [, c]]) => [f.schaeden[u], c])]) { const b = Math.round(n * .45); if (b > 0) { r(g, farbe, a, y, b, 4); a += b; } } r(g, "#ffffff55", x + 7, y, Math.round(f.gesundheit * .45), 1); }
-  if (still || !f.sorte) return;
+  if (still) return;
   if (reif(f)) { const farbe = { Salat: "#86c84b", Kartoffeln: "#d19c58", Tomaten: "#dd3c38" }[f.sorte]; blase(p.x + p.w - 16, p.y - 15, t, (a, b) => { scheibe(g, farbe, a + 5, b + 6, 3); r(g, "#ffffff", a + 3, b + 4, 2, 1); r(g, "#2f6f35", a + 4, b + 1, 3, 2); }); for (let n = 0; n < 5; n++) if (Math.sin(t * 3 + n * 2) > .6) { const x = p.x + 8 + (n * 41) % 96, y = p.y + 4 + (n * 23) % 44; r(g, "#fff6c0", x, y - 1, 1, 3); r(g, "#fff6c0", x - 1, y, 3, 1); } }
-  const hinweise = feldHinweise(f); if (hinweise.length) { const farbe = warnungen(z, f).length ? "#d8352c" : "#2f62c9"; blase(warnX(p, f), p.y - 15, t + .2, (a, b) => { r(g, farbe, a + 4, b + 2, 3, 5); r(g, farbe, a + 4, b + 8, 3, 2); }); }
+  const hinweise = feldHinweise(f); if (hinweise.length) { const farbe = warnungen(z, f).length ? "#d8352c" : regenhinweis(z, f) ? "#2f62c9" : "#8a5a3e"; blase(warnX(p, f), p.y - 15, t + .2, (a, b) => { r(g, farbe, a + 4, b + 2, 3, 5); r(g, farbe, a + 4, b + 8, 3, 2); }); }
 }
 const WARENFARBE = { Salat: ["#86c84b", "#c8ec7c"], Kartoffeln: ["#c98f4d", "#f3cf94"], Tomaten: ["#dd3c38", "#ff9377"] };
 function kistenMalen() {
@@ -1012,6 +1029,9 @@ pixelZeit = (schritte) => { if (brief?.gelesen) { brief = null; briefknopf.hidde
 pixelNeu = () => { postWeg(); ablauf = []; auftraege = []; wirkung = []; gewaehlt = null; logStand = z.log.length; };
 function ansichtSetzen(a) {
   ansicht = a; document.body.classList.toggle("pixel", a === "pixel"); $("szene").hidden = a !== "pixel"; $("felder").hidden = a === "pixel";
+  // In der Pixel-Ansicht stehen Markt und Maschinen rechts neben dem Feld, die Knöpfe für eine neue Partie bei den Tafeln unten.
+  const px = a === "pixel", rand = document.querySelector(".rand"); $("spalte").hidden = !px;
+  if (px) { $("spalte").append($("markt"), $("maschinen")); rand.append(document.querySelector(".unten")); } else { $("ende").after($("markt")); rand.prepend($("maschinen")); $("spalte").after(document.querySelector(".unten")); }
   for (const b of document.querySelectorAll("[data-ansicht]")) b.setAttribute("aria-pressed", String(b.dataset.ansicht === a));
   postWeg(); ablauf = []; logStand = z.log.length; zeigen(); if (a === "pixel" && !laeuft) { laeuft = true; vorherT = performance.now(); requestAnimationFrame(runde); }
   try { localStorage.setItem("hof-ansicht", a); } catch { /* ohne Speicher startet immer der Simulator */ }
