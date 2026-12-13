@@ -4,7 +4,7 @@ z = neuesSpiel(1); z.geld = 999; for (let i = 0; i < 6; i++) feldKaufen(z, i); z
 z.lager = [{ sorte: "Salat", kisten: 14, haltbar: 3 }, { sorte: "Tomaten", kisten: 18, haltbar: 5 }]; z.scheuche = { feld: 3, seit: 38 };
 ansichtSetzen("pixel"); document.body.classList.add("startmenue");
 // Ab und zu kommen die Krähen oder der Postbote vorbei.
-if (!ruhig) { let n = 0; setInterval(() => { if (document.hidden) return; n++; if (n % 3 === 0) { postKommt("Direktzahlung vom Staat: Vielfalt 30 Fr., Natur 10 Fr., Ruhe 40 Fr."); setTimeout(() => { brief = null; briefknopf.hidden = true; }, 9000); } else { z.felder[2].sorte = "Salat"; if (z.felder[1].kraehen) { z.felder[1].kraehen = 0; sagen(z, "Krähen ziehen von Feld 2 weiter"); } else { z.felder[1].kraehen = 2; sagen(z, "Krähen landen auf Feld 2"); } z.felder[2].sorte = "Kartoffeln"; ereignisse(); } }, 9000); }
+if (!ruhig) { let n = 0; setInterval(() => { if (document.hidden) return; n++; if (n % 3 === 0) { postKommt("Direktzahlung vom Staat: Vielfalt 30 Fr., Bio 10 Fr., Ruhe 40 Fr."); setTimeout(() => { brief = null; briefknopf.hidden = true; }, 9000); } else { z.felder[2].sorte = "Salat"; if (z.felder[1].kraehen) { z.felder[1].kraehen = 0; sagen(z, "Krähen ziehen von Feld 2 weiter"); } else { z.felder[1].kraehen = 2; sagen(z, "Krähen landen auf Feld 2"); } z.felder[2].sorte = "Kartoffeln"; ereignisse(); } }, 9000); }
 
 const tafel = el("section", undefined, "tafel"); document.body.append(tafel);
 // Die Seiten des Menüs wechseln ohne Neuladen, damit die Musik nicht aussetzt. Nur Spielen und Zuschauen laden eine neue Seite.

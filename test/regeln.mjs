@@ -24,7 +24,7 @@ for(const b of [10,20,36,62]){const z=bau(['Tomaten']);z.plan.forEach(p=>{p.echt
 {const ruhig=z=>z.plan.forEach(p=>{p.echt={typ:'bewölkt',max:20,min:12,mm:0}});const lauf=(z,n,je)=>{for(let i=0;i<n;i++){z.felder.forEach(f=>{f.wasser=90;if(f.sorte)f.alter=1});je?.(z);nacht(z)}};const briefe=z=>z.log.filter(l=>/^Direkt/.test(l.text)).map(l=>l.text.match(/\d+/g).join());
 const neu=s=>{const z=bau(s);ruhig(z);return z};
 let z=neu(['Salat','Kartoffeln','Tomaten']);S.feldKaufen(z,3);const g=z.geld;lauf(z,19);ok('vor Tag 20 kein Brief',!briefe(z).length&&z.geld===g&&z.tag===20);lauf(z,1);ok('Tag 20: alles erfüllt, 80 Fr.: '+briefe(z),briefe(z).join()==='30,10,40'&&z.geld===g+80);
-lauf(z,1,z=>S.spritzen(z,0));lauf(z,19);ok('Pestizid streicht Natur: '+briefe(z)[1],briefe(z)[1]==='30,0,40');lauf(z,20);ok('danach zählt Natur wieder: '+briefe(z)[2],briefe(z)[2]==='30,10,40');
+lauf(z,1,z=>S.spritzen(z,0));lauf(z,19);ok('Pestizid streicht Bio: '+briefe(z)[1],briefe(z)[1]==='30,0,40');lauf(z,20);ok('danach zählt Bio wieder: '+briefe(z)[2],briefe(z)[2]==='30,10,40');
 z=neu(['Salat','Salat']);lauf(z,20);ok('eine Sorte, kein leeres Feld: '+briefe(z),briefe(z)[0]==='0,10,0');
 for(const [n,soll] of [[9,'0'],[10,'40']]){z=neu(['Salat']);S.feldKaufen(z,1);lauf(z,n);S.saeen(z,1,'Salat');lauf(z,20-n);ok(`${n} Nächte leer → Ruhe ${soll}`,briefe(z)[0].split(',')[2]===soll)}
 z=neu(['Salat']);S.feldKaufen(z,1);lauf(z,20);S.saeen(z,1,'Salat');lauf(z,20);ok('Ruhe zählt nur seit dem letzten Besuch: '+briefe(z),briefe(z)[1]==='0,10,0');

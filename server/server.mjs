@@ -48,7 +48,9 @@ function neuePartie({ art, name, modell }) {
 // Die Zeit läuft vom ersten Zug bis zum Ende der Partie.
 const anfangen = (p) => { if (!p.start) { p.start = Date.now(); speichern(p); } };
 const womit = (p) => p.art === "mensch" ? "Mensch" : [p.modell, p.harness].filter(Boolean).join(" · ") || "Modell";
-const spielbar = (p) => p.regeln === REGELN;
+// Frühere Stände, bei denen sich nur Wörter geändert haben. Die Partien lassen sich genau gleich nachspielen und zählen weiter.
+const GLEICHE_REGELN = ["9d5255db067b"]; // hiess noch „Natur“ statt „Bio“
+const spielbar = (p) => p.regeln === REGELN || GLEICHE_REGELN.includes(p.regeln);
 function highscore() {
   return [...nachId.values()].filter((p) => p.protokoll.ende && spielbar(p)).map((p) => ({ id: p.id, name: p.name, art: p.art, womit: womit(p), selbstGesagt: !!p.selbstGesagt, geld: p.protokoll.ende === "pleite" ? 0 : p.protokoll.geld, ende: p.protokoll.ende, tag: p.protokoll.tag, dauer: p.schluss - p.start, schluss: p.schluss }))
     .sort((a, b) => b.geld - a.geld || b.tag - a.tag || a.dauer - b.dauer);

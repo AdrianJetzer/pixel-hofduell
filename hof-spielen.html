@@ -194,8 +194,8 @@ const R = {
   kaefer: { geld: 5, std: 1, frisst: 35, naechte: 10 },
   raeumen: 3,
   // Direktzahlung vom Staat: Alle paar Tage kommt am Abend jemand vorbei und zahlt für jede erfüllte Bedingung einzeln, in Fr.
-  // Vielfalt: alle Sorten wachsen gerade. Natur: kein Pestizid seit dem letzten Besuch. Ruhe: ein Feld lag seither lange genug leer.
-  staat: { abstand: 20, leereNaechte: 10, betrag: { Vielfalt: 30, Natur: 10, Ruhe: 40 } },
+  // Vielfalt: alle Sorten wachsen gerade. Bio: kein Pestizid seit dem letzten Besuch. Ruhe: ein Feld lag seither lange genug leer.
+  staat: { abstand: 20, leereNaechte: 10, betrag: { Vielfalt: 30, Bio: 10, Ruhe: 40 } },
   // sonne: wie stark das Wetter den Boden austrocknet. temp: Abweichung vom Mittel in Grad.
   wetter: {
     "sonnig": { chance: 0.34, sonne: 1, temp: 3, mm: [0, 0] },
@@ -406,7 +406,7 @@ function laeuseNacht(z) {
 // Was der Staat gerade bezahlen würde. Auf einem Hof, auf dem nichts wächst, gibt es nie etwas.
 function staatErfuellt(z) {
   const da = z.felder.filter((f) => f.sorte), lebt = da.length > 0;
-  return { Vielfalt: Object.keys(R.sorten).every((n) => da.some((f) => f.sorte === n)), Natur: lebt && !z.gespritzt, Ruhe: lebt && z.felder.some((f) => f.leer >= R.staat.leereNaechte) };
+  return { Vielfalt: Object.keys(R.sorten).every((n) => da.some((f) => f.sorte === n)), Bio: lebt && !z.gespritzt, Ruhe: lebt && z.felder.some((f) => f.leer >= R.staat.leereNaechte) };
 }
 const tageBisStaat = (z) => (R.staat.abstand - z.tag % R.staat.abstand) % R.staat.abstand; // 0: heute Abend
 function staatKommt(z) {
@@ -568,7 +568,7 @@ function maschinenTafel() {
 function staatTafel() {
   const ok = staatErfuellt(z), tage = tageBisStaat(z), leer = Math.max(0, ...z.felder.map((f) => f.leer)), soll = R.staat.leereNaechte, lebt = z.felder.some((f) => f.sorte);
   // Ist die Ruhe geschafft, zählt nichts mehr weiter. Das muss dastehen, sonst sieht es aus, als bliebe der Zähler stecken.
-  const wie = { Vielfalt: "alle drei Sorten wachsen", Natur: lebt ? "kein Pestizid seit dem letzten Besuch" : "säe zuerst etwas, egal welches Gemüse", Ruhe: leer >= soll ? (lebt ? `geschafft, ${soll} Nächte leer` : `${soll} Nächte geschafft, säe jetzt ein Gemüse`) : `ein Feld liegt leer, ${leer} von ${soll} Nächten` };
+  const wie = { Vielfalt: "alle drei Sorten wachsen", Bio: lebt ? "kein Pestizid seit dem letzten Besuch" : "säe zuerst etwas, egal welches Gemüse", Ruhe: leer >= soll ? (lebt ? `geschafft, ${soll} Nächte leer` : `${soll} Nächte geschafft, säe jetzt ein Gemüse`) : `ein Feld liegt leer, ${leer} von ${soll} Nächten` };
   $("staat").replaceChildren(el("h2", "Direktzahlung"), el("div", z.ende ? "Die Partie ist vorbei" : `Nächster Besuch: ${tage ? `in ${tage} ${tage === 1 ? "Tag" : "Tagen"}` : "heute Abend"}`, "klein"), ...Object.entries(R.staat.betrag).map(([n, b]) => {
     const d = el("div", undefined, "punkt" + (ok[n] ? " ok" : "")), w = el("span", n); w.append(el("small", wie[n])); d.append(el("i", ok[n] ? "✓" : "✗"), w, el("b", `${b} Fr.`)); return d;
   }));
@@ -594,7 +594,7 @@ function feldKarte(f, i) {
   const regen = ansicht !== "pixel" && regenhinweis(z, f); if (regen) tun.append(el("div", regen, "hinweis"));
   tun.append(knopf({ icon: "giessen", text: "Giessen", a: aufwand(z, "giessen"), tun: () => giessen(z, i), aus: f.wasser >= 100 && "Der Boden ist schon ganz nass.", was: "Gibt dem Feld Wasser. Regnet es am gleichen Tag noch, kann es überwässert werden.", infos: [["Wasser", `${wasser} → ${Math.round(Math.min(100, f.wasser + R.giessen.wasser))}`]] }));
   if (f.laeuse) {
-    tun.append(knopf({ icon: "spritzen", text: "Pestizid", a: aufwand(z, "spritzen"), tun: () => spritzen(z, i), was: "Tötet alle Läuse sofort, aber auch die Marienkäfer. Der Staat zahlt beim nächsten Besuch nichts für Natur.", infos: [["Läuse", `${f.laeuse} % → 0 %`], ["Ware bringt", `${R.pestizid.abschlag} % weniger`]] }));
+    tun.append(knopf({ icon: "spritzen", text: "Pestizid", a: aufwand(z, "spritzen"), tun: () => spritzen(z, i), was: "Tötet alle Läuse sofort, aber auch die Marienkäfer. Der Staat zahlt beim nächsten Besuch nichts für Bio.", infos: [["Läuse", `${f.laeuse} % → 0 %`], ["Ware bringt", `${R.pestizid.abschlag} % weniger`]] }));
     tun.append(knopf({ icon: "raeumen", text: "Feld räumen", a: aufwand(z, "raeumen"), tun: () => feldRaeumen(z, i), was: `Reisst alle Pflanzen aus. Die Läuse sind weg, aber auch deine ${f.sorte}.` }));
   }
   if (f.sorte && !f.kaefer) tun.append(knopf({ icon: "kaefer", text: "Marienkäfer", a: aufwand(z, "kaefer"), tun: () => kaeferAussetzen(z, i), was: "Fressen jede Nacht Läuse und schützen das Feld vor neuen. Gegen einen starken Befall kommen sie nicht mehr an.", infos: [["Bleiben", naechte(R.kaefer.naechte)], ...(f.laeuse ? [["Läuse jetzt", `${f.laeuse} %`]] : [])] }));

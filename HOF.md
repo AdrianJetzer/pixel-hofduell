@@ -22,7 +22,7 @@ Nächstes Projekt nach dem Aquarium. Hiess bis zum 13. Dezember 2026 „Hof“. 
 - **Markt und Lager (Schicht 2):** Geerntet wird in Kisten ins Lager, 10 pro gesundem Feld, und von dort verkauft. Die Nachfrage schwankt von selbst zwischen 60 und 140 %. Jede verkaufte Kiste drückt den Preis ihrer Sorte um 1,5 Prozentpunkte, jede Nacht erholt er sich um 6. Im Lager hält Salat 3 Tage, Tomaten 7, Kartoffeln 30.
 - **Direktzahlungen vom Staat (Schicht 5, 13. Dezember 2026):** Alle 20 Tage (20, 40, 60, 80, 100) kommt am Abend jemand vorbei und zahlt für jede erfüllte Bedingung einzeln. Die Idee: Je mehr Regeln ein Modell findet, desto höher das Ergebnis.
   - **Vielfalt, 30 Fr.:** Alle drei Sorten wachsen an diesem Abend.
-  - **Natur, 10 Fr.:** Kein Pestizid seit dem letzten Besuch. Zahlt wenig, weil man es fast geschenkt bekommt.
+  - **Bio, 10 Fr. (hiess bis zum 13. Dezember 2026 „Natur“, so steht es noch in den älteren Auswertungen):** Kein Pestizid seit dem letzten Besuch. Zahlt wenig, weil man es fast geschenkt bekommt.
   - **Ruhe, 40 Fr.:** Ein eigenes Feld lag seit dem letzten Besuch mindestens 10 Nächte am Stück leer. Zahlt viel, weil es eine halbe Ernte kostet.
   - Wächst auf dem Hof nichts, gibt es nichts. Das Modell liest nur den Brief, zum Beispiel „Direktzahlung vom Staat: Vielfalt 0 Fr., Natur 10 Fr., Ruhe 0 Fr.“, aber weder die Bedingungen noch den nächsten Termin. Menschen sehen beides auf der Seite.
   - Mitte aus 200 Testpartien: Pestizid 483 Fr., nur Natur 665, mit Vielfalt 699, mit Ruhe 766, alle drei 769. Vielfalt bringt zusätzlich zu Ruhe also kaum mehr, weil mein Testspieler sie dann oft schon zufällig erfüllt. Die Höchstsumme von 400 Fr. erreicht er bei Weitem nicht.
