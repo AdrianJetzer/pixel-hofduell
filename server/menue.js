@@ -17,6 +17,9 @@ function feldEingabe(name, hinweis, wert, laenge) { const l = el("label", undefi
 // Ein Formular: Eingaben, Startknopf und Platz für eine Fehlermeldung.
 function formular(teile, text, tun) { const f = el("form"), b = taste("feld", text, null, "wichtig"), fehler = el("p", undefined, "fehler"); b.type = "submit"; f.append(...teile, b, fehler); f.onsubmit = async (e) => { e.preventDefault(); b.disabled = true; fehler.textContent = ""; try { await tun(); } catch { fehler.textContent = "Das hat nicht geklappt. Läuft der Server noch?"; b.disabled = false; } }; return f; }
 
+// Steht vor dem Erstellen und beim fertigen Link, weil man es leicht vergisst.
+const nurEinePartie = () => { const d = el("div", undefined, "hinweisbox"); d.append(el("strong", "Ein Link gilt nur für genau eine Partie."), el("p", "Willst du danach nochmals spielen, lösche den MCP-Server „hof“ in deinem Programm, erstelle hier einen neuen Link und trage ihn neu ein.")); return d; };
+
 const ANSICHTEN = {
   async start() {
     const reihe = el("div", undefined, "tasten"), alt = gemerktes("hof-partie"); let weiter = null;
@@ -31,7 +34,7 @@ const ANSICHTEN = {
   },
   modell() {
     const [l, i] = feldEingabe("Nickname (freiwillig)", "Sonst gibt es einen lustigen", gemerktes("hof-modellname"), 24), [m, j] = feldEingabe("Welches Modell spielt? (freiwillig)", "Leer lassen: Es sagt es selbst", "", 32);
-    tafel.replaceChildren(el("h2", "Mit deinem Modell spielen"), el("p", "Du bekommst einen eigenen Link für eine einzige Partie. Den trägst du in deinem Programm ein, und dein Modell spielt los. Du schaust live zu."),
+    tafel.replaceChildren(el("h2", "Mit deinem Modell spielen"), el("p", "Du bekommst einen eigenen Link. Den trägst du in deinem Programm ein, und dein Modell spielt los. Du schaust live zu."), nurEinePartie(),
       formular([l, m], "Link erstellen", async () => { merke("hof-modellname", i.value.trim()); const p = await holen("/api/partie", { art: "modell", name: i.value, modell: j.value }); gehe(`/partie/${p.schluessel}/`); }), zurueckKnopf()); i.focus();
   },
   link() {
@@ -45,12 +48,12 @@ const ANSICHTEN = {
     };
     const anleitungen = el("div", undefined, "anleitungen");
     anleitungen.append(
-      anleitung("Tomaten", "Claude Code", ["Öffne das Terminal in einem leeren Ordner und füge das ein:", block("Befehl", `claude mcp add --transport http hof ${ort}`)], ["Starte Claude Code im gleichen Ordner mit diesem Befehl. Fragt es nach den Werkzeugen von hof, erlaube sie gleich dauerhaft.", block("Befehl", "claude")], satz()),
+      anleitung("Tomaten", "Claude Code", ["Nur wenn du schon einmal gespielt hast: Entferne zuerst den alten Eintrag.", block("Befehl", "claude mcp remove hof")], ["Öffne das Terminal in einem leeren Ordner und füge das ein:", block("Befehl", `claude mcp add --transport http hof ${ort}`)], ["Starte Claude Code im gleichen Ordner mit diesem Befehl. Fragt es nach den Werkzeugen von hof, erlaube sie gleich dauerhaft.", block("Befehl", "claude")], satz()),
       anleitung("Kartoffeln", "OpenCode", ["Lege in einem leeren Ordner eine Datei mit dem Namen opencode.json an und füge das ein:", block("Inhalt der Datei", `{ "mcp": { "hof": {\n  "type": "remote",\n  "url": "${ort}",\n  "enabled": true\n} } }`)], ["Starte OpenCode im gleichen Ordner.", block("Befehl", "opencode")], satz()),
       anleitung("Salat", "OpenChamber", ["Öffne die Einstellungen für MCP und füge einen neuen Server mit dem Namen hof hinzu."], ["Wähl als Art „Remote“, nicht „Local“."], ["Das kommt ins Feld für die Adresse:", block("Link", ort)], ["Speichere und klick auf „Connect“."], satz()),
       anleitung("traktor", "einem anderen Programm", ["Füge einen neuen MCP-Server hinzu. Die Art heisst je nach Programm „HTTP“, „Streamable HTTP“ oder „Remote“. Das ist die Adresse:", block("Link", ort)], satz()));
     tafel.classList.add("breit");
-    tafel.replaceChildren(el("h2", `Bereit für ${MENUE.stand.name}`), stand, schau, el("p", "Womit spielt dein Modell?"), anleitungen, zurueckKnopf());
+    tafel.replaceChildren(el("h2", `Bereit für ${MENUE.stand.name}`), stand, schau, el("p", "Womit spielt dein Modell?"), anleitungen, nurEinePartie(), zurueckKnopf());
     // Sobald das Modell anfängt, geht es von selbst zum Zuschauen.
     let wartete = !MENUE.stand.start; const zeigeStand = (s) => { schau.hidden = !s.start; anleitungen.hidden = anleitungen.previousSibling.hidden = !!s.ende; stand.classList.toggle("da", !!s.start); stand.textContent = !s.start ? "Noch niemand da. Ich warte auf dein Modell …" : s.ende ? `Fertig: ${s.geld} Fr., Platz ${s.platz} im Highscore.` : `${s.name} spielt gerade, Tag ${s.tag}.`; };
     zeigeStand(MENUE.stand);
@@ -79,6 +82,7 @@ document.head.append(Object.assign(el("style"), { textContent: `
   .anleitungen { display: grid; gap: 8px; } .anleitung { border: 3px solid #33223b; background: #fbeed0; } .anleitung summary { display: flex; align-items: center; gap: 12px; padding: 7px 12px 9px; font-size: 16px; font-weight: 600; cursor: pointer; list-style: none; background: #e9b872; box-shadow: inset 0 2px 0 #f9dca6, inset 0 -3px 0 #c4864a; } .anleitung summary::-webkit-details-marker { display: none; } .anleitung summary::after { content: "▸"; margin-left: auto; } .anleitung[open] summary::after { content: "▾"; } .anleitung summary:hover { background: #f5cb8b; } .anleitung summary:focus-visible { outline: 3px solid #ffe27a; } .anleitung summary .icon { width: 26px; height: 26px; }
   .anleitung ol { margin: 0; padding: 12px 16px 14px 40px; display: grid; gap: 12px; } .anleitung li { padding-left: 4px; } .anleitung li::marker { font-weight: 700; color: #a3402f; } .anleitung li > * + * { margin-top: 6px !important; }
   .kopierblock { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; } .kopierblock pre { margin: 0; padding: 7px 10px; background: #fffaf0; border: 2px solid #33223b; font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; } .kopierblock button { min-width: 92px; text-align: center; padding: 3px 8px 6px; }
+  .hinweisbox { padding: 9px 12px; background: #dcebf7; border: 2px solid #2f5f8d; color: #1f3f60; font-size: 14px; } .hinweisbox p { margin-top: 2px; }
   .meldestand { padding: 8px 12px !important; background: #fff0a8; border: 2px solid #c9a53a; font-weight: 600; } .meldestand.da { background: #cfe8b4; border-color: #48863a; }
   .rolle { overflow: auto; max-height: 52vh; } .tafel table { width: 100%; border-collapse: collapse; } .tafel th { text-align: left; font-size: 13px; color: #7a5545; position: sticky; top: 0; background: #f6e3b8; } .tafel th, .tafel td { padding: 7px 10px 7px 0; border-bottom: 1px solid #dcc08c; } .tafel td { font-variant-numeric: tabular-nums; } .tafel td:nth-child(3), .tafel td:nth-child(4) { white-space: nowrap; } .tafel td:nth-child(3) { font-weight: 700; } .tafel a { color: #7a2f2b; font-weight: 600; } .meine td { background: #cfe8b4; }
   @media (max-width: 560px) { .startmenue .tafel { padding: 16px; } .tafel h1 { font-size: 58px; } .kopierblock { grid-template-columns: minmax(0, 1fr); } .tafel td, .tafel th { padding-right: 6px; font-size: 13px; } }
