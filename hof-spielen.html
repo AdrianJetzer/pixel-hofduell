@@ -308,7 +308,7 @@ const geregnet = (z) => z.plan[z.tag - 1].echt.mm > 0 && R.stunden - z.stunden >
 function warnungen(z, f) {
   if (!f.sorte || z.ende) return [];
   const heute = z.plan[z.tag - 1].vorhersagen[0], liste = [], amAbend = f.wasser - (geregnet(z) ? 0 : verdunstung(heute) * R.sorten[f.sorte].durst * restSonne(z));
-  if (!regnetNoch(z)) { if (amAbend <= 0 && !f.duerr) liste.push("Trocknet heute aus, jetzt giessen!"); else if (amAbend < 20) liste.push("Wird zu trocken für die Nacht, heute noch giessen!"); }
+  if (!regnetNoch(z)) { if (amAbend <= 0 && !f.duerr) liste.push("Trocknet heute aus, jetzt giessen!"); else if (amAbend < 20) liste.push("Das Wasser reicht nicht für den Tag, heute noch giessen!"); }
   if (f.laeuse) liste.push(f.kaefer ? `Läuse ${f.laeuse} %, ${f.laeuse * R.laeuse.faktor + R.laeuse.plus - R.kaefer.frisst < f.laeuse ? "die Marienkäfer fressen sie auf." : "zu viele für die Marienkäfer!"}` : `Läuse ${f.laeuse} %, sie vermehren sich jede Nacht!`);
   if (f.alter >= R.sorten[f.sorte].tage + 4) liste.push("Wird heute Nacht überreif, jetzt ernten!");
   else if (heute.min < R.frost.unter && !f.gewaechshaus) liste.push(reif(f) ? "Heute Nacht Frost, jetzt ernten!" : "Heute Nacht Frost, nur ein Gewächshaus schützt.");
