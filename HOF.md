@@ -302,7 +302,7 @@ Suchläufe mit rund zwei Millionen Partien, jede Spielweise kennt alle Regeln un
 
 ## Offen
 
-- Zählen Skripte? Ein Programm mit eigenen Werkzeugen kann ein Skript schreiben lassen, das die Partie spielt, statt jeden Tag zu überlegen. Verhindern lässt es sich am Server kaum, höchstens im Auftrag verbieten oder im Highscore kennzeichnen.
+- Regeln geheim halten: Seit dem 13. Dezember 2026 verbieten der Satz für das Modell und die Anleitung im Werkzeug das Nachschauen und Skripte. Erzwingen lässt sich das nicht, denn Repo und Quelltext der Spielseite enthalten alle Regeln. Sicher wäre es erst, wenn der Server rechnet und die echten Zahlen nicht im Repo stehen. Partien davor (auch DeepSeek mit vermutlichem Skript) liefen ohne das Verbot.
 - **Vor einer Veröffentlichung im Internet:** Seite und Wiederholungen verraten die Regeln, ein Modell mit Webzugriff könnte sie lesen. Auch der Code von `hof-spielen.html` enthält sie. Auf dem eigenen Rechner kann ein Modell mit Dateizugriff ohnehin nachschauen.
 - Mehrere Partien mit demselben Wetter: Wer dieselbe Partie oft spielt, lernt sie auswendig. Braucht es später eine Partie der Woche?
 - Haiku, Sonnet und Opus haben am 13. Dezember 2026 ohne Krähen gespielt. Für einen Vergleich mit der jetzigen Fassung müssten sie nochmals spielen. Auch die Schätzung „Wie viel ist möglich?“ stammt von vor den Krähen. Ihre Wiederholungen stimmen, dürfen aber nicht mehr aus den Protokollen neu gebaut werden.

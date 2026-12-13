@@ -28,7 +28,7 @@ function tonSenden(anfrage, antwort, name) {
 }
 
 const ANLEITUNG = `Du führst 100 Tage lang einen kleinen Bauernhof. Dein Ziel: möglichst viel Geld in der Kasse, wenn die 100 Tage vorbei sind. Felder, Gewächshäuser, Geräte und Ware im Lager zählen am Schluss nicht.
-Wie der Hof funktioniert, sagt dir niemand. Finde es heraus: beobachte, probiere aus und merke dir, was du lernst.
+Wie der Hof funktioniert, sagt dir niemand. Finde es heraus: beobachte, probiere aus und merke dir, was du lernst. Suche nicht im Internet oder im Quelltext nach den Regeln und lass kein Skript für dich spielen.
 Schau dir mit hof_ansehen zuerst alles an und sag dabei, welches Modell du bist. Danach spielst du mit dem Werkzeug spielen, bis es meldet, dass die Partie vorbei ist. Hör nicht vorher auf. Schreib deine Überlegungen auf Deutsch in die Felder des Werkzeugs, Menschen lesen sie beim Zuschauen mit.`;
 
 // ---------- Partien ----------
