@@ -119,6 +119,7 @@
     .pixel .menue { min-width: 278px; } .pixel main:has(#ende:not([hidden])) { --rest: 282px; }
   }
   @media (min-width: 900px) and (max-width: 1040px) { .pixel main { --rest: 444px !important; } }
+  @media (min-width: 1201px) and (max-width: 1400px), (min-width: 1201px) and (max-height: 800px) { .pixel .rand { grid-template-columns: minmax(0, 2.6fr) minmax(0, 1fr) auto; } }
   /* Mittlere Fenster: die Direktzahlung bekommt unten eine eigene Zeile. */
   @media (min-width: 900px) and (max-width: 1200px) {
     .pixel main { --rest: 360px; } .pixel .rand { grid-template-columns: minmax(0, 1fr) auto; } .pixel .rand > #staat { grid-column: 1 / -1; height: 92px; }
