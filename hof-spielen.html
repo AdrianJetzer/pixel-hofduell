@@ -937,6 +937,8 @@ function menueZeigen() {
   const zu = el("button", "×", "zu"); zu.setAttribute("aria-label", "Schliessen"); zu.onclick = () => { knoepfe[gewaehlt].focus(); gewaehlt = null; menueZeigen(); };
   m.replaceChildren(zu, feldKarte(z.felder[gewaehlt], gewaehlt));
 }
+// Ein Klick ausserhalb schliesst das Feld-Menü, auch auf „Tag beenden“. Ein anderes Feld öffnet gleich sein eigenes.
+document.addEventListener("click", (e) => { if (gewaehlt !== null && !$("menue").contains(e.target) && !tipp.contains(e.target) && !e.target.closest(".feldknopf")) { gewaehlt = null; menueZeigen(); } }, true);
 addEventListener("keydown", (e) => { if (e.key === "Escape" && ansicht === "pixel" && gewaehlt !== null) { gewaehlt = null; menueZeigen(); } });
 pixelZeigen = () => { ereignisse(); knoepfe.forEach((b, i) => { const f = z.felder[i]; b.setAttribute("aria-label", `Feld ${i + 1}, ${!f.gekauft ? "zu kaufen" : f.sorte ?? "leer"}`); }); menueZeigen(); };
 pixelZeit = (schritte) => { ablauf = ruhig ? [] : schritte.map((s) => ({ ...s, t: 0, dauer: s.art === "tag" ? .5 + (R.stunden - s.von) * .2 : 2.2 })); };
