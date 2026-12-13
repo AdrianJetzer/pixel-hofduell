@@ -81,7 +81,7 @@ export function partie(protokoll, geaendert = () => {}) {
   for (const r of protokoll.runden) { for (const a of r.aktionen) if (a.ok) ausfuehren(a); if (r.tagende) tagBeenden(); }
   // vorstellen(name) wird gerufen, wenn das Modell sagt, welches es ist. Ohne vorstellen fragt auch niemand danach.
   function mcpServer(anleitung, vorstellen) {
-    const server = new McpServer({ name: "hof", version: "0.2.0" }, anleitung ? { instructions: anleitung } : undefined);
+    const server = new McpServer({ name: "hofduell", version: "0.2.0" }, anleitung ? { instructions: anleitung } : undefined);
     const text = (t) => ({ content: [{ type: "text", text: t }] });
     server.registerTool("hof_ansehen", { description: "Zeigt den Hof, den Wetterbericht und die Preise. Kostet keine Zeit.", inputSchema: vorstellen ? { modell: zod.string().optional().describe("Nur beim ersten Mal: welches Modell du bist, so genau du es weisst, mit Version. Weisst du es nicht, lass es weg.") } : {} }, async ({ modell } = {}) => {
       if (modell && vorstellen) vorstellen(modell);

@@ -62,7 +62,7 @@ async function koerper(anfrage, grenze = 300_000) {
   const teile = []; let n = 0; for await (const t of anfrage) { n += t.length; if (n > grenze) throw Object.assign(new Error("zu gross"), { code: 413 }); teile.push(t); }
   try { return JSON.parse(Buffer.concat(teile).toString("utf8") || "{}"); } catch { throw Object.assign(new Error("kein gültiges JSON"), { code: 400 }); }
 }
-const menue = (antwort, daten, code) => seite(antwort, einfuegen(`const MENUE = ${alsDaten(daten)};\n${skript("./menue.js")}`, "Hof"), code);
+const menue = (antwort, daten, code) => seite(antwort, einfuegen(`const MENUE = ${alsDaten(daten)};\n${skript("./menue.js")}`, "Pixel Hofduell"), code);
 
 async function mcp(anfrage, antwort, p) {
   if (anfrage.method !== "POST") { antwort.writeHead(405, { allow: "POST" }); antwort.end(); return; }
@@ -87,7 +87,7 @@ async function bedienen(anfrage, antwort) {
   if (GET && weg === "/highscore") return menue(antwort, { ansicht: "highscore" });
   if (GET && weg === "/modell") return menue(antwort, { ansicht: "modell" });
   if (GET && bereich === "partie") { const p = nachSchluessel.get(wer); return p?.art === "modell" ? menue(antwort, { ansicht: "link", schluessel: p.schluessel, stand: stand(p) }) : menue(antwort, { ansicht: "fehlt" }, 404); }
-  if (GET && bereich === "spielen") { const p = nachSchluessel.get(wer); return p?.art === "mensch" && spielbar(p) ? seite(antwort, einfuegen(`const PARTIE = ${alsDaten({ schluessel: p.schluessel, name: p.name, seed: p.protokoll.seed, tage: p.protokoll.runden.map((r) => r.aktionen), offen: p.protokoll.offen ?? [] })};\n${skript("./selber.js")}`, "Hof")) : menue(antwort, { ansicht: "fehlt" }, 404); }
+  if (GET && bereich === "spielen") { const p = nachSchluessel.get(wer); return p?.art === "mensch" && spielbar(p) ? seite(antwort, einfuegen(`const PARTIE = ${alsDaten({ schluessel: p.schluessel, name: p.name, seed: p.protokoll.seed, tage: p.protokoll.runden.map((r) => r.aktionen), offen: p.protokoll.offen ?? [] })};\n${skript("./selber.js")}`, "Pixel Hofduell")) : menue(antwort, { ansicht: "fehlt" }, 404); }
   if (GET && bereich === "zuschauen") {
     const p = nachId.get(wer); if (!p || !spielbar(p)) return was === "protokoll" ? senden(antwort, 404, { fehler: "Diese Partie gibt es nicht." }) : menue(antwort, { ansicht: "fehlt" }, 404);
     const { offen, ...protokoll } = p.protokoll;
@@ -111,4 +111,4 @@ async function bedienen(anfrage, antwort) {
   return GET ? menue(antwort, { ansicht: "fehlt" }, 404) : senden(antwort, 404, { fehler: "Gibt es nicht." });
 }
 http.createServer((anfrage, antwort) => bedienen(anfrage, antwort).catch((e) => { if (!e.code) console.error(e); if (!antwort.headersSent) senden(antwort, typeof e.code === "number" ? e.code : 500, { fehler: typeof e.code === "number" ? e.message : "Da ging etwas schief." }); else antwort.end(); }))
-  .listen(PORT, "127.0.0.1", () => console.log(`Der Hof läuft: http://localhost:${PORT}`));
+  .listen(PORT, "127.0.0.1", () => console.log(`Pixel Hofduell läuft: http://localhost:${PORT}`));

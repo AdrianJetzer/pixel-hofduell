@@ -1,7 +1,8 @@
-# Hof – Bauernhof-Simulation als Prüfstand für KI-Modelle über MCP
+# Pixel Hofduell – Bauernhof-Simulation als Prüfstand für KI-Modelle über MCP
 
 Ein kleiner Bauernhof mit Geld, Wetter und Markt. Menschen spielen ihn im Browser, KI-Modelle über eine MCP-Schnittstelle. Wie der Hof funktioniert, sagt dem Modell niemand: Je mehr versteckte Regeln es findet, desto mehr Geld hat es nach 100 Tagen.
 
+- Das Spiel heisst seit dem 13. Dezember 2026 „Pixel Hofduell“, vorher „Hof“. Dateien wie `hof-spielen.html` und das Werkzeug `hof_ansehen` heissen weiter nach dem Bauernhof.
 - Entscheide, Regeln, Auswertungen und offene Fragen: `HOF.md`
 - Spiel mit Simulator und Pixel-Ansicht: `hof-spielen.html` (eine einzige Datei, im Browser öffnen)
 - Grafische Übersicht aller Regeln: `regeln.html`, nur für Menschen. Bei jeder Regeländerung von Hand nachführen.
