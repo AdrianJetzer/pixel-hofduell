@@ -41,7 +41,7 @@ const tempi = Object.entries(TEMPI).map(([name, t]) => { const b = el("button", 
 function druecken() {
   if (tempo.live && fertig && z.ende) tempo = TEMPI.Langsam;
   for (const b of tempi) { b.setAttribute("aria-pressed", String(b.wahl === tempo)); b.hidden = !sichtbar(b.textContent) && !(tempo.live && b.wahl === tempo); }
-  start.textContent = spielt ? "❚❚" : "▶"; start.title = spielt ? "Pause" : z.ende ? "Nochmals von vorne" : "Weiter abspielen"; start.setAttribute("aria-label", start.title); start.classList.toggle("weiter", !spielt);
+  start.textContent = spielt ? "❚❚" : "▶"; start.title = spielt ? "Pause" : z.ende ? "Replay" : "Weiter abspielen"; start.setAttribute("aria-label", start.title); start.classList.toggle("weiter", !spielt);
   for (const [b, aus] of [[zurueck, vorige() < 0], [vor, !!z.ende]]) b.setAttribute("aria-disabled", String(aus));
 }
 // Die Schleife läuft auch in der Pause weiter und wartet dort nur. So wirkt jeder Knopf sofort.
@@ -107,7 +107,7 @@ async function spielen(nr) {
   if (z.ende && nr === wache) { spielt = false; gewaehlt = null; menueZeigen(); gedankeZeigen({ was: "Fertig", warum: z.ende === "pleite" ? `Pleite an Tag ${z.tag}.` : `${z.geld} Fr. nach 100 Tagen, mit ${besitz(z)} Feldern.`, versuch: undefined }); druecken(); for (let n = 0; ablauf.length && nr === wache && n < 100; n++) await new Promise((f) => setTimeout(f, 60)); if (nr === wache) schlussZeigen(z, [`${PROTOKOLL.modell} ${z.ende === "pleite" ? "hat kein Geld mehr, um weiterzumachen." : "hat den Hof bis zum Schluss geführt."}`], SCHLUSSWAHL); }
 }
 amEnde = () => {}; // Beim Zuschauen kommt der Dialog erst, wenn die letzte Nacht gezeigt ist.
-const SCHLUSSWAHL = [["Nochmals", () => start.click()]]; // Der Spielserver hängt „Zum Highscore“ an.
+const SCHLUSSWAHL = [["Replay", () => start.click()]]; // Der Spielserver hängt „Zum Highscore“ an.
 // Oben rechts steht immer die Steuerung: Zurück, Pause, Vor, das Tempo und der Schalter für die Infos.
 const schalter = el("div", undefined, "schalter"); schalter.append(zurueck, start, vor);
 const infoknopf = el("button", "Infos"); infoknopf.title = "Kommentar, Erkenntnisse, Direktzahlung und Verlauf ein- oder ausblenden";
