@@ -195,10 +195,24 @@ Seed 1, gleiche Partie wie Haiku, normale Denkstufe, ohne Notizbuch. Wiederholun
 - **Zu langsam gewachsen:** vier Felder ab Tag 44, Traktor an Tag 62, nie ein sechstes Feld. 23 Ernten gegen 28 bei Haiku.
 - **Keine einzige Notiz:** Die Angabe ist freiwillig, darum zeigt die Wiederholung keine „Erkenntnis“, und ein Notizbuch für eine nächste Partie hätte nur das Schlusswort.
 
-| Version 1, Seed 1, ohne Notizbuch | Ergebnis | Dauer | Gegenwert |
-|---|---|---|---|
-| Haiku 5.5 (low) | 517 Fr. | 5:44 Min. | 0.30 Dollar |
-| Sonnet 5.5 | 465 Fr. | 5:06 Min. | 1.32 Dollar |
+## Opus 5.5 (low), erste Partie mit Version 1 (13. Dezember 2026)
+
+Seed 1, gleiche Partie wie Haiku und Sonnet, ohne Notizbuch. Wiederholung: `hof-opus-low-v1-partie1.html`.
+
+- **Ergebnis:** 574 Fr. nach 100 Tagen, das beste der drei. Feste Spielweisen auf derselben Partie: 485 (Pestizid), 521 (Marienkäfer), 709 (mit Ruhe).
+- **Aufwand:** 5:48 Minuten, 2.63 Dollar Gegenwert, knapp neunmal so viel wie Haiku.
+- **Vielfalt als erstes Modell verstanden und genutzt:** Vermutet an Tag 21, bestätigt an Tag 41, dreimal 30 Fr. geholt (Tag 40, 60, 100). An Tag 80 verpasst und den Grund erkannt: Die Sorten müssen am Zahltag stehen. Für Tag 100 säte es Tomaten, die nicht mehr reif wurden: 15 Fr. Saat für 30 Fr. Prämie.
+- **Ruhe geahnt, nie geholt:** „evtl. für Brachfeld“ schon an Tag 41, ausprobiert aber erst ab Tag 95, zu spät für 10 leere Nächte.
+- **Kälte verstanden:** Versuch mit einem Gewächshaus an Tag 53, danach drei weitere.
+- **Müden Boden falsch gedeutet:** Es gab nacheinander nassem Boden, dem Traktor und dem Säen am Erntetag die Schuld. Im Schlusswort würde es deshalb von Hand säen. Der Traktor kam zufällig zur gleichen Zeit wie die ersten Wiederholungen derselben Sorte.
+- **Weitere falsche Regel:** „Gewächshäuser bekommen keinen Regen.“ Stimmt nicht.
+- **Läuse:** vier Befälle sofort mit Marienkäfern gestoppt, bewusst ohne Pestizid wegen der Natur-Zahlung. Der fünfte kam in der letzten Nacht.
+
+| Version 1, Seed 1, ohne Notizbuch | Ergebnis | vom Staat | Dauer | Gegenwert |
+|---|---|---|---|---|
+| Opus 5.5 (low) | 574 Fr. | 140 Fr. | 5:48 Min. | 2.63 Dollar |
+| Haiku 5.5 (low) | 517 Fr. | 40 Fr. | 5:44 Min. | 0.30 Dollar |
+| Sonnet 5.5 | 465 Fr. | 40 Fr. | 5:06 Min. | 1.32 Dollar |
 
 ## Zuschauen
 
