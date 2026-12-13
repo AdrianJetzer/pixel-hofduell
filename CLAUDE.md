@@ -4,6 +4,7 @@ Ein kleiner Bauernhof mit Geld, Wetter und Markt. Menschen spielen ihn im Browse
 
 - Entscheide, Regeln, Auswertungen und offene Fragen: `HOF.md`
 - Spiel mit Simulator und Pixel-Ansicht: `hof-spielen.html` (eine einzige Datei, im Browser öffnen)
+- Grafische Übersicht aller Regeln: `regeln.html`, nur für Menschen. Bei jeder Regeländerung von Hand nachführen.
 - MCP-Server, Startskript und Zuschauen: `versuch/`
 - Wiederholungen gespielter Partien: `hof-*-partie*.html`
 - Protokolle und Notizbücher der Modelle: `laeufe/` (nicht im Git)
