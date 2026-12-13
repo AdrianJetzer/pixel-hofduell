@@ -54,8 +54,9 @@
   .tagesuhr { min-width: 220px; } .uhr { display: block; position: relative; height: 8px; margin: 5px 8px 3px; border-radius: 4px; background: repeating-linear-gradient(90deg, #cfc8b6 0 1px, transparent 1px calc(100% / var(--schritte, 8))), #e8e3d6; }
   .uhr i { display: block; height: 100%; border-radius: 4px; background: #f2c14a; transition: width .7s; } .uhr b { position: absolute; top: -4px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #ffb92e; border: 2px solid #d98c10; transition: left .7s; } .uhr.abends i { background: #e98b5a; } .uhr.abends b { background: #f0703a; border-color: #b84a1c; }
   @media (prefers-reduced-motion: reduce) { .uhr i, .uhr b { transition: none; } }
+  #staat { align-content: start; display: grid; gap: 4px; } .punkt { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 6px; font-size: 13px; } .punkt i { font-style: normal; font-weight: 700; color: #a5341f; } .punkt.ok i { color: #24692f; } .punkt small { display: block; color: #6b675e; }
   .rand { display: grid; gap: 12px; } #maschinen { display: grid; gap: 8px; } .maschine { display: grid; gap: 5px; } .maschine + .maschine { border-top: 1px solid #eee9dc; padding-top: 8px; } .maschine button { padding: 4px 8px; }
-  .pixel .verkauf .std { top: auto; bottom: 4px; } .karte .tun { grid-template-columns: minmax(0, 1fr); } .pixel .std { right: 2px; font-size: 10px; letter-spacing: -0.5px; padding: 0 3px; border-radius: 0; background: #f6dfb0; } .pixel .std.knapp { background: #f0b9a4; } .pixel .uhr, .pixel .uhr i { border-radius: 0; } .pixel .uhr { background-color: #cfae78; } .pixel .uhr b { border-radius: 0; border-color: #33223b; } .pixel .rand { grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 10px; margin-top: 10px; } .pixel .rand .seite { margin-top: 0; } .pixel #maschinen { align-content: start; } .pixel .maschine + .maschine { border-color: #dcc08c; }
+  .pixel .verkauf .std { top: auto; bottom: 4px; } .karte .tun { grid-template-columns: minmax(0, 1fr); } .pixel .std { right: 2px; font-size: 10px; letter-spacing: -0.5px; padding: 0 3px; border-radius: 0; background: #f6dfb0; } .pixel .std.knapp { background: #f0b9a4; } .pixel .uhr, .pixel .uhr i { border-radius: 0; } .pixel .uhr { background-color: #cfae78; } .pixel .uhr b { border-radius: 0; border-color: #33223b; } .pixel .rand { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px; margin-top: 10px; } .pixel .rand .seite { margin-top: 0; } .pixel #maschinen { align-content: start; } .pixel .maschine + .maschine { border-color: #dcc08c; }
   .kalt { background: #d8efff; color: #174a73; border-radius: 4px; padding: 0 5px; }
   .karte.fremd { background: #ebe6da; border-style: dashed; min-height: 0; }
   #log { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13px; max-height: 480px; overflow: auto; }
@@ -127,7 +128,7 @@
   <div class="haupt">
     <div class="felder" id="felder"></div>
     <div class="szene" id="szene" hidden><div class="bildflaeche" id="bildflaeche"><canvas id="leinwand" width="512" height="288" role="img" aria-label="Dein Hof in Pixel Art"></canvas></div><div class="menue" id="menue" hidden></div></div>
-    <div class="rand"><section class="seite" id="maschinen" aria-label="Maschinen"></section><aside class="seite"><h2>Was passiert ist</h2><ul id="log" aria-live="polite"></ul></aside></div>
+    <div class="rand"><section class="seite" id="maschinen" aria-label="Maschinen"></section><section class="seite" id="staat" aria-label="Direktzahlung vom Staat"></section><aside class="seite"><h2>Was passiert ist</h2><ul id="log" aria-live="polite"></ul></aside></div>
   </div>
   <div class="unten"><button id="neu">Neue Partie, anderes Wetter</button><button id="nochmal">Gleiche Partie nochmals</button><span class="klein" id="seed"></span></div>
 </main>
@@ -161,6 +162,9 @@ const R = {
   pestizid: { geld: 8, std: 1, abschlag: 20 }, // Abschlag: so viel Prozent weniger bringt gespritzte Ware
   kaefer: { geld: 5, std: 1, frisst: 35, naechte: 10 },
   raeumen: 3,
+  // Direktzahlung vom Staat: Alle paar Tage kommt am Abend jemand vorbei und zahlt für jede erfüllte Bedingung einzeln, in Fr.
+  // Vielfalt: alle Sorten wachsen gerade. Natur: kein Pestizid seit dem letzten Besuch. Ruhe: ein Feld lag seither lange genug leer.
+  staat: { abstand: 20, leereNaechte: 10, betrag: { Vielfalt: 30, Natur: 10, Ruhe: 40 } },
   // sonne: wie stark das Wetter den Boden austrocknet. temp: Abweichung vom Mittel in Grad.
   wetter: {
     "sonnig": { chance: 0.34, sonne: 1, temp: 3, mm: [0, 0] },
@@ -235,8 +239,8 @@ function lausPlan(seed) {
 // Die Felder liegen in zwei Reihen zu drei.
 const nachbarn = (i) => [i % 3 > 0 ? i - 1 : -1, i % 3 < 2 ? i + 1 : -1, i - 3, i + 3].filter((k) => k >= 0 && k < R.feldpreis.length);
 function neuesSpiel(seed) {
-  const z = { seed, tag: 1, geld: R.startgeld, felder: [], log: [], plan: wetterPlan(seed), markt: marktPlan(seed), druck: Object.fromEntries(Object.keys(R.sorten).map((n) => [n, 0])), stunden: R.stunden, regenAb: regenPlan(seed), lausTage: lausPlan(seed), traktor: 0, bewaesserung: 0, lager: [], kleingeld: 0, gestern: null, ende: null };
-  for (let i = 0; i < R.feldpreis.length; i++) z.felder.push({ gekauft: false, sorte: null, alter: 0, wasser: 50, gesundheit: 100, schaeden: ohneSchaden(), gegossen: false, duerr: false, gewaechshaus: false, laeuse: 0, kaefer: 0, gespritzt: false, muede: Object.fromEntries(Object.keys(R.sorten).map((n) => [n, 0])) });
+  const z = { seed, tag: 1, geld: R.startgeld, felder: [], log: [], plan: wetterPlan(seed), markt: marktPlan(seed), druck: Object.fromEntries(Object.keys(R.sorten).map((n) => [n, 0])), stunden: R.stunden, regenAb: regenPlan(seed), lausTage: lausPlan(seed), traktor: 0, bewaesserung: 0, lager: [], kleingeld: 0, gespritzt: false, gestern: null, ende: null };
+  for (let i = 0; i < R.feldpreis.length; i++) z.felder.push({ gekauft: false, sorte: null, alter: 0, wasser: 50, gesundheit: 100, schaeden: ohneSchaden(), gegossen: false, duerr: false, gewaechshaus: false, laeuse: 0, kaefer: 0, gespritzt: false, leer: 0, muede: Object.fromEntries(Object.keys(R.sorten).map((n) => [n, 0])) });
   sagen(z, "Tag 1", "tag"); return z;
 }
 function sagen(z, text, art = "") { z.log.push({ text, art }); }
@@ -271,10 +275,10 @@ function maschineKaufen(z, art) { const m = R[art][z[art] + 1]; if (!m || !zahle
 function zahlen(z, n) { if (z.ende || z.geld < n) return false; z.geld -= n; return true; }
 function feldKaufen(z, i) { const f = z.felder[i], p = naechsterPreis(z); if (f.gekauft || !zahlen(z, p)) return; f.gekauft = true; sagen(z, `Feld ${i + 1} gekauft, −${p} Fr.`); }
 function gewaechshausKaufen(z, i) { const f = z.felder[i]; if (!f.gekauft || f.gewaechshaus || !arbeiten(z, aufwand(z, "bauen"))) return; f.gewaechshaus = true; sagen(z, `Feld ${i + 1}: Gewächshaus gebaut, −${R.gewaechshaus} Fr.`); vergehen(z, R.bauen); }
-function saeen(z, i, s) { const f = z.felder[i]; const a = aufwand(z, "saeen", s); if (!f.gekauft || f.sorte || !arbeiten(z, a)) return; leeren(f); f.sorte = s; sagen(z, `Feld ${i + 1}: ${s} gesät, −${a.geld} Fr.`); vergehen(z, a.std); }
+function saeen(z, i, s) { const f = z.felder[i]; const a = aufwand(z, "saeen", s); if (!f.gekauft || f.sorte || !arbeiten(z, a)) return; leeren(f); f.sorte = s; f.leer = f.leer >= R.staat.leereNaechte ? f.leer : 0; sagen(z, `Feld ${i + 1}: ${s} gesät, −${a.geld} Fr.`); vergehen(z, a.std); }
 function giessen(z, i) { const f = z.felder[i]; if (!f.gekauft || f.wasser >= 100 || !arbeiten(z, aufwand(z, "giessen"))) return; f.wasser = Math.min(100, f.wasser + R.giessen.wasser); f.gegossen = true; sagen(z, `Feld ${i + 1}: gegossen, −${R.giessen.preis} Fr.`); vergehen(z, aufwand(z, "giessen").std); }
 // Pestizid wirkt sofort, tötet aber auch die Marienkäfer, und die Ware bringt weniger.
-function spritzen(z, i) { const f = z.felder[i]; if (!f.sorte || !arbeiten(z, aufwand(z, "spritzen"))) return; f.laeuse = 0; f.kaefer = 0; f.gespritzt = true; sagen(z, `Feld ${i + 1}: Pestizid gespritzt, −${R.pestizid.geld} Fr.`); vergehen(z, R.pestizid.std); }
+function spritzen(z, i) { const f = z.felder[i]; if (!f.sorte || !arbeiten(z, aufwand(z, "spritzen"))) return; f.laeuse = 0; f.kaefer = 0; f.gespritzt = true; z.gespritzt = true; sagen(z, `Feld ${i + 1}: Pestizid gespritzt, −${R.pestizid.geld} Fr.`); vergehen(z, R.pestizid.std); }
 // Marienkäfer fressen jede Nacht Läuse und bleiben eine Weile.
 function kaeferAussetzen(z, i) { const f = z.felder[i]; if (!f.gekauft || f.kaefer || !arbeiten(z, aufwand(z, "kaefer"))) return; f.kaefer = R.kaefer.naechte; sagen(z, `Feld ${i + 1}: Marienkäfer ausgesetzt, −${R.kaefer.geld} Fr.`); vergehen(z, R.kaefer.std); }
 function feldRaeumen(z, i) { const f = z.felder[i]; if (!f.sorte || !arbeiten(z, aufwand(z, "raeumen"))) return; sagen(z, `Feld ${i + 1}: ${f.sorte} ausgerissen, Feld geräumt`); leeren(f); vergehen(z, R.raeumen); }
@@ -342,14 +346,27 @@ function laeuseNacht(z) {
   const i = reihe.find((k) => { const f = z.felder[k]; return f.sorte && f.alter >= 2 && !reif(f) && !f.laeuse && !f.kaefer; });
   if (i !== undefined) { z.felder[i].laeuse = L.start; sagen(z, `Feld ${i + 1}: erste Läuse`, "schlecht"); }
 }
+// Was der Staat gerade bezahlen würde. Auf einem Hof, auf dem nichts wächst, gibt es nie etwas.
+function staatErfuellt(z) {
+  const da = z.felder.filter((f) => f.sorte), lebt = da.length > 0;
+  return { Vielfalt: Object.keys(R.sorten).every((n) => da.some((f) => f.sorte === n)), Natur: lebt && !z.gespritzt, Ruhe: lebt && z.felder.some((f) => f.leer >= R.staat.leereNaechte) };
+}
+const tageBisStaat = (z) => (R.staat.abstand - z.tag % R.staat.abstand) % R.staat.abstand; // 0: heute Abend
+function staatKommt(z) {
+  if (tageBisStaat(z)) return;
+  const ok = staatErfuellt(z), betrag = Object.entries(R.staat.betrag).map(([n, b]) => [n, ok[n] ? b : 0]), summe = betrag.reduce((a, [, b]) => a + b, 0);
+  z.geld += summe; z.gespritzt = false; for (const f of z.felder) f.leer = 0;
+  sagen(z, `Direktzahlung vom Staat: ${betrag.map(([n, b]) => `${n} ${b} Fr.`).join(", ")}`, summe ? "gut" : "");
+}
 // Die Nacht beginnt erst, wenn der Arbeitstag vorbei ist.
 function nachtVergeht(z) {
   if (z.ende || z.stunden > 0) return;
+  staatKommt(z);
   const nacht = z.plan[z.tag - 1].echt.min, kalt = nacht < R.kalteNacht;
   if (kalt) sagen(z, `Kalte Nacht, ${nacht} °C`);
   for (const f of z.felder) { f.gegossen = false; f.duerr = false; }
   z.felder.forEach((f, i) => {
-    if (!f.sorte) { if (f.gekauft) for (const n of Object.keys(f.muede)) f.muede[n] = Math.max(0, f.muede[n] - R.boden.leererTag); return; }
+    if (!f.sorte) { if (f.gekauft) { f.leer++; for (const n of Object.keys(f.muede)) f.muede[n] = Math.max(0, f.muede[n] - R.boden.leererTag); } return; }
     if (nacht < R.frost.unter && !f.gewaechshaus) { schaden(z, f, i, R.frost.schaden, "frost", "Frost"); if (!f.sorte) return; }
     if (f.wasser < 20) { schaden(z, f, i, 15, "trocken", "zu trocken, wächst nicht"); return; }
     if (kalt && !f.gewaechshaus && !reif(f)) { sagen(z, `Feld ${i + 1}: zu kalt, ${f.sorte} nicht gewachsen`, "schlecht"); return; }
@@ -456,6 +473,13 @@ function maschinenTafel() {
   };
   $("maschinen").replaceChildren(el("h2", "Maschinen"), teil("traktor", (m) => m.saeen === m.ernten ? `Säen und ernten: je ${std(m.saeen)}` : `Säen: ${m.saeen}, ernten: ${std(m.ernten)}`, (m) => `je ${std(m.saeen)}`), teil("bewaesserung", (m) => `Giessen: ${std(m.std)}`, (m) => m.std ? std(m.std) : "keine Zeit mehr"));
 }
+function staatTafel() {
+  const ok = staatErfuellt(z), tage = tageBisStaat(z), leer = Math.max(0, ...z.felder.map((f) => f.leer)), soll = R.staat.leereNaechte;
+  const wie = { Vielfalt: "alle drei Sorten wachsen", Natur: "kein Pestizid seit dem letzten Besuch", Ruhe: leer >= soll ? `ein Feld lag ${soll} Nächte leer` : `ein Feld liegt leer, ${leer} von ${soll} Nächten` };
+  $("staat").replaceChildren(el("h2", "Direktzahlung"), el("div", z.ende ? "Die Partie ist vorbei" : `Nächster Besuch: ${tage ? `in ${tage} ${tage === 1 ? "Tag" : "Tagen"}` : "heute Abend"}. Stand jetzt:`, "klein"), ...Object.entries(R.staat.betrag).map(([n, b]) => {
+    const d = el("div", undefined, "punkt" + (ok[n] ? " ok" : "")), w = el("span", n); w.append(el("small", wie[n])); d.append(el("i", ok[n] ? "✓" : "✗"), w, el("b", `${b} Fr.`)); return d;
+  }));
+}
 function feldKarte(f, i) {
   const k = el("section", undefined, "karte"), tun = el("div", undefined, "tun");
   if (!f.gekauft) { k.classList.add("fremd"); tun.append(knopf("feld", "Feld kaufen", `${naechsterPreis(z)} Fr.`, () => feldKaufen(z, i), z.geld < naechsterPreis(z))); k.append(el("h2", `Feld ${i + 1}`), el("div", "Gehört dir noch nicht", "klein"), tun); return k; }
@@ -484,7 +508,7 @@ function feldKarte(f, i) {
   k.append(tun); return k;
 }
 function zeigen() {
-  wetterApp(); marktTafel(); maschinenTafel();
+  wetterApp(); marktTafel(); maschinenTafel(); staatTafel();
   $("tag").textContent = `${z.tag} / ${R.tage}`;
   $("geld").textContent = `${z.geld} Fr.`;
   const voll = R.stunden; $("zeit").textContent = `${uhrzeit(z)} Uhr`; $("zeitrest").textContent = z.stunden ? `noch ${z.stunden} Std. bis Feierabend` : "Feierabend";
@@ -690,6 +714,8 @@ function ereignisse() {
   const neu = z.log.slice(logStand); logStand = z.log.length; let platz = 0;
   for (const { text } of neu) {
     const verkauft = text.match(/verkauft, (\+\d+) Fr/), kiste = text.match(/^Feld (\d): \S+ geerntet, (\d+)/);
+    const staat = /^Direktzahlung/.test(text) && [...text.matchAll(/(\d+) Fr/g)].reduce((a, m) => a + +m[1], 0);
+    if (staat) { wirkung.push({ feld: null, text: "+" + staat, gut: true, t: 0, platz: platz++ }); continue; }
     if (verkauft) { wirkung.push({ feld: null, text: verkauft[1], gut: true, t: 0, platz: platz++ }); continue; }
     if (kiste) { wirkung.push({ feld: kiste[1] - 1, text: "+" + kiste[2], gut: false, t: 0, platz: platz++ }); if (!ruhig) { auftraege.push({ feld: kiste[1] - 1, art: "ernten" }); if (auftraege.length > 4) auftraege.splice(1, 1); } continue; }
     const m = text.match(/^Feld (\d)(?: gekauft|:)(.*?)(?:([+−]\d+) Fr\.)$/); if (!m) continue;

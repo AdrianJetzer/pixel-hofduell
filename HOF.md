@@ -20,6 +20,12 @@ Nächstes Projekt nach dem Aquarium. Dieser Ordner enthält nur Entwürfe, das P
 - **Kälte:** Kalte Nächte bremsen das Wachstum, Frost schadet. Ein Gewächshaus pro Feld schützt davor.
 - **Müder Boden (Schicht 1):** Jede Ernte senkt auf diesem Feld den Ertrag derselben Sorte um 30 Prozentpunkte (höchstens 60). Die Ernte einer anderen Sorte gibt 15 zurück, ein leerer Tag 2. Darum reicht Abwechseln zu zweit nicht, erst die Dreier-Fruchtfolge hält den Boden frisch.
 - **Markt und Lager (Schicht 2):** Geerntet wird in Kisten ins Lager, 10 pro gesundem Feld, und von dort verkauft. Die Nachfrage schwankt von selbst zwischen 60 und 140 %. Jede verkaufte Kiste drückt den Preis ihrer Sorte um 1,5 Prozentpunkte, jede Nacht erholt er sich um 6. Im Lager hält Salat 3 Tage, Tomaten 7, Kartoffeln 30.
+- **Direktzahlungen vom Staat (Schicht 5, 13. Dezember 2026):** Alle 20 Tage (20, 40, 60, 80, 100) kommt am Abend jemand vorbei und zahlt für jede erfüllte Bedingung einzeln. Die Idee: Je mehr Regeln ein Modell findet, desto höher das Ergebnis.
+  - **Vielfalt, 30 Fr.:** Alle drei Sorten wachsen an diesem Abend.
+  - **Natur, 10 Fr.:** Kein Pestizid seit dem letzten Besuch. Zahlt wenig, weil man es fast geschenkt bekommt.
+  - **Ruhe, 40 Fr.:** Ein eigenes Feld lag seit dem letzten Besuch mindestens 10 Nächte am Stück leer. Zahlt viel, weil es eine halbe Ernte kostet.
+  - Wächst auf dem Hof nichts, gibt es nichts. Das Modell liest nur den Brief, zum Beispiel „Direktzahlung vom Staat: Vielfalt 0 Fr., Natur 10 Fr., Ruhe 0 Fr.“, aber weder die Bedingungen noch den nächsten Termin. Menschen sehen beides auf der Seite.
+  - Mitte aus 200 Testpartien: Pestizid 483 Fr., nur Natur 665, mit Vielfalt 699, mit Ruhe 766, alle drei 769. Vielfalt bringt zusätzlich zu Ruhe also kaum mehr, weil mein Testspieler sie dann oft schon zufällig erfüllt. Die Höchstsumme von 400 Fr. erreicht er bei Weitem nicht.
 - **Arbeitszeit und Maschinen (Schicht 3):** Von Hand kostet Säen 6 und Ernten 9 Stunden pro Feld, Giessen 3, ein Gewächshaus 3, ein Marktgang 1. Ein Traktor (25 Fr., seit 13. Dezember 2026 nur noch einer, ohne Diesel) senkt Säen und Ernten auf je 3. Bewässerung gibt es in zwei Stufen (Schlauch, Sprinkler), man kauft sie der Reihe nach. Mit 200 Testpartien: sechs Felder mit Schlauch bringen ohne Traktor 520 Fr., mit Traktor 561 Fr.
 - **Sonne:** Sie wandert sichtbar mit der Uhr. Mit „3 Std. warten“ kann man abwarten, ob der Regen kommt, „Tag beenden“ lässt den Rest des Tages und die Nacht vergehen.
 - **Läuse (Schicht 4):** Etwa 5 bis 8 Befälle pro Partie. Ein Befall beginnt mit 10 % und verdoppelt sich fast jede Nacht. Ab 40 % springen die Läuse auf direkte Nachbarfelder mit der gleichen Sorte, eine andere Sorte dazwischen stoppt sie. Drei Mittel, jedes mit Haken:
@@ -163,6 +169,6 @@ Seed 1, alle vier Schichten, ohne Notizbuch, also genau wie Haiku. Wiederholung:
 
 - Zeigen die Symptome, wie schwer ein Schaden ist (zum Beispiel „einige Blätter“ und „alle Blätter“)?
 - Darf das Modell sein wachsendes Notizbuch auch aufräumen und Falsches streichen?
-- Kommt in Version 1 noch eine Schicht mit Kredit und Subventionen dazu, oder sind die Regeln mit den vier Schichten fertig? Eine Pacht ist vorerst verworfen.
-- Alle Partien bis 12. Dezember 2026 (Sonnet, Haiku, Fable) liefen mit 6 Stunden Ernte und drei Traktoren und sind mit neuen nicht genau vergleichbar. Ihre fertigen Wiederholungen enthalten die alten Regeln und stimmen weiterhin. Aus den alten Protokollen neu bauen darf man sie nicht, das ginge mit den neuen Regeln falsch auf.
+- Sind die Regeln für Version 1 mit den fünf Schichten fertig? Idee für später: gute Nachbarn (manche Sorten nebeneinander geben mehr Ertrag). Eine Pacht ist vorerst verworfen.
+- Alle Partien bis 12. Dezember 2026 (Sonnet, Haiku, Fable) liefen mit 6 Stunden Ernte, drei Traktoren und ohne Direktzahlungen und sind mit neuen nicht genau vergleichbar. Ihre fertigen Wiederholungen enthalten die alten Regeln und stimmen weiterhin. Aus den alten Protokollen neu bauen darf man sie nicht, das ginge mit den neuen Regeln falsch auf.
 - Die Partien 1 und 2 von Sonnet 5.5 liefen noch ohne die Schichten 1 bis 3 und sind mit neuen nicht vergleichbar.

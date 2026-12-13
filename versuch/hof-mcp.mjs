@@ -66,7 +66,7 @@ function ausfuehren({ art, feld, sorte, kisten, stunden }) {
   if (f.gewaechshaus) return [false, `${name} hat schon ein Gewächshaus.`]; const x = fehlt(S.aufwand(z, "bauen")); if (x) return [false, x]; S.gewaechshausKaufen(z, i); return [true, `${name}: Gewächshaus gebaut, −${geld - z.geld} Fr.`];
 }
 // Was unterwegs sichtbar passiert ist, ohne Ursachen und ohne Gesundheitszahlen.
-const sichtbar = (logs) => logs.map((l) => l.text).filter((t) => /^Es beginnt zu regnen|^Ein Gewitter|eingegangen$|^Lager: .*verdorben$/.test(t) || /^Wetter:/.test(t)).map((t) => t.replace(/^Wetter: /, "Das Wetter heute war: "));
+const sichtbar = (logs) => logs.map((l) => l.text).filter((t) => /^Es beginnt zu regnen|^Ein Gewitter|eingegangen$|^Lager: .*verdorben$|^Direktzahlung/.test(t) || /^Wetter:/.test(t)).map((t) => t.replace(/^Wetter: /, "Das Wetter heute war: "));
 function tagBeenden() {
   const von = z.log.length, w = z.plan[z.tag - 1].echt; S.vergehen(z, z.stunden); S.nachtVergeht(z);
   return [...sichtbar(z.log.slice(von)), `Die Nacht hatte ${w.min} °C.`];
