@@ -233,6 +233,24 @@ Seed 1, sechs Schichten, ohne Notizbuch. Wiederholung: `hof-opus-low-v2-partie1.
 - **Geldnot:** Um Tag 26 auf 0 Fr., konnte nicht giessen und verlor eine Ernte fast ganz (2 Kisten).
 - **Kein Traktor:** nie gekauft. Erst vier Gewächshäuser ab Tag 61, vorher wuchs oft nichts.
 
+## Haiku 5.5 (low), erste Partie mit Krähen (13. Dezember 2026)
+
+Seed 1, gleiche Partie wie Opus, ohne Notizbuch. Wiederholung: `hof-haiku-low-v2-partie1.html`.
+
+- **Ergebnis:** 205 Fr. nach 100 Tagen, ohne Krähen waren es 517.
+- **Aufwand:** 6:26 Minuten, 0.30 Dollar Gegenwert.
+- **Vogelscheuche sofort gekauft, dann vergessen:** An Tag 15 auf Feld 1 gestellt, nie versetzt. An Tag 29 wirkte sie noch. Ab Tag 42 landeten vier Schwärme, neun Frasstage.
+- **Pestizid gegen Krähen:** Dreimal gespritzt (Tag 44, 72, 85). Das hilft nicht gegen Vögel, kostet 8 Fr., drückt den Preis und die Natur-Zahlung. Zweimal gingen die Tomaten ein. Im Notizbuch stehen „Schädlinge“.
+- **Pestizid gegen Frost:** wie schon gestern, an Tag 67 alle drei Felder für 24 Fr.
+- **Müder Boden nicht gefunden:** Fünfmal Salat hintereinander auf Feld 1. Es vermutete Schädlinge, schlechte Samen und Krähen und schrieb am Schluss, es habe die Lücken nie erklärt.
+- **Vom Staat:** 50 Fr., einmal Vielfalt an Tag 40. Wegen des Pestizids ab Tag 60 nichts mehr.
+- **Zu klein geblieben:** höchstens drei Felder, 19 Ernten.
+
+| Mit Krähen, Seed 1, ohne Notizbuch | Ergebnis | vom Staat | Dauer | Gegenwert |
+|---|---|---|---|---|
+| Opus 5.5 (low) | 573 Fr. | 120 Fr. | 5:23 Min. | 2.48 Dollar |
+| Haiku 5.5 (low) | 205 Fr. | 50 Fr. | 6:26 Min. | 0.30 Dollar |
+
 ## Wie viel ist möglich? (13. Dezember 2026)
 
 Suchläufe mit rund zwei Millionen Partien, jede Spielweise kennt alle Regeln und wurde laufend verbessert. Das Skript war ein Wegwerf-Werkzeug und liegt nicht im Projekt.
