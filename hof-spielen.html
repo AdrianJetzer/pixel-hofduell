@@ -431,7 +431,7 @@ function beschriften(b, name, text, preis, tipp) {
   b.innerHTML = icon(name); b.append(el("span", text, "wort")); if (preis) b.append(el("span", preis, "preis" + (preis[0] === "+" ? " plus" : "")));
   b.classList.add("mitIcon"); b.tipp = { titel: text, ...tipp };
   // Beim ersten Mal kommt das Fragezeichen dazu. Zurück kommt der Rahmen, in dem beide liegen.
-  if (!b.hilfe) { const d = el("div", undefined, "knopf"), h = b.hilfe = el("button", undefined, "hilfe"); b.replaceWith(d); h.append(el("span", "?")); h.onclick = () => tippZeigen(tippKnopf === b ? null : b); d.append(b, h); }
+  if (!b.hilfe) { const d = el("div", undefined, "knopf"), h = b.hilfe = el("button", undefined, "hilfe"); b.replaceWith(d); h.append(el("span", "?")); h.onclick = () => tippZeigen(tippKnopf === b ? null : b); h.onpointerleave = (e) => { if (e.pointerType !== "touch" && tippKnopf === b) tippZeigen(null); }; d.append(b, h); }
   b.hilfe.setAttribute("aria-label", `Hilfe: ${text}`); b.hilfe.setAttribute("aria-expanded", "false"); return b.parentNode;
 }
 const stunden = (n) => n === 1 ? "1 Stunde" : `${n} Stunden`, naechte = (n) => n === 1 ? "1 Nacht" : `${n} Nächte`, tageText = (n) => n === 1 ? "1 Tag" : `${n} Tage`;
@@ -455,7 +455,7 @@ function tippZeigen(b) {
   tipp.style.left = (rechts ? k.right + 10 : links ? k.left - 10 - w : klemmen(k.left + k.width / 2 - w / 2, w, innerWidth)) + "px";
   tipp.style.top = (rechts || links ? klemmen(k.top + k.height / 2 - h / 2, h, innerHeight) : oben ? k.top - h - 8 : klemmen(k.bottom + 8, h, innerHeight)) + "px";
 }
-// Ein Klick daneben, Escape oder Scrollen schliesst die Hilfe wieder.
+// Verlässt die Maus das Fragezeichen, geht die Hilfe zu (siehe beschriften). Auf dem Handy und mit der Tastatur schliessen ein Klick daneben, Escape oder Scrollen.
 document.addEventListener("click", (e) => { if (tippKnopf && !tipp.contains(e.target) && !tippKnopf.hilfe.contains(e.target)) tippZeigen(null); }, true);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tippKnopf) { e.stopPropagation(); tippZeigen(null); } }, true);
 document.addEventListener("scroll", () => { if (tippKnopf) tippZeigen(null); }, true);
