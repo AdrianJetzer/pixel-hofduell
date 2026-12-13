@@ -10,11 +10,11 @@ import { z as zod } from "zod";
 
 const html = fs.readFileSync(new URL("../hof-spielen.html", import.meta.url), "utf8");
 const logik = html.match(/<script id="logik">([\s\S]*?)<\/script>/)[1];
-const S = new Function(logik + ";return { R, neuesSpiel, feldKaufen, saeen, giessen, ernten, gewaechshausKaufen, vergehen, nachtVergeht, vorhersage, reif, naechsterPreis, besitz, marktpreis, verkaufen, imLager, aufwand, machbar, maschineKaufen, uhrzeit, spritzen, kaeferAussetzen, feldRaeumen };")();
+const S = new Function(logik + ";return { R, neuesSpiel, feldKaufen, saeen, giessen, ernten, gewaechshausKaufen, vergehen, nachtVergeht, vorhersage, reif, naechsterPreis, besitz, marktpreis, verkaufen, imLager, aufwand, machbar, maschineKaufen, uhrzeit, spritzen, kaeferAussetzen, feldRaeumen, scheucheStellen };")();
 const { R } = S;
 
 const SYMPTOME = {
-  trocken: "Blätter hängen schlaff", nass: "Blätter sind gelb und matschig", frost: "Blattränder sind schwarz", ueberreif: "Früchte sind weich und fleckig", laeuse: "Blätter sind angefressen",
+  trocken: "Blätter hängen schlaff", nass: "Blätter sind gelb und matschig", frost: "Blattränder sind schwarz", ueberreif: "Früchte sind weich und fleckig", laeuse: "Blätter sind angefressen", kraehen: "Blätter und Früchte sind angepickt",
 };
 const wieViele = (n) => (n < 25 ? "Bei einigen Pflanzen: " : n < 60 ? "Bei vielen Pflanzen: " : "Bei fast allen Pflanzen: ");
 function feldText(f, i) {
@@ -27,6 +27,8 @@ function feldText(f, i) {
     if (f.laeuse) sym.push(f.laeuse < 20 ? "Auf einigen Blättern sitzen kleine grüne Punkte" : f.laeuse < 60 ? "Auf vielen Blättern sitzen kleine grüne Punkte" : "Die Pflanzen sind voller kleiner grüner Punkte");
     teile.push(sym.length ? sym.join("; ") : "Pflanzen sehen gesund aus");
   }
+  if (f.kraehen) teile.push("Krähen sitzen auf dem Feld");
+  if (z.scheuche?.feld === i) teile.push("Vogelscheuche steht hier");
   if (f.kaefer) teile.push("Marienkäfer krabbeln auf dem Feld");
   return teile.join(", ");
 }
@@ -62,11 +64,12 @@ function ausfuehren({ art, feld, sorte, kisten, stunden }) {
     if (!f.sorte) return [false, `Auf ${name} wächst nichts.`]; if (art === "marienkaefer_aussetzen" && f.kaefer) return [false, `Auf ${name} sind schon Marienkäfer.`];
     const x = fehlt(S.aufwand(z, pflege[0])); if (x) return [false, x]; pflege[1](z, i); return [true, `${name}: ${pflege[2]}${geld > z.geld ? `, −${geld - z.geld} Fr.` : ""}`];
   }
+  if (art === "vogelscheuche_stellen") { if (z.scheuche?.feld === i) return [false, `Die Vogelscheuche steht schon auf ${name}.`]; const x = fehlt(S.aufwand(z, "scheuche")); if (x) return [false, x]; S.scheucheStellen(z, i); return [true, `${name}: Vogelscheuche ${geld > z.geld ? `aufgestellt, −${geld - z.geld} Fr.` : "hierher versetzt"}`]; }
   if (art === "ernten") { if (!f.sorte) return [false, `Auf ${name} wächst nichts.`]; if (!S.reif(f)) return [false, `${name} ist noch nicht reif.`]; const x = fehlt(S.aufwand(z, "ernten")); if (x) return [false, x]; const s = f.sorte, da = S.imLager(z, s); S.ernten(z, i); return [true, `${name}: ${s} geerntet, ${S.imLager(z, s) - da} Kisten ins Lager gebracht`]; }
   if (f.gewaechshaus) return [false, `${name} hat schon ein Gewächshaus.`]; const x = fehlt(S.aufwand(z, "bauen")); if (x) return [false, x]; S.gewaechshausKaufen(z, i); return [true, `${name}: Gewächshaus gebaut, −${geld - z.geld} Fr.`];
 }
 // Was unterwegs sichtbar passiert ist, ohne Ursachen und ohne Gesundheitszahlen.
-const sichtbar = (logs) => logs.map((l) => l.text).filter((t) => /^Es beginnt zu regnen|^Ein Gewitter|eingegangen$|^Lager: .*verdorben$|^Direktzahlung/.test(t) || /^Wetter:/.test(t)).map((t) => t.replace(/^Wetter: /, "Das Wetter heute war: "));
+const sichtbar = (logs) => logs.map((l) => l.text).filter((t) => /^Es beginnt zu regnen|^Ein Gewitter|eingegangen$|^Lager: .*verdorben$|^Direktzahlung|^Krähen /.test(t) || /^Wetter:/.test(t)).map((t) => t.replace(/^Wetter: /, "Das Wetter heute war: "));
 function tagBeenden() {
   const von = z.log.length, w = z.plan[z.tag - 1].echt; S.vergehen(z, z.stunden); S.nachtVergeht(z);
   return [...sichtbar(z.log.slice(von)), `Die Nacht hatte ${w.min} °C.`];
@@ -75,9 +78,9 @@ function tagBeenden() {
 const server = new McpServer({ name: "hof", version: "0.1.0" });
 const text = (t) => ({ content: [{ type: "text", text: t }] });
 server.registerTool("hof_ansehen", { description: "Zeigt den Hof, den Wetterbericht und die Preise. Kostet keine Zeit.", inputSchema: {} }, async () =>
-  text(sicht(z) + "\n\nPreise: " + Object.entries(R.sorten).map(([n, s]) => `${n} säen ${s.saat} Fr., Wachstum ${s.tage}`).join("; ") + `; giessen ${R.giessen.preis} Fr. pro Feld; Gewächshaus ${R.gewaechshaus} Fr., Pestizid ${R.pestizid.geld} Fr., Marienkäfer ${R.kaefer.geld} Fr. pro Feld.\nArbeitstag: 6 bis 18 Uhr, ${R.stunden} Stunden. Säen ${R.traktor[z.traktor].saeen} Stunden pro Feld, ernten ${R.traktor[z.traktor].ernten} pro Feld, giessen ${R.bewaesserung[z.bewaesserung].std} pro Feld, Gewächshaus bauen ${R.bauen}, einmal auf den Markt gehen ${R.marktgang}, Pestizid spritzen ${R.pestizid.std}, Marienkäfer aussetzen ${R.kaefer.std}, Feld räumen ${R.raeumen}.\nGeräte zu kaufen: ` + ["traktor", "bewaesserung"].map((w) => R[w][z[w] + 1]).filter(Boolean).map((m) => `${m.name} ${m.preis} Fr.`).join(", ")));
+  text(sicht(z) + "\n\nPreise: " + Object.entries(R.sorten).map(([n, s]) => `${n} säen ${s.saat} Fr., Wachstum ${s.tage}`).join("; ") + `; giessen ${R.giessen.preis} Fr. pro Feld; Gewächshaus ${R.gewaechshaus} Fr., Pestizid ${R.pestizid.geld} Fr., Marienkäfer ${R.kaefer.geld} Fr. pro Feld, Vogelscheuche ${z.scheuche ? "versetzen gratis" : `${R.scheuche.preis} Fr. (nur eine, versetzen ist gratis)`}.\nArbeitstag: 6 bis 18 Uhr, ${R.stunden} Stunden. Säen ${R.traktor[z.traktor].saeen} Stunden pro Feld, ernten ${R.traktor[z.traktor].ernten} pro Feld, giessen ${R.bewaesserung[z.bewaesserung].std} pro Feld, Gewächshaus bauen ${R.bauen}, einmal auf den Markt gehen ${R.marktgang}, Pestizid spritzen ${R.pestizid.std}, Marienkäfer aussetzen ${R.kaefer.std}, Feld räumen ${R.raeumen}, Vogelscheuche stellen ${R.scheuche.std}.\nGeräte zu kaufen: ` + ["traktor", "bewaesserung"].map((w) => R[w][z[w] + 1]).filter(Boolean).map((m) => `${m.name} ${m.preis} Fr.`).join(", ")));
 const aktion = zod.object({
-  art: zod.enum(["feld_kaufen", "saeen", "giessen", "ernten", "verkaufen", "gewaechshaus_bauen", "traktor_kaufen", "bewaesserung_kaufen", "pestizid_spritzen", "marienkaefer_aussetzen", "feld_raeumen", "warten"]), feld: zod.number().int().min(1).max(6).optional().describe("Bei allem, was auf einem Feld passiert"),
+  art: zod.enum(["feld_kaufen", "saeen", "giessen", "ernten", "verkaufen", "gewaechshaus_bauen", "traktor_kaufen", "bewaesserung_kaufen", "pestizid_spritzen", "marienkaefer_aussetzen", "feld_raeumen", "vogelscheuche_stellen", "warten"]), feld: zod.number().int().min(1).max(6).optional().describe("Bei allem, was auf einem Feld passiert"),
   sorte: zod.enum(["Salat", "Kartoffeln", "Tomaten"]).optional().describe("Beim Säen und Verkaufen"), kisten: zod.number().int().min(1).optional().describe("Nur beim Verkaufen"), stunden: zod.number().int().min(1).max(12).optional().describe("Nur beim Warten"), warum: zod.string().min(3).describe("Warum du das machst, ein kurzer Satz"),
 });
 server.registerTool("spielen", {

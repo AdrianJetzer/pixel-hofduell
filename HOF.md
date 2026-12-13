@@ -32,6 +32,11 @@ Nächstes Projekt nach dem Aquarium. Dieser Ordner enthält nur Entwürfe, das P
   - Marienkäfer (5 Fr., 1 Std.): bleiben 10 Nächte und beugen auch vor, kommen aber bei starkem Befall nicht mehr nach.
   - Pestizid (8 Fr., 1 Std.): wirkt sofort, tötet auch die Marienkäfer, und diese Ernte bringt 20 % weniger.
   - Feld räumen (gratis, 3 Std.): Läuse weg, Pflanzen auch.
+- **Krähen und Vogelscheuche (Schicht 6, 13. Dezember 2026):** Sieben bis neun Schwärme pro Partie landen am Morgen auf einem Feld und bleiben 2 bis 3 Tage, jeder Tag kostet 25 Gesundheit.
+  - Sie fressen nur Salat und Tomaten. Kartoffeln wachsen unter der Erde, ins Gewächshaus kommen sie nicht.
+  - Es gibt eine Vogelscheuche (12 Fr., 1 Std.). Sie schützt ihr Feld und die direkten Nachbarn. Nach 15 Tagen haben sich die Krähen gewöhnt, nach dem Versetzen (gratis, 1 Std.) wirkt sie wieder. Sitzende Krähen verjagt sie sofort.
+  - Mittel aus 200 Testpartien ohne Gewächshäuser: ohne Krähen 825 Fr., ignorieren 697, einmal aufstellen 705, alle 15 Tage versetzen 763, bei jeder Landung reagieren 788.
+  - Das Modell sieht, wo Krähen landen, sitzen und wegfliegen, und angepickte Blätter. Dass sie sich gewöhnen, wen sie meiden und wie weit der Schutz reicht, muss es herausfinden.
 - **Fixkosten:** zum Starten ausgeschaltet.
 - **Grafik:** Der Pixel-Art-Stil in `hof-spielen.html` ist abgenommen.
 - **Spielmodi** mit Limit, zum Beispiel 20 Minuten oder 1 Dollar.
@@ -234,9 +239,10 @@ Suchläufe mit rund zwei Millionen Partien, jede Spielweise kennt alle Regeln un
 
 ## Offen
 
+- Haiku, Sonnet und Opus haben am 13. Dezember 2026 ohne Krähen gespielt. Für einen Vergleich mit der jetzigen Fassung müssten sie nochmals spielen. Auch die Schätzung „Wie viel ist möglich?“ stammt von vor den Krähen. Ihre Wiederholungen stimmen, dürfen aber nicht mehr aus den Protokollen neu gebaut werden.
 - Soll das Modell bei jedem Zug eine Erkenntnis angeben müssen („nichts Neues“ erlaubt)? Sonnet 5.5 schrieb in Version 1 keine einzige Notiz.
 - Zeigen die Symptome, wie schwer ein Schaden ist (zum Beispiel „einige Blätter“ und „alle Blätter“)?
 - Darf das Modell sein wachsendes Notizbuch auch aufräumen und Falsches streichen?
-- Sind die Regeln für Version 1 mit den fünf Schichten fertig? Idee für später: gute Nachbarn (manche Sorten nebeneinander geben mehr Ertrag). Eine Pacht ist vorerst verworfen.
+- Sind die Regeln für Version 1 mit den sechs Schichten fertig? Idee für später: gute Nachbarn (manche Sorten nebeneinander geben mehr Ertrag). Eine Pacht ist vorerst verworfen.
 - Alle Partien bis 12. Dezember 2026 (Sonnet, Haiku, Fable) liefen mit 6 Stunden Ernte, drei Traktoren und ohne Direktzahlungen und sind mit neuen nicht genau vergleichbar. Ihre fertigen Wiederholungen enthalten die alten Regeln und stimmen weiterhin. Aus den alten Protokollen neu bauen darf man sie nicht, das ginge mit den neuen Regeln falsch auf.
 - Die Partien 1 und 2 von Sonnet 5.5 liefen noch ohne die Schichten 1 bis 3 und sind mit neuen nicht vergleichbar.

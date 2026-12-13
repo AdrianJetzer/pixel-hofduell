@@ -185,6 +185,10 @@ const R = {
   bauen: 3, marktgang: 1,
   // Läuse, Befall in Prozent: Sie vermehren sich jede Nacht und springen ab einer gewissen Stärke auf Nachbarfelder mit der gleichen Sorte.
   laeuse: { erster: [12, 22], abstand: [10, 20], start: 10, faktor: 1.8, plus: 6, springt: 40, schaden: [[15, 0], [35, 6], [65, 15], [101, 25]] },
+  // Krähen landen am Morgen auf einem Feld mit Salat oder Tomaten und fressen jeden Tag, bis sie weiterziehen. Kartoffeln wachsen unter der Erde, ins Gewächshaus kommen sie nicht.
+  kraehen: { erster: [8, 15], abstand: [9, 15], tage: [2, 3], schaden: 25, frisst: ["Salat", "Tomaten"] },
+  // Es gibt nur eine Vogelscheuche. Sie schützt ihr Feld und die direkten Nachbarn, bis sich die Krähen an sie gewöhnt haben. Nach dem Versetzen wirkt sie wieder.
+  scheuche: { preis: 12, std: 1, wirkt: 15 },
   pestizid: { geld: 8, std: 1, abschlag: 20 }, // Abschlag: so viel Prozent weniger bringt gespritzte Ware
   kaefer: { geld: 5, std: 1, frisst: 35, naechte: 10 },
   raeumen: 3,
@@ -263,18 +267,24 @@ function lausPlan(seed) {
   return plan;
 }
 // Die Felder liegen in zwei Reihen zu drei.
+// An welchen Tagen Krähen kommen, wie lange sie bleiben und in welcher Reihenfolge sie die Felder absuchen.
+function kraehenPlan(seed) {
+  const q = wuerfel((seed ^ 0x9e3779b1) >>> 0), zahl = ([a, b]) => a + Math.floor(q() * (b - a + 1)), plan = {}, n = R.feldpreis.length;
+  for (let tag = zahl(R.kraehen.erster); tag <= R.tage; tag += zahl(R.kraehen.abstand)) { const reihe = Array.from({ length: n }, (_, k) => k); for (let k = n - 1; k > 0; k--) { const m = Math.floor(q() * (k + 1)); [reihe[k], reihe[m]] = [reihe[m], reihe[k]]; } plan[tag] = { reihe, tage: zahl(R.kraehen.tage) }; }
+  return plan;
+}
 const nachbarn = (i) => [i % 3 > 0 ? i - 1 : -1, i % 3 < 2 ? i + 1 : -1, i - 3, i + 3].filter((k) => k >= 0 && k < R.feldpreis.length);
 function neuesSpiel(seed) {
-  const z = { seed, tag: 1, geld: R.startgeld, felder: [], log: [], plan: wetterPlan(seed), markt: marktPlan(seed), druck: Object.fromEntries(Object.keys(R.sorten).map((n) => [n, 0])), stunden: R.stunden, regenAb: regenPlan(seed), lausTage: lausPlan(seed), traktor: 0, bewaesserung: 0, lager: [], kleingeld: 0, gespritzt: false, gestern: null, ende: null };
-  for (let i = 0; i < R.feldpreis.length; i++) z.felder.push({ gekauft: false, sorte: null, alter: 0, wasser: 50, gesundheit: 100, schaeden: ohneSchaden(), gegossen: false, duerr: false, gewaechshaus: false, laeuse: 0, kaefer: 0, gespritzt: false, leer: 0, muede: Object.fromEntries(Object.keys(R.sorten).map((n) => [n, 0])) });
+  const z = { seed, tag: 1, geld: R.startgeld, felder: [], log: [], plan: wetterPlan(seed), markt: marktPlan(seed), druck: Object.fromEntries(Object.keys(R.sorten).map((n) => [n, 0])), stunden: R.stunden, regenAb: regenPlan(seed), lausTage: lausPlan(seed), kraehenTage: kraehenPlan(seed), scheuche: null, traktor: 0, bewaesserung: 0, lager: [], kleingeld: 0, gespritzt: false, gestern: null, ende: null };
+  for (let i = 0; i < R.feldpreis.length; i++) z.felder.push({ gekauft: false, sorte: null, alter: 0, wasser: 50, gesundheit: 100, schaeden: ohneSchaden(), gegossen: false, duerr: false, gewaechshaus: false, laeuse: 0, kaefer: 0, gespritzt: false, kraehen: 0, leer: 0, muede: Object.fromEntries(Object.keys(R.sorten).map((n) => [n, 0])) });
   sagen(z, "Tag 1", "tag"); return z;
 }
 function sagen(z, text, art = "") { z.log.push({ text, art }); }
 // Gesundheit ist 100 minus alle Schäden. Jeder Schaden merkt sich seine Ursache.
-const ohneSchaden = () => ({ trocken: 0, nass: 0, frost: 0, ueberreif: 0, laeuse: 0 });
+const ohneSchaden = () => ({ trocken: 0, nass: 0, frost: 0, ueberreif: 0, laeuse: 0, kraehen: 0 });
 function gesundheitRechnen(f) { f.gesundheit = 100 - Object.values(f.schaeden).reduce((a, b) => a + b, 0); }
-function erholen(f, n) { for (const art of ["trocken", "nass", "frost", "ueberreif", "laeuse"]) { const k = Math.min(n, f.schaeden[art]); f.schaeden[art] -= k; n -= k; } gesundheitRechnen(f); }
-function leeren(f) { f.sorte = null; f.alter = 0; f.laeuse = 0; f.gespritzt = false; f.schaeden = ohneSchaden(); gesundheitRechnen(f); }
+function erholen(f, n) { for (const art of ["trocken", "nass", "frost", "ueberreif", "laeuse", "kraehen"]) { const k = Math.min(n, f.schaeden[art]); f.schaeden[art] -= k; n -= k; } gesundheitRechnen(f); }
+function leeren(f) { f.sorte = null; f.alter = 0; f.laeuse = 0; f.kraehen = 0; f.gespritzt = false; f.schaeden = ohneSchaden(); gesundheitRechnen(f); }
 const reif = (f) => f.sorte !== null && f.alter >= R.sorten[f.sorte].tage;
 const kisten = (f, sorte = f.sorte, gesundheit = f.gesundheit) => Math.round(R.kisten * gesundheit / 100 * (100 - f.muede[sorte]) / 100);
 function ermueden(f, sorte) { for (const n of Object.keys(f.muede)) f.muede[n] = n === sorte ? Math.min(R.boden.hoechstens, f.muede[n] + R.boden.ernte) : Math.max(0, f.muede[n] - R.boden.andere); }
@@ -288,6 +298,7 @@ function aufwand(z, art, sorte) {
   if (art === "giessen") return { std: R.bewaesserung[z.bewaesserung].std, geld: R.giessen.preis };
   if (art === "spritzen") return { std: R.pestizid.std, geld: R.pestizid.geld };
   if (art === "kaefer") return { std: R.kaefer.std, geld: R.kaefer.geld };
+  if (art === "scheuche") return { std: R.scheuche.std, geld: z.scheuche ? 0 : R.scheuche.preis };
   if (art === "raeumen") return { std: R.raeumen, geld: 0 };
   if (art === "bauen") return { std: R.bauen, geld: R.gewaechshaus };
   return { std: R.marktgang, geld: 0 };
@@ -307,6 +318,24 @@ function giessen(z, i) { const f = z.felder[i]; if (!f.gekauft || f.wasser >= 10
 function spritzen(z, i) { const f = z.felder[i]; if (!f.sorte || !arbeiten(z, aufwand(z, "spritzen"))) return; f.laeuse = 0; f.kaefer = 0; f.gespritzt = true; z.gespritzt = true; sagen(z, `Feld ${i + 1}: Pestizid gespritzt, −${R.pestizid.geld} Fr.`); vergehen(z, R.pestizid.std); }
 // Marienkäfer fressen jede Nacht Läuse und bleiben eine Weile.
 function kaeferAussetzen(z, i) { const f = z.felder[i]; if (!f.gekauft || f.kaefer || !arbeiten(z, aufwand(z, "kaefer"))) return; f.kaefer = R.kaefer.naechte; sagen(z, `Feld ${i + 1}: Marienkäfer ausgesetzt, −${R.kaefer.geld} Fr.`); vergehen(z, R.kaefer.std); }
+// Die Vogelscheuche: aufstellen kostet einmal Geld, versetzen nur Zeit.
+const scheucheWirkt = (z) => !!z.scheuche && z.tag - z.scheuche.seit < R.scheuche.wirkt;
+const geschuetzt = (z, i) => scheucheWirkt(z) && (z.scheuche.feld === i || nachbarn(z.scheuche.feld).includes(i));
+function scheucheStellen(z, i) {
+  const neu = !z.scheuche, a = aufwand(z, "scheuche"); if (!z.felder[i].gekauft || z.scheuche?.feld === i || !arbeiten(z, a)) return;
+  z.scheuche = { feld: i, seit: z.tag }; sagen(z, `Feld ${i + 1}: Vogelscheuche ${neu ? `aufgestellt, −${a.geld} Fr.` : "hierher versetzt"}`); kraehenVerjagen(z); vergehen(z, a.std);
+}
+function kraehenVerjagen(z) { z.felder.forEach((f, i) => { if (f.kraehen && geschuetzt(z, i)) { f.kraehen = 0; sagen(z, `Krähen fliegen erschrocken von Feld ${i + 1} weg`, "gut"); } }); }
+// Am Abend haben die Krähen den ganzen Tag gefressen.
+function kraehenAbend(z) {
+  z.felder.forEach((f, i) => { if (!f.kraehen) return; schaden(z, f, i, R.kraehen.schaden, "kraehen", "Krähen fressen"); if (f.kraehen && --f.kraehen === 0) sagen(z, `Krähen ziehen von Feld ${i + 1} weiter`); });
+}
+function kraehenMorgen(z) {
+  kraehenVerjagen(z); const plan = z.kraehenTage[z.tag]; if (!plan) return;
+  const i = plan.reihe.find((k) => { const f = z.felder[k]; return R.kraehen.frisst.includes(f.sorte) && f.alter >= 1 && !f.gewaechshaus && !f.kraehen; }); if (i === undefined) return;
+  if (geschuetzt(z, i)) { sagen(z, `Krähen kreisen über Feld ${i + 1} und fliegen wieder davon`, "gut"); return; }
+  z.felder[i].kraehen = plan.tage; sagen(z, `Krähen landen auf Feld ${i + 1}`, "schlecht");
+}
 function feldRaeumen(z, i) { const f = z.felder[i]; if (!f.sorte || !arbeiten(z, aufwand(z, "raeumen"))) return; sagen(z, `Feld ${i + 1}: ${f.sorte} ausgerissen, Feld geräumt`); leeren(f); vergehen(z, R.raeumen); }
 function ernten(z, i) { const f = z.felder[i]; if (z.ende || !reif(f) || !arbeiten(z, aufwand(z, "ernten"))) return; const n = kisten(f); if (n) z.lager.push({ sorte: f.sorte, kisten: n, haltbar: R.sorten[f.sorte].haltbar, gespritzt: f.gespritzt }); sagen(z, `Feld ${i + 1}: ${f.sorte} geerntet, ${n} Kisten`, "gut"); if (f.muede[f.sorte]) sagen(z, `Feld ${i + 1}: müder Boden, ${f.muede[f.sorte]} % weniger Ertrag`, "schlecht"); ermueden(f, f.sorte); leeren(f); vergehen(z, aufwand(z, "ernten").std); }
 function verkaufen(z, sorte, n) {
@@ -328,6 +357,7 @@ function warnungen(z, f) {
   const heute = z.plan[z.tag - 1].vorhersagen[0], liste = [], amAbend = f.wasser - (geregnet(z) ? 0 : verdunstung(heute) * R.sorten[f.sorte].durst * restSonne(z));
   if (!regnetNoch(z)) { if (amAbend <= 0 && !f.duerr) liste.push("Trocknet heute aus, jetzt giessen!"); else if (amAbend < 20) liste.push("Das Wasser reicht nicht für den Tag, heute noch giessen!"); }
   if (f.laeuse) liste.push(f.kaefer ? `Läuse ${f.laeuse} %, ${f.laeuse * R.laeuse.faktor + R.laeuse.plus - R.kaefer.frisst < f.laeuse ? "die Marienkäfer fressen sie auf." : "zu viele für die Marienkäfer!"}` : `Läuse ${f.laeuse} %, sie vermehren sich jede Nacht!`);
+  if (f.kraehen) liste.push(scheucheWirkt(z) || !z.scheuche ? "Krähen fressen hier! Eine Vogelscheuche verjagt sie." : "Krähen fressen hier! An die Vogelscheuche haben sie sich gewöhnt, versetze sie.");
   if (f.alter >= R.sorten[f.sorte].tage + 4) liste.push("Wird heute Nacht überreif, jetzt ernten!");
   else if (heute.min < R.frost.unter && !f.gewaechshaus) liste.push(reif(f) ? "Heute Nacht Frost, jetzt ernten!" : "Heute Nacht Frost, nur ein Gewächshaus schützt.");
   return liste;
@@ -387,7 +417,7 @@ function staatKommt(z) {
 // Die Nacht beginnt erst, wenn der Arbeitstag vorbei ist.
 function nachtVergeht(z) {
   if (z.ende || z.stunden > 0) return;
-  staatKommt(z);
+  staatKommt(z); kraehenAbend(z);
   const nacht = z.plan[z.tag - 1].echt.min, kalt = nacht < R.kalteNacht;
   if (kalt) sagen(z, `Kalte Nacht, ${nacht} °C`);
   for (const f of z.felder) { f.gegossen = false; f.duerr = false; }
@@ -411,7 +441,7 @@ function nachtVergeht(z) {
   if (z.tag === R.tage) { z.ende = "fertig"; return; }
   z.gestern = Object.fromEntries(Object.keys(R.sorten).map((n) => [n, marktpreis(z, n)]));
   for (const n of Object.keys(z.druck)) z.druck[n] = Math.max(0, z.druck[n] - R.markt.erholung);
-  z.tag++; z.stunden = R.stunden; sagen(z, `Tag ${z.tag}`, "tag");
+  z.tag++; z.stunden = R.stunden; sagen(z, `Tag ${z.tag}`, "tag"); kraehenMorgen(z);
 }
 </script>
 
@@ -438,6 +468,7 @@ const ICONS = {
   kaefer: `<ellipse cx="16" cy="18" rx="10" ry="9.5" fill="#d8352c"/><path d="M16 8.5v19" stroke="#2b2a27" stroke-width="2"/><path d="M9 10.5a8 6 0 0 1 14 0z" fill="#2b2a27"/><g fill="#2b2a27"><circle cx="11" cy="17" r="1.9"/><circle cx="21" cy="17" r="1.9"/><circle cx="12" cy="23" r="1.6"/><circle cx="20" cy="23" r="1.6"/></g>`,
   spritzen: `<path d="M9 12h10v16H9z" fill="#b9d36a" stroke="#6f8a2c" stroke-width="1.8"/><path d="M11 12V7h7l3 3" fill="none" stroke="#6b675e" stroke-width="3" stroke-linejoin="round"/><path d="M11 20l6 5M17 20l-6 5" stroke="#6f3030" stroke-width="2"/><g fill="#9ac23a"><circle cx="25" cy="7" r="1.5"/><circle cx="28" cy="10" r="1.5"/><circle cx="25" cy="13" r="1.5"/><circle cx="29" cy="5" r="1.2"/></g>`,
   raeumen: `<path d="M22 4L13 17" stroke="#94622e" stroke-width="3" stroke-linecap="round"/><path d="M14 15l4 4-6 9c-4 1-7-2-6-6z" fill="#8a8f9c" stroke="#5f6470" stroke-width="1.4"/><path d="M20 27h9M23 22l5 5M28 21l-4 6" stroke="#7f9a3a" stroke-width="2" stroke-linecap="round"/>`,
+  scheuche: `<path d="M16 12v18M5 17h22" stroke="#94622e" stroke-width="2.6" stroke-linecap="round"/><path d="M9 15h14l-2 10H11z" fill="#d9493f"/><circle cx="16" cy="10.5" r="4.5" fill="#f3d58a"/><path d="M8 8h16M11 8l2-6h6l2 6z" fill="#8a5a3e" stroke="#5d3b28" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 15l3 2-3 2M29 15l-3 2 3 2" fill="none" stroke="#e2b23b" stroke-width="1.8"/>`,
   warten: `<circle cx="16" cy="16" r="12" fill="#fff" stroke="#6b675e" stroke-width="2.6"/><path d="M16 9v7l5 3" fill="none" stroke="#6b675e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`,
   tag: `<circle cx="16" cy="16" r="7" fill="#ffd24a"/><g stroke="#ffd24a" stroke-width="2.6" stroke-linecap="round"><path d="M16 3v3M16 26v3M3 16h3M26 16h3M7 7l2 2M23 23l2 2M25 7l-2 2M7 25l2-2"/></g>`,
   neu: `<rect x="5" y="5" width="22" height="22" rx="5" fill="#fff" stroke="#6b675e" stroke-width="2.4"/><g fill="#d9493f"><circle cx="11" cy="11" r="2.2"/><circle cx="21" cy="11" r="2.2"/><circle cx="16" cy="16" r="2.2"/><circle cx="11" cy="21" r="2.2"/><circle cx="21" cy="21" r="2.2"/></g>`,
@@ -482,7 +513,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tippKnop
 document.addEventListener("scroll", () => { if (tippKnopf) tippZeigen(null); }, true);
 addEventListener("resize", () => { if (tippKnopf) tippZeigen(null); });
 function balken(name, anteil, text, farbe) { const d = el("div", undefined, "zeile"), b = el("div", undefined, "balken"), i = el("i"); i.style.width = Math.min(100, anteil) + "%"; i.style.background = farbe; b.append(i); d.append(el("span", name), b, el("span", text)); return d; }
-const URSACHEN = { trocken: ["trocken", "#e08a2e"], nass: ["überwässert", "#2f62c9"], frost: ["Frost", "#8fd0ee"], ueberreif: ["überreif", "#80523a"], laeuse: ["Läuse", "#b04a9c"] };
+const URSACHEN = { trocken: ["trocken", "#e08a2e"], nass: ["überwässert", "#2f62c9"], frost: ["Frost", "#8fd0ee"], ueberreif: ["überreif", "#80523a"], laeuse: ["Läuse", "#b04a9c"], kraehen: ["Krähen", "#4b4470"] };
 function gesundheitsBalken(f) {
   const d = balken("Gesundheit", f.gesundheit, f.gesundheit, "#4c9a4f"), b = d.children[1], teile = Object.entries(URSACHEN).filter(([a]) => f.schaeden[a] > 0), liste = [d];
   d.classList.add("breit"); b.classList.add("gesund");
@@ -565,6 +596,8 @@ function feldKarte(f, i) {
     tun.append(knopf({ icon: "raeumen", text: "Feld räumen", a: aufwand(z, "raeumen"), tun: () => feldRaeumen(z, i), was: `Reisst alle Pflanzen aus. Die Läuse sind weg, aber auch deine ${f.sorte}.` }));
   }
   if (f.sorte && !f.kaefer) tun.append(knopf({ icon: "kaefer", text: "Marienkäfer", a: aufwand(z, "kaefer"), tun: () => kaeferAussetzen(z, i), was: "Fressen jede Nacht Läuse und schützen das Feld vor neuen. Gegen einen starken Befall kommen sie nicht mehr an.", infos: [["Bleiben", naechte(R.kaefer.naechte)], ...(f.laeuse ? [["Läuse jetzt", `${f.laeuse} %`]] : [])] }));
+  if (z.scheuche?.feld === i) { if (ansicht !== "pixel" || scheucheWirkt(z)) k.append(el("div", scheucheWirkt(z) ? `Vogelscheuche, wirkt noch ${tageText(R.scheuche.wirkt - z.tag + z.scheuche.seit)}` : "Die Krähen haben sich an die Vogelscheuche gewöhnt", "klein")); }
+  else tun.append(knopf({ icon: "scheuche", text: "Vogelscheuche", a: aufwand(z, "scheuche"), tun: () => scheucheStellen(z, i), was: `${z.scheuche ? `Versetzt sie von Feld ${z.scheuche.feld + 1} hierher.` : "Stellt sie auf dieses Feld."} Sie schützt auch die direkten Nachbarfelder vor Krähen. Nach einer Weile gewöhnen sich die Krähen an sie, dann musst du sie versetzen.`, infos: [["Wirkt", tageText(R.scheuche.wirkt)], ["Krähen fressen", "Salat und Tomaten"]] }));
   if (!f.gewaechshaus) tun.append(knopf({ icon: "haus", text: "Gewächshaus", a: aufwand(z, "bauen"), tun: () => gewaechshausKaufen(z, i), was: `Schützt dieses Feld für immer vor Kälte und Frost. Ohne wächst in Nächten unter ${R.kalteNacht} °C nichts, unter ${R.frost.unter} °C gibt es Schaden.` }));
   k.append(tun); return k;
 }
@@ -641,6 +674,7 @@ const ZUSTAND = {
   trocken: { ...GRUEN, g: "#a8923f", G: "#7c6a33", l: "#c9b25a", L: "#dccb7e", r: "#b5503c", R: "#d58a68", u: "#b9a552", w: "#e8d9b8" },
   nass: { ...GRUEN, g: "#b3b440", G: "#85832f", l: "#ddd860", L: "#f3ee98", r: "#c9564a", u: "#cfcf62" },
   frost: { ...GRUEN, g: "#7fb1bb", G: "#4f7f92", l: "#c5e6ee", L: "#f4fdff", r: "#a65a78", R: "#e2b6cc", u: "#bfe0da", k: "#a9a7b5", K: "#dfe6ee" },
+  kraehen: { ...GRUEN, g: "#6f7f3c", G: "#3d4a35", l: "#95a552", L: "#b3bd7a", r: "#8f3a3a", R: "#b86a5c", u: "#8a9650" },
   laeuse: { ...GRUEN, g: "#9a8f6a", G: "#6b5f52", l: "#bcae84", L: "#d2c7a0", r: "#9c5a62", R: "#c08a8a", u: "#a89c78" },
   ueberreif: { ...GRUEN, g: "#8a7f3a", G: "#62552b", l: "#a89a4d", L: "#bdae63", r: "#7a4029", R: "#a3643f", u: "#7a6a34", k: "#8a6238", K: "#ad8452", w: "#c9b48c" },
 };
@@ -660,7 +694,7 @@ function pflanzenBild(f, zustand) {
 }
 // Feste, zufällig wirkende Reihenfolge, in der die 24 Pflanzen eines Feldes Schaden zeigen
 const FOLGE = PLOTS.map((_, i) => { const q = wuerfel(77 + i * 13), l = [...Array(24).keys()]; for (let n = 23; n > 0; n--) { const m = Math.floor(q() * (n + 1)); [l[n], l[m]] = [l[m], l[n]]; } const rang = []; l.forEach((p, n) => { rang[p] = n; }); return rang; });
-function zustandVon(f, rang) { let n = 0; for (const art of ["trocken", "nass", "frost", "ueberreif", "laeuse"]) { if (f.schaeden[art] > 0) { n += Math.max(1, Math.round(f.schaeden[art] * .24)); if (rang < n) return art; } } return "gesund"; }
+function zustandVon(f, rang) { let n = 0; for (const art of ["trocken", "nass", "frost", "ueberreif", "laeuse", "kraehen"]) { if (f.schaeden[art] > 0) { n += Math.max(1, Math.round(f.schaeden[art] * .24)); if (rang < n) return art; } } return "gesund"; }
 
 // ---------- Landschaft (steht still) ----------
 const land = flaeche(B, H), h = land.getContext("2d");
@@ -784,6 +818,39 @@ function wirkungenMalen(d) {
   for (const w of wirkung) { const p = w.feld === null ? { x: 12, y: 150, w: 100 } : PLOTS[w.feld]; g.globalAlpha = Math.min(1, (1.5 - w.t) * 2.5); schrift(g, w.text, p.x + p.w / 2 - w.text.length * 2, Math.round(p.y + 14 - w.t * 18 - w.platz * 8), w.gut ? "#ffe27a" : "#ffffff", DUNKEL); g.globalAlpha = 1; }
 }
 let logStand = z.log.length;
+// ---------- Krähen und Vogelscheuche ----------
+const SCHWARZ = { o: "#1d1830", v: "#6a63a0", w: "#fff6ea", y: "#f2a93b" };
+const KRAEHE = {
+  steht: ["......ooo..", ".....owooyy", "....ooooyy.", ".oovvooo...", "oovvvooo...", ".oooooo....", "....y.y....", "....y.y...."], pickt: ["...........", "...ooo.....", ".oovvooo...", "oovvvoooo..", ".oooooowo..", "....y.oooy.", "....y.y..yy"],
+  auf: ["o.........o", "oo.......oo", "voo.....oov", ".vooo.ooov.", "..vooooow..", "....oooooyy", ".....oo...."], ab: ["....ooo....", "...ooooow..", "..oooooooyy", ".voo...oov.", "voo.....oov", "oo.......oo", "o.........o"],
+};
+const SCHEUCHE = [".....ooooo....", "....ohhhhho...", "...ohhhhhhho..", "..ooooooooooo.", "....oSSSSSo...", "....oSoSoSo...", "....oSSSSSo...", ".oooorrrrroooo", "oyrrrrRrrrrrry", ".oooorrrrroooo", "....orrrRro...", "....oyoyoyo...", "......opo.....", "......opo.....", "......opo....."], SCHEUCHENKLEID = { o: DUNKEL, h: "#8a5a3e", S: "#f3d58a", r: "#d0503f", R: "#f2b35a", y: "#f3cb62", p: "#94603f" };
+let fluege = []; // Schwärme in der Luft: landen, kreisen (und erschrecken) oder weg
+const nochNacht = (tag) => { const a = ablauf[0]; return !!a && a.tag === tag && !(a.art === "nacht" && a.t / a.dauer > .86); };
+function kraeheMalen(x, y, bild, rechts = true) { x = Math.round(x); y = Math.round(y); g.save(); if (!rechts) { g.translate(x * 2 + 11, 0); g.scale(-1, 1); } g.drawImage(figur("kraehe" + bild, KRAEHE[bild], SCHWARZ), x, y); g.restore(); }
+const kraehenPlatz = (i, n, t) => { const p = PLOTS[i], m = FOLGE[i][(n * 5 + Math.floor(t * .4 + n * .37)) % 24]; return [p.x + 5 + (m % 8) * 12.6, p.y + 5 + Math.floor(m / 8) * 17]; };
+function kraehenSitzen(i, t) {
+  if (fluege.some((f) => f.feld === i && f.art === "landen")) return;
+  for (let n = 0; n < 6; n++) { const [x, y] = kraehenPlatz(i, n, t), q = (t * .4 + n * .37) % 1, hopp = q < .12 ? Math.sin(q / .12 * Math.PI) * 5 : 0; g.globalAlpha = .25; r(g, "#1b1424", x + 1, y + 8, 9, 1); g.globalAlpha = 1; kraeheMalen(x, y - hopp, Math.sin(t * 5 + n * 2.3) > .2 ? "pickt" : "steht", (n + Math.floor(t * .4 + n * .37)) % 2 === 0); }
+}
+function scheucheMalen(i, t) {
+  if (z.scheuche?.feld !== i) return; const p = PLOTS[i], x = p.x - 3, y = p.y - 8, wind = Math.sin(t * 1.3) > .6 ? 1 : 0;
+  g.globalAlpha = .25; scheibe(g, "#1b1424", x + 7, y + 15, 5, 1); g.globalAlpha = 1; g.drawImage(figur("scheuche", SCHEUCHE, SCHEUCHENKLEID), x + wind, y);
+  if (!scheucheWirkt(z)) kraeheMalen(x + 1 + wind, y - 7 - (Math.sin(t * 2.2) > .85 ? 1 : 0), "steht", Math.sin(t * .7) > 0);
+}
+function fluegeMalen(d, t) {
+  fluege = fluege.filter((f) => f.t < f.dauer);
+  for (const f of fluege) {
+    if (f.wartet) { if (nochNacht(f.tag)) continue; f.wartet = false; } f.t += d;
+    for (let n = 0; n < 6; n++) {
+      const [zx, zy] = kraehenPlatz(f.feld, n, f.start ??= t), e = Math.max(0, f.t - n * .09), her = Math.min(1, e / 1.3), w = 1 - (1 - her) ** 2, fl = Math.floor(t * 11 + n) % 2 ? "auf" : "ab"; let x, y, rechts = false;
+      if (f.art === "weg") { const q = e / 1.3; x = zx - q * q * 330 - q * 30; y = zy - q * 170 - Math.sin(q * 9 + n) * 4; }
+      else { x = 530 + n * 11 + (zx - 530 - n * 11) * w; y = 8 + n * 7 + (zy - 8 - n * 7) * w * w + Math.sin(e * 7 + n) * 3; if (f.art === "landen" && her === 1) { kraeheMalen(zx, zy, "steht"); continue; }
+        if (f.art === "kreisen" && e > .85) { const q = e - .85, p = PLOTS[f.feld], cx = p.x + 55, cy = p.y - 6; if (q < 1.5) { x = cx + Math.cos(q * 5 + n) * 34; y = cy + Math.sin(q * 5 + n) * 13; rechts = Math.sin(q * 5 + n) < 0; } else { const u = q - 1.5; x = cx + Math.cos(7.5 + n) * 34 + u * u * 260 + u * 60; y = cy + Math.sin(7.5 + n) * 13 - u * 120; rechts = true; } } }
+      kraeheMalen(x, y, fl, rechts);
+    }
+  }
+}
 // ---------- Der Postbote ----------
 // Er bringt am Morgen nach dem Besuch vom Staat den Brief, wirft ihn über den Bauern vor die Haustür und flüchtet vor einem Huhn.
 const POST = ["....oooooo..", "...oyyyyyyo.", "..oyyyyyyyyo", "..oYYYYYYooo", "..ossssoso..", "..osssssnno.", "..ommmmmmmo.", "...omossmo..", "..oyyyyyyo..", ".osyyyyyyso.", ".osoyyyyoso.", "..ooyyyyoo.."];
@@ -802,7 +869,7 @@ function briefLandet() {
 function postBewegen(d) {
   if (!post) return; if (post.art === "wartet") {
     // Er läuft los, sobald es hell wird. Wer schon vorher den nächsten Tag beendet, sieht ihn sofort.
-    const a = ablauf[0]; if (a && a.tag === post.tag && !(a.art === "nacht" && a.t / a.dauer > .86)) return; if (ruhig) { briefLandet(); post = null; return; } post.art = "kommt";
+    if (nochNacht(post.tag)) return; if (ruhig) { briefLandet(); post = null; return; } post.art = "kommt";
   }
   post.t += d;
   if (post.art === "wirft") { if (post.t > 1 && !brief) briefLandet(); if (post.t > 1.7) { post.art = "geht"; post.t = 0; post.ziel = 1; } return; }
@@ -833,6 +900,8 @@ function ereignisse() {
   const neu = z.log.slice(logStand); logStand = z.log.length; let platz = 0;
   for (const { text } of neu) {
     const verkauft = text.match(/verkauft, (\+\d+) Fr/), kiste = text.match(/^Feld (\d): \S+ geerntet, (\d+)/);
+    const krah = text.match(/^Krähen (landen auf|kreisen über|ziehen von|fliegen erschrocken von) Feld (\d)/);
+    if (krah) { const art = { l: "landen", k: "kreisen" }[krah[1][0]] ?? "weg"; if (!ruhig) fluege.push({ feld: krah[2] - 1, art, t: 0, dauer: art === "kreisen" ? 4.4 : art === "landen" ? 1.9 : 2.3, wartet: ablauf.length > 0, tag: ablauf[0]?.tag }); continue; }
     if (/^Direktzahlung/.test(text)) { postKommt(text); continue; }
     if (verkauft) { wirkung.push({ feld: null, text: verkauft[1], gut: true, t: 0, platz: platz++ }); continue; }
     if (kiste) { wirkung.push({ feld: kiste[1] - 1, text: "+" + kiste[2], gut: false, t: 0, platz: platz++ }); if (!ruhig) { auftraege.push({ feld: kiste[1] - 1, art: "ernten" }); if (auftraege.length > 4) auftraege.splice(1, 1); } continue; }
@@ -876,7 +945,7 @@ function gewaechshausMalen(p) {
 }
 function blase(x, y, t, malen) { y += Math.floor(t * 2.5) % 2; r(g, DUNKEL, x, y, 13, 13); r(g, "#fffaf0", x + 1, y + 1, 11, 11); r(g, DUNKEL, x + 5, y + 13, 3, 2); r(g, "#fffaf0", x + 6, y + 12, 1, 2); malen(x + 1, y + 1); }
 // Alles, was hinter dem Ausrufezeichen steht. Rot: etwas tun. Blau: Regen kommt. Braun: nur müder Boden.
-const feldHinweise = (f) => [...warnungen(z, f), regenhinweis(z, f), bodenMuede(f)].filter(Boolean);
+const feldHinweise = (f) => [...warnungen(z, f), regenhinweis(z, f), z.scheuche && !scheucheWirkt(z) && z.felder[z.scheuche.feld] === f && "Die Krähen haben sich an die Vogelscheuche gewöhnt. Auf einem anderen Feld wirkt sie wieder.", bodenMuede(f)].filter(Boolean);
 const warnX = (p, f) => p.x + p.w - (reif(f) ? 31 : 16); // links neben dem Zeichen für reif
 function feldMalen(i, f, wasser, t, still) {
   const p = PLOTS[i];
@@ -890,9 +959,11 @@ function feldMalen(i, f, wasser, t, still) {
     g.globalAlpha = .22; r(g, "#1b1424", x + 1, y + hoch - 1, b.width, 2); g.globalAlpha = 1; g.drawImage(b, x, y, b.width, hoch);
   }
   if (f.laeuse) for (let n = 0; n < f.laeuse * .9; n++) { const m = FOLGE[i][n % 24], x = p.x + 5 + (m % 8) * 13.4 + (n * 7) % 9 + Math.sin(t * 1.5 + n) * 1.5, y = p.y + 6 + Math.floor(m / 8) * 18 + (n * 5) % 10; r(g, "#3f7a1c", x, y, 2, 2); r(g, n % 2 ? "#c6f04a" : "#e6ff8a", x, y, 1, 1); }
+  if (f.kraehen) kraehenSitzen(i, t);
   if (f.kaefer) for (let n = 0; n < 7; n++) { const w = t * .5 + n * 2.1, x = Math.round(p.x + 54 + Math.cos(w) * (14 + (n * 13) % 36)), y = Math.round(p.y + 26 + Math.sin(w * 1.3) * 20); r(g, DUNKEL, x - 1, y, 5, 3); r(g, DUNKEL, x, y - 1, 3, 5); r(g, "#e2342c", x, y, 3, 3); r(g, DUNKEL, x + 1, y, 1, 3); }
   if (z.bewaesserung === 2) { const x = p.x + 54, y = p.y + 20; r(g, DUNKEL, x - 2, y - 1, 5, 11); r(g, "#9aa3b2", x - 1, y, 3, 9); r(g, "#e2453c", x - 2, y - 3, 5, 3); }
   if (f.gewaechshaus) gewaechshausMalen(p);
+  scheucheMalen(i, t);
   // Wasser und Gesundheit unter dem Feld
   const y = p.y + p.h + 4;
   r(g, DUNKEL, p.x + 7, y - 1, 46, 6); r(g, "#5d4a58", p.x + 8, y, 44, 4); r(g, wasser < 20 ? "#e2563c" : "#4aa8e0", p.x + 8, y, Math.round(wasser * .44), 4); r(g, "#ffffff55", p.x + 8, y, Math.round(wasser * .44), 1);
@@ -930,7 +1001,7 @@ function malen(d) {
   kistenMalen();
   if (z.bewaesserung === 1) { scheibe(g, DUNKEL, 113, 163, 5); scheibe(g, "#4f9a3c", 113, 163, 4); scheibe(g, DUNKEL, 113, 163, 2); r(g, "#86c84b", 111, 160, 3, 1); r(g, "#ffd45e", 117, 165, 4, 2); }
   if (!nachts) huehnerMalen(t); postBewegen(d);
-  for (let i = 0; i < 3; i++) feldMalen(i, bild[i], wasserVon(i), t, still); const vorn = bauer.y > 225; if (!vorn) bauerMalen(t); for (let i = 3; i < 6; i++) feldMalen(i, bild[i], wasserVon(i), t, still); if (vorn) bauerMalen(t); traktorSzene(t); postMalen(t);
+  for (let i = 0; i < 3; i++) feldMalen(i, bild[i], wasserVon(i), t, still); const vorn = bauer.y > 225; if (!vorn) bauerMalen(t); for (let i = 3; i < 6; i++) feldMalen(i, bild[i], wasserVon(i), t, still); if (vorn) bauerMalen(t); traktorSzene(t); postMalen(t); fluegeMalen(d, t);
   if (!nachts && luft.regen < .2) for (let i = 0; i < 6; i++) { const f = bild[i]; if (f.gekauft && f.sorte !== "Kartoffeln") continue; const q = PLOTS[i], x = q.x + 55 + Math.sin(t * .6 + i * 2) * 44, y = q.y + 24 + Math.cos(t * .9 + i * 1.3) * 18, fl = Math.floor(t * 8 + i) % 2, c = i % 2 ? "#ffffff" : "#ffb84d"; r(g, c, x - (fl ? 2 : 1), y, fl ? 2 : 1, 2); r(g, c, x + 1, y, fl ? 2 : 1, 2); r(g, DUNKEL, x, y, 1, 2); }
   // Farbton der Tageszeit, nur auf dem Land
   umriss.clearRect(0, 0, B, H); umriss.drawImage(welt.canvas, 0, 0);
@@ -946,7 +1017,7 @@ function malen(d) {
   if (a && a.art === "nacht" && a.wetter.min < R.kalteNacht) { const n = Math.sin(Math.min(1, p * 1.2) * Math.PI), q = wuerfel(88), frost = a.wetter.min < R.frost.unter; g.globalAlpha = n * (frost ? .85 : .4); for (let i = 0; i < (frost ? 900 : 260); i++) r(g, i % 3 ? "#dff3ff" : "#a9cdf0", q() * B, 90 + q() * 196, frost && i % 5 === 0 ? 2 : 1, 1); if (frost) for (let i = 0; i < 40; i++) { const x = (i * 83) % B, y = 96 + (i * 47) % 180; if (Math.sin(t * 4 + i) > .5) { r(g, "#ffffff", x, y - 1, 1, 3); r(g, "#ffffff", x - 1, y, 3, 1); } } g.globalAlpha = 1; }
   if (nachts && (a?.wetter.min ?? 20) >= R.kalteNacht) for (let i = 0; i < 30; i++) { const n = Math.sin(t * 2 + i * 1.9); if (n < 0) continue; const x = 20 + (i * 47) % 470 + Math.sin(t * .5 + i) * 7, y = 112 + (i * 31) % 160 + Math.cos(t * .6 + i) * 5; g.globalAlpha = .3 * n; r(g, "#e6ff8a", x - 1, y - 1, 4, 4); g.globalAlpha = n; r(g, "#f6ffb8", x, y, 2, 2); g.globalAlpha = 1; }
   if (gewaehlt !== null) { const q = PLOTS[gewaehlt], s = Math.floor(t * 3) % 2; for (const [x, y, dx, dy] of [[q.x - 4 - s, q.y - 4 - s, 1, 1], [q.x + q.w + 3 + s, q.y - 4 - s, -1, 1], [q.x - 4 - s, q.y + q.h + 12 + s, 1, -1], [q.x + q.w + 3 + s, q.y + q.h + 12 + s, -1, -1]]) for (const [f, n] of [[DUNKEL, 1], ["#ffe27a", 0]]) { r(g, f, (dx > 0 ? x : x - 8) + n, y + n, 9, 2); r(g, f, x + n - (dx < 0 ? 1 : 0), (dy > 0 ? y : y - 7) + n, 2, 9); } }
-  wirkungenMalen(d);
+  wirkungenMalen(d); if (!ruhig) haendlerBewegen(t);
 }
 function runde(jetzt) { if (ansicht !== "pixel") { laeuft = false; return; } const d = Math.min(.05, (jetzt - vorherT) / 1000 || 0); vorherT = jetzt; malen(d); requestAnimationFrame(runde); }
 
@@ -976,6 +1047,7 @@ const PIXELICONS = {
   kaefer: ["................", ".....oooooo.....", "....oooooooo....", "...oowoooowoo...", "..orrroooorrro..", ".orrrrroorrrrro.", ".orrorrooorrrro.", "orroorrooroorrro", "orrrrrroorrrrrro", "orrrrrroorrrrrro", ".orroorroorooro.", ".orroorroorooro.", "..orrrroorrrro..", "...oorroorroo...", ".....oooooo....."],
   spritzen: [".....ooooo...l..", "....oHHHHHo.l..l", "....oHooooo...l.", "....oHo.....l..l", "..ooooooo.....l.", ".olLLLLLlo..l...", ".olLLLLLlo......", ".olrLLLrlo......", ".ollrLrllo......", ".olLLrLLlo......", ".ollrLrllo......", ".olrLLLrlo......", ".olLLLLLlo......", ".ogggggggo......", "..ooooooo......."],
   raeumen: ["............oo..", "...........oAAo.", "..........oAAo..", ".........oAAo...", "........oAAo....", ".......oAAo.....", "......oAAo......", "....oooAo.......", "...oHHHoo....g..", "..oHHHHHo..g.g..", ".oHHHHHHo...gg.g", ".oHHHHHo..g..gg.", ".oHHHHo....g.g..", "..oooo....gggggg"],
+  scheuche: [".....oooooo.....", "....oxxxxxxo....", "..oooooooooooo..", "....offffffo....", "....ofoffofo....", "....offffffo....", ".oooorrrrrroooo.", "oqrrrrRrrrrrrrqo", ".oooorrrrRroooo.", "....orrRrrro....", "....orrrrrro....", "....oqoqoqqo....", "......oAAo......", "......oAAo......", "......oooo......"],
   warten: [".....oooooo.....", "...oowwwwwwoo...", "..owwwwoowwwwo..", ".owwwwwoowwwwwo.", ".owwwwwoowwwwwo.", "owwwwwwoowwwwwwo", "owwwwwwoowwwwwwo", "owwwwwwooooowwwo", "owwwwwwwoooowwwo", "owwwwwwwwwwwwwwo", ".owwwwwwwwwwwwo.", ".owwwwwwwwwwwwo.", "..owwwwwwwwwwo..", "...oowwwwwwoo...", ".....oooooo....."],
   geld: [".....oooooo.....", "...ooQQQQQQoo...", "..oQQqqqqqqQQo..", ".oQqqmmqqqqqqQo.", ".oQqmqxxxxxqqQo.", "oQqmqqxqqqqqqqQo", "oQqqqqxqqqqqqqQo", "oQqqqqxxxxqqqqQo", "oQqqqqxqqqqqqqQo", "oQqqqqxqqqqqqqQo", ".oQqqqxqqqqqqQo.", ".oQqqqqqqqqqqQo.", "..oQQqqqqqqQQo..", "...ooQQQQQQoo...", ".....oooooo....."],
   tag: ["................", ".......qq.......", "..q....qq....q..", "...q........q...", ".....oooooo.....", "....oqqqqqqo....", "...oqmmqqqqqo...", ".qqoqmqqqqqqoqq.", ".qqoqqqqqqqqoqq.", "...oqqqqqqQQo...", "....oqqqQQQo....", ".....oooooo.....", "...q........q...", "..q....qq....q..", ".......qq......."],
@@ -990,12 +1062,21 @@ pixelIcon = (name) => { if (!iconBilder[name]) { const c = flaeche(16, 16); if (
 const MARKISE = { Salat: ["#58a544", "#3b7f35"], Kartoffeln: ["#c98a3d", "#99642a"], Tomaten: ["#d94f4a", "#a83239"] };
 const STANDLEUTE = { Salat: ["#8a5fb5", "#f2b98c"], Kartoffeln: ["#4f7fb5", "#c98a62"], Tomaten: ["#3f8f6a", "#f6cfa6"] };
 // Die vier Kisten auf dem Stand füllen sich mit dem, was davon im Lager liegt.
-pixelStand = (n, menge) => {
-  const c = flaeche(160, 42), k = c.getContext("2d"), [hell, dunkel] = MARKISE[n], [kleid, haut] = STANDLEUTE[n], [ware, glanz] = WARENFARBE[n];
+// Die Händler nicken und schauen sich um. Neu gemalt wird nur, wenn sich der Kopf bewegt.
+const staende = {};
+pixelStand = (n, menge) => { const c = flaeche(160, 42); c.className = "stand"; c.setAttribute("aria-hidden", "true"); staende[n] = { k: c.getContext("2d"), menge, kopf: "" }; haendlerBewegen(uhr); return c; };
+function haendlerBewegen(t) {
+  Object.entries(staende).forEach(([n, s], i) => {
+    const nick = Math.round(Math.sin(t * 3.1 + i * 2) * .5 + Math.sin(t * 1.1 + i) * .6), blick = Math.sin(t * .6 + i * 2.4) > .75 ? 1 : Math.sin(t * .6 + i * 2.4) < -.75 ? -1 : 0, zu = Math.sin(t * .9 + i * 3) > .985, kopf = [nick, blick, zu].join();
+    if (kopf !== s.kopf) { s.kopf = kopf; standMalen(s.k, n, s.menge, nick, blick, zu); }
+  });
+}
+function standMalen(k, n, menge, nick, blick, zu) {
+  const [hell, dunkel] = MARKISE[n], [kleid, haut] = STANDLEUTE[n], [ware, glanz] = WARENFARBE[n];
   r(k, "#6b4450", 5, 13, 150, 22); r(k, "#573644", 5, 13, 150, 4); for (let x = 12; x < 152; x += 14) r(k, "#7a5160", x, 17, 1, 15);
   r(k, DUNKEL, 3, 12, 5, 38); r(k, "#b07c50", 4, 12, 3, 38); r(k, DUNKEL, 152, 12, 5, 38); r(k, "#b07c50", 153, 12, 3, 38);
   // Verkäufer
-  r(k, DUNKEL, 73, 15, 14, 4); r(k, "#f3cb62", 74, 16, 12, 2); r(k, DUNKEL, 75, 12, 10, 4); r(k, "#f3cb62", 76, 13, 8, 3); r(k, haut, 75, 18, 10, 7); r(k, DUNKEL, 77, 20, 2, 2); r(k, DUNKEL, 81, 20, 2, 2); r(k, "#b5503c", 79, 23, 2, 1); r(k, DUNKEL, 71, 25, 18, 8); r(k, kleid, 72, 26, 16, 7); r(k, "#fff6ea", 76, 26, 8, 7);
+  k.save(); k.translate(blick, nick); r(k, DUNKEL, 73, 15, 14, 4); r(k, "#f3cb62", 74, 16, 12, 2); r(k, DUNKEL, 75, 12, 10, 4); r(k, "#f3cb62", 76, 13, 8, 3); r(k, haut, 75, 18, 10, 8); for (const a of [77, 81]) r(k, DUNKEL, a + blick, zu ? 21 : 20, 2, zu ? 1 : 2); r(k, "#b5503c", 79 + blick, 23, 2, 1); k.restore(); r(k, DUNKEL, 71, 25, 18, 8); r(k, kleid, 72, 26, 16, 7); r(k, "#fff6ea", 76, 26, 8, 7);
   // Theke
   r(k, DUNKEL, 1, 32, 158, 10); r(k, "#dca066", 2, 33, 156, 4); r(k, "#f7d09a", 2, 33, 156, 1); r(k, "#b87a4a", 2, 37, 156, 5); for (let x = 14; x < 156; x += 18) r(k, "#94603f", x, 38, 1, 4);
   [12, 41, 98, 127].forEach((x, i) => { const voll = Math.max(0, Math.min(6, Math.ceil(menge - i * 6))); r(k, DUNKEL, x, 25, 22, 10); r(k, "#94603f", x + 1, 26, 20, 4); for (let m = 0; m < voll; m++) { const a = x + 1 + (m % 3) * 7, b = 25 - Math.floor(m / 3) * 4; r(k, DUNKEL, a, b - 1, 7, 6); r(k, ware, a + 1, b, 5, 5); r(k, glanz, a + 1, b, 2, 2); } r(k, "#dca066", x + 1, 29, 20, 5); r(k, "#b87a4a", x + 1, 31, 20, 1); });
@@ -1003,8 +1084,7 @@ pixelStand = (n, menge) => {
   r(k, DUNKEL, 69, 27, 22, 15); r(k, "#fff2d4", 70, 28, 20, 13); k.drawImage(figur("icon" + n, PIXELICONS[n], IP), 72, 28, 16, 13);
   // Markise
   r(k, DUNKEL, 0, 0, 160, 13); for (let i = 0; i < 10; i++) { const weiss = i % 2; r(k, weiss ? "#fff2d4" : hell, 1 + i * 16, 1, i === 9 ? 14 : 16, 10); r(k, weiss ? "#e0c9a4" : dunkel, 1 + i * 16, 9, i === 9 ? 14 : 16, 2); r(k, DUNKEL, 1 + i * 16, 11, 14, 5); r(k, weiss ? "#fff2d4" : hell, 2 + i * 16, 11, 12, 3); r(k, weiss ? "#e0c9a4" : dunkel, 3 + i * 16, 14, 10, 1); } r(k, "#ffffff55", 1, 1, 158, 1);
-  c.className = "stand"; c.setAttribute("aria-hidden", "true"); return c;
-};
+}
 
 // ---------- Bedienung ----------
 const knoepfe = PLOTS.map((p, i) => { const b = el("button", undefined, "feldknopf"); Object.assign(b.style, { left: p.x / B * 100 + "%", top: (p.y - 10) / H * 100 + "%", width: p.w / B * 100 + "%", height: (p.h + 24) / H * 100 + "%" }); b.onclick = () => { gewaehlt = gewaehlt === i ? null : i; menueZeigen(); }; $("bildflaeche").append(b); return b; });
@@ -1012,7 +1092,7 @@ const knoepfe = PLOTS.map((p, i) => { const b = el("button", undefined, "feldkno
 const warnknoepfe = PLOTS.map((p) => { const b = el("button", undefined, "warnknopf"); Object.assign(b.style, { top: (p.y - 18) / H * 100 + "%", width: 19 / B * 100 + "%", height: 21 / H * 100 + "%" }); hilfeKnopf(b, b); $("bildflaeche").append(b); return b; });
 const briefknopf = el("button", undefined, "warnknopf"); Object.assign(briefknopf.style, { left: (TUER[0] - 11) / B * 100 + "%", top: (TUER[1] - 13) / H * 100 + "%", width: 22 / B * 100 + "%", height: 21 / H * 100 + "%" });
 briefknopf.hidden = true; briefknopf.setAttribute("aria-label", "Brief vom Staat lesen"); hilfeKnopf(briefknopf, briefknopf); briefknopf.addEventListener("click", () => { if (brief) brief.gelesen = true; }); $("bildflaeche").append(briefknopf);
-function postWeg() { post = null; brief = null; briefknopf.hidden = true; }
+function postWeg() { fluege = []; post = null; brief = null; briefknopf.hidden = true; }
 function warnknoepfeZeigen() {
   warnknoepfe.forEach((b, i) => { const f = z.felder[i], liste = feldHinweise(f); b.hidden = !liste.length; b.style.left = (warnX(PLOTS[i], f) - 3) / B * 100 + "%"; b.tipp = { titel: `${warnungen(z, f).length ? "Achtung" : "Hinweis"}, Feld ${i + 1}`, was: liste }; b.setAttribute("aria-label", `Hinweis zu Feld ${i + 1}`); b.setAttribute("aria-expanded", "false"); });
 }
