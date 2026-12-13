@@ -1,0 +1,9 @@
+*
+!package.json
+!package-lock.json
+!hof-spielen.html
+!server
+!versuch/seite.mjs
+!versuch/zuschauen.js
+!music
+**/.DS_Store

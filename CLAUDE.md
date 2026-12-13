@@ -10,6 +10,7 @@ Ein kleiner Bauernhof mit Geld, Wetter und Markt. Menschen spielen ihn im Browse
   - `kern.mjs` ist der gemeinsame Kern: Er holt die Logik aus `hof-spielen.html` und legt als einzige Stelle fest, was ein Modell sieht und tun kann.
   - `menue.js`, `selber.js` und `zurueck.js` laufen im Browser, der Server hängt sie an `hof-spielen.html` an.
   - Partien liegen in `daten/` (nicht im Git). Bei einer Regeländerung zählen alte Partien nicht mehr im Highscore, weil sie sich nicht mehr nachspielen lassen.
+- Server im Internet (Hetzner), Image und automatischer Deploy bei jedem Push auf main: `BETRIEB.md`, `deploy/server/`, `.github/workflows/ci.yml`
 - Versuche über die Kommandozeile und Zuschau-Seite: `versuch/`
 - Wiederholungen gespielter Partien: `hof-*-partie*.html`
 - Protokolle und Notizbücher der Modelle: `laeufe/` (nicht im Git)

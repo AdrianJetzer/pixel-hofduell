@@ -1,5 +1,6 @@
 // Der Spielserver: Startmenü, selber spielen, eigene MCP-Links für Modelle, Zuschauen und Highscore.
-// Aufruf: npm start (http://localhost:5200). PORT ändert den Anschluss. Er ist nur vom eigenen Rechner aus erreichbar.
+// Aufruf: npm start (http://localhost:5200). PORT ändert den Anschluss. Ohne ADRESSE ist er nur vom eigenen Rechner aus erreichbar.
+// ADRESSE=https://… macht ihn öffentlich, hinter einem Proxy mit TLS (siehe BETRIEB.md). Dann gelten auch die GRENZEN.
 // Jede Partie ist eine Datei in daten/. Der Schlüssel im Link erlaubt zu spielen, mit der id kann man nur zuschauen.
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -10,6 +11,9 @@ import { REGELN, neuesProtokoll, partie } from "./kern.mjs";
 
 const PORT = Number(process.env.PORT ?? 5200), SEED = 1; // Alle spielen dieselbe Partie, sonst wäre der Highscore Glückssache.
 const ordner = process.env.DATEN ? new URL(process.env.DATEN + "/", "file://") : new URL("../daten/", import.meta.url); fs.mkdirSync(ordner, { recursive: true });
+const ADRESSE = process.env.ADRESSE ? new URL(process.env.ADRESSE).origin : null;
+// Im Internet kann jeder Partien anlegen. Das hält Platz und Rechenzeit im Rahmen, ohne dass man beim Spielen etwas davon merkt.
+const STUNDE = 3_600_000, GRENZEN = { partienProStunde: 30, anfragenProMinute: 1200, partien: 5000, groesse: 3_000_000, unbenutztTage: 7, angefangenTage: 60 };
 const skript = (n) => fs.readFileSync(new URL(n, import.meta.url), "utf8");
 // Die Musik liegt in music/. Gespielt wird nach Namen geordnet, 2 kommt vor 10. Ohne Dateien gibt es einfach keine Musik.
 const MUSIKORDNER = new URL("../music/", import.meta.url), TONARTEN = { m4a: "audio/mp4", mp3: "audio/mpeg", ogg: "audio/ogg", wav: "audio/wav" }, endung = (n) => n.split(".").pop().toLowerCase();
@@ -29,15 +33,31 @@ Schau dir mit hof_ansehen zuerst alles an und sag dabei, welches Modell du bist.
 
 // ---------- Partien ----------
 const nachSchluessel = new Map(), nachId = new Map();
-const speichern = (p) => { const datei = new URL(`${p.id}.json`, ordner), neu = new URL(`${p.id}.neu`, ordner); fs.writeFileSync(neu, JSON.stringify(p)); fs.renameSync(neu, datei); };
+const groesse = new Map(); // id → so viele Zeichen hat die gespeicherte Partie
+const speichern = (p) => { const datei = new URL(`${p.id}.json`, ordner), neu = new URL(`${p.id}.neu`, ordner); const text = JSON.stringify(p); groesse.set(p.id, text.length); fs.writeFileSync(neu, text); fs.renameSync(neu, datei); };
 const merken = (p) => { nachSchluessel.set(p.schluessel, p); nachId.set(p.id, p); return p; };
-for (const n of fs.readdirSync(ordner)) if (n.endsWith(".json")) try { merken(JSON.parse(fs.readFileSync(new URL(n, ordner), "utf8"))); } catch (e) { console.error(`${n} ist nicht lesbar: ${e.message}`); }
+for (const n of fs.readdirSync(ordner)) if (n.endsWith(".json")) try { const text = fs.readFileSync(new URL(n, ordner), "utf8"); groesse.set(merken(JSON.parse(text)).id, text.length); } catch (e) { console.error(`${n} ist nicht lesbar: ${e.message}`); }
 
 const spiele = new Map(); // laufende Partien im Speicher
 function spielVon(p) {
   if (!spiele.has(p.id)) spiele.set(p.id, partie(p.protokoll, (protokoll) => { if (protokoll.ende && !p.schluss) p.schluss = Date.now(); speichern(p); }));
-  return spiele.get(p.id);
+  const s = spiele.get(p.id); s.zuletzt = Date.now(); return s;
 }
+// Was lange niemand braucht, verlässt den Speicher. Aus der Datei geht es jederzeit am gleichen Ort weiter.
+// Im Internet verschwinden ausserdem Links, die nie jemand benutzt hat, und Partien, die lange liegen geblieben sind. Fertige bleiben.
+function aufraeumen() {
+  for (const [id, s] of spiele) if (Date.now() - s.zuletzt > STUNDE) spiele.delete(id);
+  if (ADRESSE) for (const p of nachId.values()) {
+    if (p.protokoll.ende) continue; const datei = new URL(`${p.id}.json`, ordner);
+    try { if (Date.now() - fs.statSync(datei).mtimeMs < (p.start ? GRENZEN.angefangenTage : GRENZEN.unbenutztTage) * 24 * STUNDE) continue; fs.rmSync(datei); } catch (e) { console.error(`${p.id} liess sich nicht aufräumen: ${e.message}`); continue; }
+    nachId.delete(p.id); nachSchluessel.delete(p.schluessel); spiele.delete(p.id); groesse.delete(p.id);
+  }
+}
+aufraeumen(); setInterval(aufraeumen, STUNDE).unref();
+// Zählt pro Absender in einem Zeitfenster. true heisst: zu viel.
+function zaehler(grenze, fenster) { let seit = 0, wer = new Map(); return (ip) => { if (Date.now() - seit > fenster) { seit = Date.now(); wer = new Map(); } const n = (wer.get(ip) ?? 0) + 1; wer.set(ip, n); return n > grenze; }; }
+const zuVieleAnfragen = zaehler(GRENZEN.anfragenProMinute, 60_000), zuVielePartien = zaehler(GRENZEN.partienProStunde, STUNDE);
+const absender = (anfrage) => String(anfrage.headers["x-forwarded-for"] ?? "").split(",").pop().trim() || anfrage.socket.remoteAddress; // Den letzten Eintrag setzt unser Proxy.
 const sauber = (t, n) => typeof t === "string" ? t.replace(/[\u0000-\u001f\u007f​-‏‪-‮⁦-⁩]/g, " ").replace(/\s+/g, " ").trim().slice(0, n) : "";
 const WIE = ["Muntere", "Flinke", "Schlaue", "Fleissige", "Freche", "Kluge", "Mutige", "Geduldige", "Lustige", "Frühe"], WER = ["Krähe", "Henne", "Ziege", "Biene", "Kuh", "Ente", "Gans", "Katze", "Schnecke", "Maus"];
 const zufall = (l) => l[crypto.randomInt(l.length)];
@@ -58,7 +78,7 @@ function highscore() {
 const stand = (p) => ({ id: p.id, name: p.name, art: p.art, start: p.start, tag: p.protokoll.tag, geld: p.protokoll.geld, ende: p.protokoll.ende, womit: womit(p), dauer: p.schluss ? p.schluss - p.start : null, platz: p.protokoll.ende ? highscore().findIndex((h) => h.id === p.id) + 1 : null });
 
 // ---------- Anfragen ----------
-const senden = (antwort, code, inhalt, typ = "application/json") => { antwort.writeHead(code, { "content-type": `${typ}; charset=utf-8`, "cache-control": "no-store", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer" }); antwort.end(typ === "application/json" ? JSON.stringify(inhalt) : inhalt); };
+const senden = (antwort, code, inhalt, typ = "application/json") => { antwort.writeHead(code, { "content-type": `${typ}; charset=utf-8`, "cache-control": "no-store", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "x-frame-options": "DENY", "content-security-policy": "default-src 'self' 'unsafe-inline' data: blob:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" }); antwort.end(typ === "application/json" ? JSON.stringify(inhalt) : inhalt); };
 const seite = (antwort, html, code = 200) => { const i = html.lastIndexOf("</body>"); senden(antwort, code, `${html.slice(0, i)}<script>{ const MUSIK = ${alsDaten(musik())};\n${skript("./musik.js")} }</script>\n${html.slice(i)}`, "text/html"); };
 async function koerper(anfrage, grenze = 300_000) {
   const teile = []; let n = 0; for await (const t of anfrage) { n += t.length; if (n > grenze) throw Object.assign(new Error("zu gross"), { code: 413 }); teile.push(t); }
@@ -73,15 +93,18 @@ async function mcp(anfrage, antwort, p) {
     if (m?.method === "initialize") { const n = sauber(m.params?.clientInfo?.name, 32); if (n && n !== p.harness && !p.start) { p.harness = n; speichern(p); } }
     if (m?.method === "tools/call") anfangen(p);
   }
+  if (groesse.get(p.id) > GRENZEN.groesse) return senden(antwort, 413, { fehler: "Diese Partie ist zu gross geworden." });
   const server = spielVon(p).mcpServer(ANLEITUNG, p.modell ? undefined : (m) => { const n = sauber(m, 32); if (n && !p.modell) { p.modell = n; p.selbstGesagt = true; speichern(p); } }), weg = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   antwort.on("close", () => { weg.close(); server.close(); });
   await server.connect(weg); await weg.handleRequest(anfrage, antwort, inhalt);
 }
 
 async function bedienen(anfrage, antwort) {
-  // Nur der eigene Rechner: Fremde Webseiten sollen im Browser keine Anfragen hierher schicken können.
+  if (anfrage.url === "/gesund") return senden(antwort, 200, { gesund: true });
+  // Nur unter der eigenen Adresse: Fremde Webseiten sollen im Browser keine Anfragen hierher schicken können.
   const host = anfrage.headers.host ?? "", herkunft = anfrage.headers.origin;
-  if (!/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host) || (herkunft && herkunft !== `http://${host}`)) return senden(antwort, 403, { fehler: "Nur vom eigenen Rechner aus." });
+  if (ADRESSE ? host !== new URL(ADRESSE).host || (herkunft && herkunft !== ADRESSE) : !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host) || (herkunft && herkunft !== `http://${host}`)) return senden(antwort, 403, { fehler: ADRESSE ? "Diese Adresse gehört nicht hierher." : "Nur vom eigenen Rechner aus." });
+  if (ADRESSE && zuVieleAnfragen(absender(anfrage))) return senden(antwort, 429, { fehler: "Das geht etwas zu schnell. Warte eine Minute." });
   const weg = new URL(anfrage.url, `http://${host}`).pathname, [, bereich, wer, was] = weg.split("/"), GET = anfrage.method === "GET", POST = anfrage.method === "POST";
   if (bereich === "mcp") { const p = nachSchluessel.get(wer); return p && p.art === "modell" && spielbar(p) ? mcp(anfrage, antwort, p) : senden(antwort, 404, { fehler: "Diese Partie gibt es nicht." }); }
   if (bereich === "music" && (GET || anfrage.method === "HEAD")) { let n = ""; try { n = decodeURIComponent(wer ?? ""); } catch { /* bleibt leer */ } return musik().includes(n) ? tonSenden(anfrage, antwort, n) : senden(antwort, 404, { fehler: "Dieses Stück gibt es nicht." }); }
@@ -99,7 +122,8 @@ async function bedienen(anfrage, antwort) {
   }
   if (bereich === "api") {
     if (GET && wer === "highscore") return senden(antwort, 200, highscore());
-    if (POST && wer === "partie") { const p = neuePartie(await koerper(anfrage, 2000)); return senden(antwort, 201, { id: p.id, schluessel: p.schluessel, name: p.name }); }
+    if (POST && wer === "partie") { if (ADRESSE && zuVielePartien(absender(anfrage))) return senden(antwort, 429, { fehler: "Du hast gerade sehr viele Partien angelegt. Versuch es in einer Stunde wieder." }); if (ADRESSE && nachId.size >= GRENZEN.partien) return senden(antwort, 503, { fehler: "Im Moment sind alle Plätze besetzt. Versuch es später wieder." });
+      const p = neuePartie(await koerper(anfrage, 2000)); return senden(antwort, 201, { id: p.id, schluessel: p.schluessel, name: p.name }); }
     const p = nachSchluessel.get(was); if (!p || !spielbar(p)) return senden(antwort, 404, { fehler: "Diese Partie gibt es nicht." });
     if (GET && wer === "partie") return senden(antwort, 200, stand(p));
     if (POST && wer === "zug" && p.art === "mensch") {
@@ -112,5 +136,7 @@ async function bedienen(anfrage, antwort) {
   }
   return GET ? menue(antwort, { ansicht: "fehlt" }, 404) : senden(antwort, 404, { fehler: "Gibt es nicht." });
 }
-http.createServer((anfrage, antwort) => bedienen(anfrage, antwort).catch((e) => { if (!e.code) console.error(e); if (!antwort.headersSent) senden(antwort, typeof e.code === "number" ? e.code : 500, { fehler: typeof e.code === "number" ? e.message : "Da ging etwas schief." }); else antwort.end(); }))
-  .listen(PORT, "127.0.0.1", () => console.log(`Pixel Hofduell läuft: http://localhost:${PORT}`));
+const dienst = http.createServer((anfrage, antwort) => bedienen(anfrage, antwort).catch((e) => { if (!e.code) console.error(e); if (!antwort.headersSent) senden(antwort, typeof e.code === "number" ? e.code : 500, { fehler: typeof e.code === "number" ? e.message : "Da ging etwas schief." }); else antwort.end(); }))
+  .listen(PORT, ADRESSE ? "0.0.0.0" : "127.0.0.1", () => console.log(`Pixel Hofduell läuft: ${ADRESSE ?? `http://localhost:${PORT}`}`));
+// Gespeichert ist nach jedem Zug schon alles, es braucht also nur ein sauberes Ende.
+for (const signal of ["SIGTERM", "SIGINT"]) process.on(signal, () => { dienst.close(); dienst.closeAllConnections(); process.exit(0); });

@@ -1,0 +1,32 @@
+# Pixel Hofduell auf dem Server. Die Werte kommen aus .env (Vorlage: env.example), siehe BETRIEB.md.
+# Die Action kopiert dieses Verzeichnis bei jedem Deploy auf den Server, .env und daten/ bleiben dort.
+name: pixel-hofduell
+
+services:
+  # Keine Ports: Der Caddy des Servers hält 80/443 mit TLS und leitet den Namen über das Netz proxy hierher.
+  spiel:
+    image: ${HOFDUELL_IMAGE:?HOFDUELL_IMAGE fehlt in .env}:${HOFDUELL_TAG:?HOFDUELL_TAG fehlt in .env}
+    restart: unless-stopped
+    environment:
+      ADRESSE: https://${APP_DOMAIN:?APP_DOMAIN fehlt in .env}
+    volumes:
+      - ./daten:/daten
+    networks:
+      proxy:
+        # Unter diesem Namen findet der vordere Caddy uns.
+        aliases: [pixel-hofduell]
+    # Auf dem Server laufen auch andere Dinge, darum bekommt das Spiel nur, was es braucht.
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    cpus: 1
+    pids_limit: 100
+    logging:
+      options: { max-size: 5m, max-file: "3" }
+
+networks:
+  # Das Netz des Caddy auf dem Server. Es gibt es schon, compose legt es nicht an.
+  proxy:
+    external: true
+    name: ${PROXY_NETZ:-web}
