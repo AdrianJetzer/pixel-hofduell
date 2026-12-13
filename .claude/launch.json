@@ -2,6 +2,14 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "hof",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "server/server.mjs"
+      ],
+      "port": 5200
+    },
+    {
       "name": "hof-live",
       "runtimeExecutable": "node",
       "runtimeArgs": [

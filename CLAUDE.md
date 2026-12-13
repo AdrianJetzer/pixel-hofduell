@@ -5,10 +5,14 @@ Ein kleiner Bauernhof mit Geld, Wetter und Markt. Menschen spielen ihn im Browse
 - Entscheide, Regeln, Auswertungen und offene Fragen: `HOF.md`
 - Spiel mit Simulator und Pixel-Ansicht: `hof-spielen.html` (eine einzige Datei, im Browser öffnen)
 - Grafische Übersicht aller Regeln: `regeln.html`, nur für Menschen. Bei jeder Regeländerung von Hand nachführen.
-- MCP-Server, Startskript und Zuschauen: `versuch/`
+- **Spielserver: `server/`, starten mit `npm start`** (http://localhost:5200). Startmenü, selber spielen, eigene MCP-Links für Modelle, Highscore.
+  - `kern.mjs` ist der gemeinsame Kern: Er holt die Logik aus `hof-spielen.html` und legt als einzige Stelle fest, was ein Modell sieht und tun kann.
+  - `menue.js`, `selber.js` und `zurueck.js` laufen im Browser, der Server hängt sie an `hof-spielen.html` an.
+  - Partien liegen in `daten/` (nicht im Git). Bei einer Regeländerung zählen alte Partien nicht mehr im Highscore, weil sie sich nicht mehr nachspielen lassen.
+- Versuche über die Kommandozeile und Zuschau-Seite: `versuch/`
 - Wiederholungen gespielter Partien: `hof-*-partie*.html`
 - Protokolle und Notizbücher der Modelle: `laeufe/` (nicht im Git)
-- Regeltests: `npm test`
+- Tests für Regeln und Server: `npm test`
 
 Entstanden im Aquarium-Projekt (`../aquarium`, Ordner `entwuerfe/`), seit 13. Dezember 2026 eigenständig.
 

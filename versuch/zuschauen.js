@@ -23,9 +23,9 @@ spruch.setAttribute("aria-live", "polite");
 // Ein Gedanke hat: was (der Zug), warum (die Begründung) und, wenn etwas ausprobiert wird, versuch (was es herausfinden will). Schreibt das Modell eine Notiz, ist das die Erkenntnis.
 function gedankeZeigen({ was, warum, versuch, notiz, fehl }) {
   const zeilen = [["Was ich mache", was], ["Warum", warum], ["Ich probiere aus", versuch], ["Erkenntnis", notiz], ["Ging nicht", fehl]].filter(([, t]) => t);
-  spruch.replaceChildren(el("h2", "Was sich das Modell jetzt überlegt"), ...zeilen.map(([name, text]) => { const d = el("div", undefined, { "Ich probiere aus": "gzeile versuch", "Erkenntnis": "gzeile erkenntnis", "Ging nicht": "gzeile fehl" }[name] ?? "gzeile"); d.append(el("span", name), el("span", text)); return d; }));
+  spruch.replaceChildren(el("h2", PROTOKOLL.mensch ? `Was ${PROTOKOLL.modell} macht` : "Was sich das Modell jetzt überlegt"), ...zeilen.map(([name, text]) => { const d = el("div", undefined, { "Ich probiere aus": "gzeile versuch", "Erkenntnis": "gzeile erkenntnis", "Ging nicht": "gzeile fehl" }[name] ?? "gzeile"); d.append(el("span", name), el("span", text)); return d; }));
 }
-const BEREIT = { was: "Noch nichts, ich warte auf Start.", warum: `Dann siehst du die Partie von ${PROTOKOLL.modell}, mit seinen eigenen Worten.` };
+const BEREIT = { was: "Noch nichts, ich warte auf Start.", warum: `Dann siehst du die Partie von ${PROTOKOLL.modell}${PROTOKOLL.mensch ? "" : ", mit seinen eigenen Worten"}.` };
 gedankeZeigen(BEREIT);
 // ---------- Tempo ----------
 // zeichen: so viele Zeichen liest man pro Sekunde. pausen: Faktor für alles ohne Text, auch für die Animationen.

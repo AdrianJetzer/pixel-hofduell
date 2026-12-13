@@ -1,4 +1,5 @@
 node_modules/
 laeufe/
+daten/
 .DS_Store
 .env

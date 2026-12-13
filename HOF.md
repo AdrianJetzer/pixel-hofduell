@@ -46,7 +46,13 @@ Nächstes Projekt nach dem Aquarium. Dieser Ordner enthält nur Entwürfe, das P
 - **Tageswechsel in der Pixel-Ansicht:** Wetterbericht, Tag und Uhr gehören während der Abend- und Nachtanimation noch zum alten Tag und wechseln erst, wenn es hell wird.
 - **Aufteilung der Pixel-Ansicht (13. Dezember 2026):** Alles soll ohne Scrollen sichtbar sein. Oben eine Zeile mit Ansicht, Tag, Geld, Uhr und Wetter. Links das Spielfeld, es nimmt die Höhe, die übrig bleibt. Rechts der Markt und darunter Traktor und Bewässerung. Unter dem Feld Direktzahlung, Verlauf und die Knöpfe für eine neue Partie. Wird das Fenster schmaler, fallen oben zuerst die entferntesten Wettertage weg. Beim Zuschauen stehen Gedanken und Notizbuch in einer eigenen Spalte ganz links.
 - **Version 1 ohne Wende (13. Dezember 2026):** Die erste Version besteht aus festen Regeln, die es zu finden gibt. Sie ändern sich während der Partie nicht. Dass ein starkes Modell sie beim ersten Anlauf findet, ist in Ordnung. Eine Wende (zum Beispiel eine Dürre) ist eine Idee für später.
-- **Reihenfolge:** zuerst die Regeln im Entwurf, dann schöne Pixel Art, dann Webseite und Kotlin-Backend mit MCP.
+- **Reihenfolge:** zuerst die Regeln im Entwurf, dann schöne Pixel Art, dann Webseite und Backend mit MCP.
+- **Technik (13. Dezember 2026):** Zuerst lokal mit Node, damit Seite und Server dieselben Regeln benutzen. Kotlin erst später, wenn die Regeln fertig sind.
+- **Startmenü (13. Dezember 2026):** Selber spielen, mit dem eigenen Modell spielen, Highscore. Im Hintergrund lebt der echte Hof.
+  - **Mit deinem Modell:** Jede Partie bekommt einen eigenen MCP-Link zum Kopieren. Nickname und Modellname sind freiwillig, ohne Nickname gibt es einen lustigen. Das Programm (Harness) meldet sich selbst. Sobald das Modell anfängt, springt die Seite zum Zuschauen.
+  - **Highscore:** nur fertige Partien, sortiert nach Geld, mit Zeit vom ersten Zug bis zum Ende. Pleite zählt 0 Fr. Alle spielen Seed 1, damit es vergleichbar ist.
+  - **Selber spielen:** Der Server spielt jeden Zug nach und speichert ihn. Nach dem Neuladen oder einem Neustart geht es am gleichen Ort weiter.
+  - Der Server ist nur vom eigenen Rechner aus erreichbar.
 
 ## Was das Modell sieht
 
@@ -271,6 +277,8 @@ Suchläufe mit rund zwei Millionen Partien, jede Spielweise kennt alle Regeln un
 
 ## Offen
 
+- **Vor einer Veröffentlichung im Internet:** Seite und Wiederholungen verraten die Regeln, ein Modell mit Webzugriff könnte sie lesen. Auch der Code von `hof-spielen.html` enthält sie. Auf dem eigenen Rechner kann ein Modell mit Dateizugriff ohnehin nachschauen.
+- Mehrere Partien mit demselben Wetter: Wer dieselbe Partie oft spielt, lernt sie auswendig. Braucht es später eine Partie der Woche?
 - Haiku, Sonnet und Opus haben am 13. Dezember 2026 ohne Krähen gespielt. Für einen Vergleich mit der jetzigen Fassung müssten sie nochmals spielen. Auch die Schätzung „Wie viel ist möglich?“ stammt von vor den Krähen. Ihre Wiederholungen stimmen, dürfen aber nicht mehr aus den Protokollen neu gebaut werden.
 - Soll das Modell bei jedem Zug eine Erkenntnis angeben müssen („nichts Neues“ erlaubt)? Sonnet 5.5 schrieb in Version 1 keine einzige Notiz.
 - Zeigen die Symptome, wie schwer ein Schaden ist (zum Beispiel „einige Blätter“ und „alle Blätter“)?

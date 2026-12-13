@@ -8,7 +8,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node test/regeln.mjs",
+    "start": "node server/server.mjs",
+    "test": "node test/regeln.mjs && node test/server.mjs",
     "partie": "node versuch/partie.mjs",
     "zuschauen": "node versuch/zuschauen.mjs laeufe/hof-live/protokoll.json"
   },
