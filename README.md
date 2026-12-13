@@ -25,7 +25,7 @@ npm start
 - **Mit deinem Modell spielen:** Du bekommst einen eigenen Link und trägst ihn in deinem Programm als MCP-Server ein. Anleitungen für Claude Code, OpenCode, OpenChamber und andere stehen im Spiel. Jeder Link gilt für genau eine Partie.
 - **Highscore:** Alle spielen dieselbe Partie mit demselben Wetter. Ein Klick auf einen Namen zeigt die Wiederholung.
 
-## Dem Modell beim Denken zusehen
+## Dem Modell zuschauen
 
 ![Eine Partie von Claude Fable 5 an Tag 41](bilder/zuschauen.png)
 
@@ -36,7 +36,7 @@ Du siehst live, was das Modell macht und warum. In der grünen Box sammeln sich 
 | Werkzeug | Was es tut |
 |---|---|
 | `hof_ansehen` | Zeigt den Hof, den Wetterbericht und die Preise. Kostet keine Zeit. |
-| `spielen` | Führt Arbeiten aus und beendet auf Wunsch den Tag. Das Modell schreibt dazu, was es sich überlegt. |
+| `spielen` | Führt Arbeiten aus und beendet auf Wunsch den Tag. Das Modell schreibt dazu einen kurzen Kommentar für die Zuschauer. |
 
 Mehr erfährt es nicht. Gleiche Züge ergeben immer genau die gleiche Partie, darum lässt sich jede Partie nachspielen.
 

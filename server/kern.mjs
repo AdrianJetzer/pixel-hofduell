@@ -91,17 +91,18 @@ export function partie(protokoll, geaendert = () => {}) {
       sorte: zod.enum(["Salat", "Kartoffeln", "Tomaten"]).optional().describe("Beim Säen und Verkaufen"), kisten: zod.number().int().min(1).optional().describe("Nur beim Verkaufen"), stunden: zod.number().int().min(1).max(12).optional().describe("Nur beim Warten"), warum: zod.string().min(3).describe("Warum du das machst, ein kurzer Satz"),
     });
     server.registerTool("spielen", {
-      description: "Führt deine Aktionen der Reihe nach aus. Jede Arbeit braucht Stunden und rückt die Uhr vor. Mit tag_beenden vergehen danach der Rest des Tages und die Nacht, sonst bleibst du am gleichen Tag und siehst, wie es steht. Zuschauer lesen deine Überlegungen mit.",
+      description: "Führt deine Aktionen der Reihe nach aus. Jede Arbeit braucht Stunden und rückt die Uhr vor. Mit tag_beenden vergehen danach der Rest des Tages und die Nacht, sonst bleibst du am gleichen Tag und siehst, wie es steht. Zuschauer lesen deinen Kommentar.",
       inputSchema: {
-        ueberlegung: zod.string().min(10).describe("Was du dir jetzt überlegst und warum du so spielst, ein bis drei Sätze"),
+        kommentar: zod.string().min(10).describe("Kurzer Kommentar für die Zuschauer: was du machst und warum, ein bis drei Sätze"),
         versuch: zod.string().optional().describe("Nur wenn du etwas ausprobierst: was du herausfinden willst"),
         aktionen: zod.array(aktion).max(20).describe("Leer, wenn du nichts tun willst"),
         notiz: zod.string().optional().describe("Etwas, das du gelernt hast und dir merken willst"),
         tag_beenden: zod.boolean().describe("true: danach geht es am nächsten Morgen um 6 Uhr weiter. false: du machst am gleichen Tag weiter"),
       },
-    }, async ({ ueberlegung, versuch, aktionen, notiz, tag_beenden }) => {
+    }, async ({ kommentar, versuch, aktionen, notiz, tag_beenden }) => {
       if (z.ende) return text(sicht(z));
-      const kurz = (t, n) => t?.slice(0, n), runde = { tag: z.tag, uhr: S.uhrzeit(z), ueberlegung: kurz(ueberlegung, 3000), versuch: kurz(versuch, 1000), notiz: kurz(notiz, 2000), aktionen: [], tagende: tag_beenden }, aus = [];
+      // In den gespeicherten Partien heisst der Kommentar weiter „ueberlegung“, damit alte Wiederholungen gehen.
+      const kurz = (t, n) => t?.slice(0, n), runde = { tag: z.tag, uhr: S.uhrzeit(z), ueberlegung: kurz(kommentar, 3000), versuch: kurz(versuch, 1000), notiz: kurz(notiz, 2000), aktionen: [], tagende: tag_beenden }, aus = [];
       for (const a of aktionen) { const von = z.log.length, [ok, t] = ausfuehren(a); runde.aktionen.push({ ...a, ok, ergebnis: t }); aus.push((ok ? "" : "Ging nicht: ") + t, ...sichtbar(z.log.slice(von))); }
       if (notiz) protokoll.notizen.push({ tag: z.tag, text: notiz });
       if (tag_beenden) aus.push(...tagBeenden());

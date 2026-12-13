@@ -13,7 +13,7 @@ const starten = async (mehr = {}) => { server = spawn(process.execPath, [new URL
 const stoppen = () => new Promise((f) => { server.once("exit", f); server.kill(); });
 const senden = async (weg, inhalt) => { const a = await fetch(ort + weg, inhalt && { method: "POST", body: JSON.stringify(inhalt) }); return [a.status, await a.json()]; };
 const modell = async (schluessel) => { const c = new Client({ name: "testprogramm", version: "1" }); await c.connect(new StreamableHTTPClientTransport(new URL(`${ort}/mcp/${schluessel}`))); return [c, async (name, args = {}) => (await c.callTool({ name, arguments: args })).content[0].text]; };
-const tag = (aktionen = []) => ({ ueberlegung: "Ein Test des Servers.", aktionen: aktionen.map((a) => ({ ...a, warum: "Test" })), tag_beenden: true });
+const tag = (aktionen = []) => ({ kommentar: "Ein Test des Servers.", aktionen: aktionen.map((a) => ({ ...a, warum: "Test" })), tag_beenden: true });
 try {
   await starten();
   const [, m] = await senden("/api/partie", { art: "modell", name: "  Test\u0000‮Name  ", modell: "Testmodell" }), [, m2] = await senden("/api/partie", { art: "modell" });

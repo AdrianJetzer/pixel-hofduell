@@ -23,7 +23,7 @@ spruch.setAttribute("aria-live", "polite");
 // Ein Gedanke hat: was (der Zug), warum (die Begründung) und, wenn etwas ausprobiert wird, versuch (was es herausfinden will). Notizen des Modells stehen als Erkenntnisse in ihrer eigenen Box.
 function gedankeZeigen({ was, warum, versuch, fehl }) {
   const zeilen = [["Was ich mache", was], ["Warum", warum], ["Ich probiere aus", versuch], ["Ging nicht", fehl]].filter(([, t]) => t);
-  spruch.replaceChildren(el("h2", PROTOKOLL.mensch ? `Was ${PROTOKOLL.modell} macht` : "Was sich das Modell jetzt überlegt"), ...zeilen.map(([name, text]) => { const d = el("div", undefined, { "Ich probiere aus": "gzeile versuch", "Ging nicht": "gzeile fehl" }[name] ?? "gzeile"); d.append(el("span", name), el("span", text)); return d; }));
+  spruch.replaceChildren(el("h2", PROTOKOLL.mensch ? `Was ${PROTOKOLL.modell} macht` : "Was das Modell dazu sagt"), ...zeilen.map(([name, text]) => { const d = el("div", undefined, { "Ich probiere aus": "gzeile versuch", "Ging nicht": "gzeile fehl" }[name] ?? "gzeile"); d.append(el("span", name), el("span", text)); return d; }));
 }
 const BEREIT = { was: "Noch nichts, ich warte auf Start.", warum: `Dann siehst du die Partie von ${PROTOKOLL.modell}${PROTOKOLL.mensch ? "" : ", mit seinen eigenen Worten"}.` };
 gedankeZeigen(BEREIT);
@@ -36,7 +36,7 @@ let spielt = false, tempo = fertig ? TEMPI.Langsam : TEMPI.Live, wache = 0, laeu
 // Zu sehen sind Zurück, Pause und Vor und zwei Tempi: bei laufenden Partien Live und Langsam, bei Wiederholungen Langsam und Schnell. Der Rest geht über die Tastatur, siehe ganz unten.
 const sichtbar = (name) => name === "Langsam" || name === (fertig ? "Schnell" : "Live");
 const zeichenknopf = (zeichen, name) => { const b = el("button", zeichen); b.title = name; b.setAttribute("aria-label", name); return b; };
-const zurueck = zeichenknopf("❙◀", "Zurück zur letzten Überlegung"), start = zeichenknopf("▶", "Abspielen"), vor = zeichenknopf("▶❙", "Vor zur nächsten Überlegung");
+const zurueck = zeichenknopf("❙◀", "Zurück zum letzten Kommentar"), start = zeichenknopf("▶", "Abspielen"), vor = zeichenknopf("▶❙", "Vor zum nächsten Kommentar");
 const tempi = Object.entries(TEMPI).map(([name, t]) => { const b = el("button", name); b.onclick = () => { if (z.ende) springen(0); spielt = true; tempo = t; druecken(); anwerfen(); }; b.wahl = t; return b; });
 function druecken() {
   if (tempo.live && fertig && z.ende) tempo = TEMPI.Langsam;
@@ -110,7 +110,7 @@ amEnde = () => {}; // Beim Zuschauen kommt der Dialog erst, wenn die letzte Nach
 const SCHLUSSWAHL = [["Nochmals", () => start.click()]]; // Der Spielserver hängt „Zum Highscore“ an.
 // Oben rechts steht immer die Steuerung: Zurück, Pause, Vor, das Tempo und der Schalter für die Infos.
 const schalter = el("div", undefined, "schalter"); schalter.append(zurueck, start, vor);
-const infoknopf = el("button", "Infos"); infoknopf.title = "Gedanken, Erkenntnisse, Direktzahlung und Verlauf ein- oder ausblenden";
+const infoknopf = el("button", "Infos"); infoknopf.title = "Kommentar, Erkenntnisse, Direktzahlung und Verlauf ein- oder ausblenden";
 infoknopf.onclick = () => infosSetzen(!infos);
 function infosSetzen(an) { infos = an; document.body.classList.toggle("ohneinfos", !an); infoknopf.setAttribute("aria-pressed", String(an)); }
 const tempowahl = el("div", undefined, "tempowahl"); tempowahl.append(...["Live", "Langsam", "Schnell"].map((n) => tempi.find((b) => b.textContent === n)), infoknopf);
