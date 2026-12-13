@@ -200,8 +200,8 @@ Seed 1, gleiche Partie wie Haiku, normale Denkstufe, ohne Notizbuch. Wiederholun
 
 ## Zuschauen
 
-- Seit 13. Dezember 2026: „Normal“ ist ein ruhiges Lesetempo (15 Zeichen pro Sekunde), „Langsam“ gemütlicher, „Schnell“ zum Überfliegen. Jeder Klick wirkt sofort, „Nächster Schritt“ blättert auch in der Pause.
-- „Live“ gibt es nur bei laufenden Partien: Es holt sofort auf und bleibt beim Modell.
+- **Nur zwei Knöpfe, rechts bei den Gedanken:** „Langsam“ zum Mitlesen (10 Zeichen pro Sekunde) und „Live“, das sofort aufholt und beim Modell bleibt. „Live“ gibt es nur bei laufenden Partien. Ein Klick auf den aktiven Knopf hält an, nach dem Ende beginnt „Langsam“ von vorne. Wiederholungen starten von selbst.
+- **Die übrigen Funktionen** gibt es noch, aber nur über die Tastatur: Leertaste Pause, Pfeil rechts nächster Schritt, N normal, S schnell, Pos1 (am Mac Fn und Pfeil links) von vorne.
 - Schreibt das Modell eine Notiz, erscheint sie als „Erkenntnis“ grün bei den Gedanken und weiterhin im Notizbuch. „Ging nicht“ ist die Meldung des Spiels zu abgelehnten Zügen und steht klein darunter. Das Modell bekommt dafür keine neue Anweisung.
 - Ältere Wiederholungen haben noch die alte Steuerung.
 
