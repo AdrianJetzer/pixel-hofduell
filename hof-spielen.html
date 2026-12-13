@@ -1090,12 +1090,19 @@ function standMalen(k, n, menge, nick, blick, zu) {
 // ---------- Bedienung ----------
 const knoepfe = PLOTS.map((p, i) => { const b = el("button", undefined, "feldknopf"); Object.assign(b.style, { left: p.x / B * 100 + "%", top: (p.y - 10) / H * 100 + "%", width: p.w / B * 100 + "%", height: (p.h + 24) / H * 100 + "%" }); b.onclick = () => { gewaehlt = gewaehlt === i ? null : i; menueZeigen(); }; $("bildflaeche").append(b); return b; });
 // Das Ausrufezeichen über dem Feld: Ein Klick darauf zeigt, was los ist.
-const warnknoepfe = PLOTS.map((p) => { const b = el("button", undefined, "warnknopf"); Object.assign(b.style, { top: (p.y - 18) / H * 100 + "%", width: 19 / B * 100 + "%", height: 21 / H * 100 + "%" }); hilfeKnopf(b, b); $("bildflaeche").append(b); return b; });
+const schildKnopf = (p) => { const b = el("button", undefined, "warnknopf"); Object.assign(b.style, { top: (p.y - 18) / H * 100 + "%", width: 19 / B * 100 + "%", height: 21 / H * 100 + "%" }); b.hidden = true; hilfeKnopf(b, b); $("bildflaeche").append(b); return b; };
+const warnknoepfe = PLOTS.map(schildKnopf);
+// Das Zeichen mit dem Gemüse: Hier kann man ernten.
+const reifknoepfe = PLOTS.map((p) => { const b = schildKnopf(p); b.style.left = (p.x + p.w - 17) / B * 100 + "%"; return b; });
 const briefknopf = el("button", undefined, "warnknopf"); Object.assign(briefknopf.style, { left: (TUER[0] - 11) / B * 100 + "%", top: (TUER[1] - 13) / H * 100 + "%", width: 22 / B * 100 + "%", height: 21 / H * 100 + "%" });
 briefknopf.hidden = true; briefknopf.setAttribute("aria-label", "Brief vom Staat lesen"); hilfeKnopf(briefknopf, briefknopf); briefknopf.addEventListener("click", () => { if (brief) brief.gelesen = true; }); $("bildflaeche").append(briefknopf);
 function postWeg() { fluege = []; post = null; brief = null; briefknopf.hidden = true; }
 function warnknoepfeZeigen() {
   warnknoepfe.forEach((b, i) => { const f = z.felder[i], liste = feldHinweise(f); b.hidden = !liste.length; b.style.left = (warnX(PLOTS[i], f) - 3) / B * 100 + "%"; b.tipp = { titel: `${warnungen(z, f).length ? "Achtung" : "Hinweis"}, Feld ${i + 1}`, was: liste }; b.setAttribute("aria-label", `Hinweis zu Feld ${i + 1}`); b.setAttribute("aria-expanded", "false"); });
+  reifknoepfe.forEach((b, i) => {
+    const f = z.felder[i]; b.hidden = !reif(f); if (b.hidden) return; b.setAttribute("aria-label", `Feld ${i + 1} ist reif`); b.setAttribute("aria-expanded", "false");
+    b.tipp = { titel: `Erntereif, Feld ${i + 1}`, was: f.sorte === "Salat" ? "Der Salat ist reif und kann geerntet werden." : `Die ${f.sorte} sind reif und können geerntet werden.`, infos: [["Ertrag", `${kisten(f)} Kisten`], ["Arbeit", stunden(aufwand(z, "ernten").std)], ["Haltbar im Lager", tageText(R.sorten[f.sorte].haltbar)]] };
+  });
 }
 function menueZeigen() {
   const m = $("menue"); m.hidden = gewaehlt === null; if (gewaehlt === null) { m.replaceChildren(); return; }
