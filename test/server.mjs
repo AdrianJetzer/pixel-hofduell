@@ -30,5 +30,7 @@ try {
   while (!/Partie ist vorbei|Tage sind vorbei/.test(t)) t = await rufe("spielen", tag()); await c.close();
   const [, liste] = await senden("/api/highscore"); ok(`Highscore kennt Geld, Zeit und Programm: ${liste[0]?.geld} Fr., ${liste[0]?.dauer} ms, ${liste[0]?.womit}`, liste.length === 1 && liste[0].dauer > 0 && liste[0].womit === "Testmodell · testprogramm"); ok("und verrät keine Schlüssel", !JSON.stringify(liste).includes(m.schluessel));
   ok("zuschauen geht mit der id, aber nicht mit dem Schlüssel", (await fetch(`${ort}/zuschauen/${m.id}/`)).status === 200 && (await fetch(`${ort}/zuschauen/${m.schluessel}/`)).status === 404);
+  const stueck = fs.readdirSync(new URL("../music/", import.meta.url)).find((n) => n.endsWith(".m4a")), teil = await fetch(`${ort}/music/${encodeURIComponent(stueck)}`, { headers: { range: "bytes=100-199" } });
+  ok("Musik kommt auch in Teilen", teil.status === 206 && (await teil.arrayBuffer()).byteLength === 100); ok("und nichts ausserhalb des Musikordners", (await fetch(`${ort}/music/..%2Fserver%2Fkern.mjs`)).status === 404);
   ok("fremde Webseiten kommen nicht heran", (await fetch(`${ort}/api/highscore`, { headers: { origin: "https://fremd.example" } })).status === 403);
 } finally { await stoppen(); fs.rmSync(DATEN, { recursive: true, force: true }); }

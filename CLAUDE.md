@@ -5,7 +5,7 @@ Ein kleiner Bauernhof mit Geld, Wetter und Markt. Menschen spielen ihn im Browse
 - Entscheide, Regeln, Auswertungen und offene Fragen: `HOF.md`
 - Spiel mit Simulator und Pixel-Ansicht: `hof-spielen.html` (eine einzige Datei, im Browser öffnen)
 - Grafische Übersicht aller Regeln: `regeln.html`, nur für Menschen. Bei jeder Regeländerung von Hand nachführen.
-- **Spielserver: `server/`, starten mit `npm start`** (http://localhost:5200). Startmenü, selber spielen, eigene MCP-Links für Modelle, Highscore.
+- **Spielserver: `server/`, starten mit `npm start`** (http://localhost:5200). Startmenü, selber spielen, eigene MCP-Links für Modelle, Highscore. Musik: alle Stücke aus `music/` nach Namen geordnet im Kreis (`server/musik.js`), neue Dateien einfach hineinlegen.
   - `kern.mjs` ist der gemeinsame Kern: Er holt die Logik aus `hof-spielen.html` und legt als einzige Stelle fest, was ein Modell sieht und tun kann.
   - `menue.js`, `selber.js` und `zurueck.js` laufen im Browser, der Server hängt sie an `hof-spielen.html` an.
   - Partien liegen in `daten/` (nicht im Git). Bei einer Regeländerung zählen alte Partien nicht mehr im Highscore, weil sie sich nicht mehr nachspielen lassen.

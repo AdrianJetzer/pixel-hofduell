@@ -11,6 +11,17 @@ import { REGELN, neuesProtokoll, partie } from "./kern.mjs";
 const PORT = Number(process.env.PORT ?? 5200), SEED = 1; // Alle spielen dieselbe Partie, sonst wäre der Highscore Glückssache.
 const ordner = process.env.DATEN ? new URL(process.env.DATEN + "/", "file://") : new URL("../daten/", import.meta.url); fs.mkdirSync(ordner, { recursive: true });
 const skript = (n) => fs.readFileSync(new URL(n, import.meta.url), "utf8");
+// Die Musik liegt in music/. Gespielt wird nach Namen geordnet, 2 kommt vor 10. Ohne Dateien gibt es einfach keine Musik.
+const MUSIKORDNER = new URL("../music/", import.meta.url), TONARTEN = { m4a: "audio/mp4", mp3: "audio/mpeg", ogg: "audio/ogg", wav: "audio/wav" }, endung = (n) => n.split(".").pop().toLowerCase();
+const musik = () => { try { return fs.readdirSync(MUSIKORDNER).filter((n) => !n.startsWith(".") && TONARTEN[endung(n)]).sort((a, b) => a.localeCompare(b, "de", { numeric: true })); } catch { return []; } };
+// Browser holen Töne in Stücken, darum beantwortet der Server auch Teilanfragen.
+function tonSenden(anfrage, antwort, name) {
+  const datei = new URL(encodeURIComponent(name), MUSIKORDNER), gross = fs.statSync(datei).size, m = /^bytes=(\d*)-(\d*)$/.exec(anfrage.headers.range ?? ""), kopf = { "content-type": TONARTEN[endung(name)], "accept-ranges": "bytes", "cache-control": "private, max-age=3600" };
+  let von = 0, bis = gross - 1; if (m && (m[1] || m[2])) { if (m[1]) { von = Number(m[1]); if (m[2]) bis = Math.min(bis, Number(m[2])); } else von = Math.max(0, gross - Number(m[2])); }
+  if (von > bis) { antwort.writeHead(416, { "content-range": `bytes */${gross}` }); return antwort.end(); }
+  antwort.writeHead(m ? 206 : 200, { ...kopf, "content-length": bis - von + 1, ...(m && { "content-range": `bytes ${von}-${bis}/${gross}` }) });
+  if (anfrage.method === "HEAD") return antwort.end(); const strom = fs.createReadStream(datei, { start: von, end: bis }); strom.on("error", () => antwort.destroy()); antwort.on("close", () => strom.destroy()); strom.pipe(antwort);
+}
 
 const ANLEITUNG = `Du führst 100 Tage lang einen kleinen Bauernhof. Dein Ziel: möglichst viel Geld in der Kasse, wenn die 100 Tage vorbei sind. Felder, Gewächshäuser, Geräte und Ware im Lager zählen am Schluss nicht.
 Wie der Hof funktioniert, sagt dir niemand. Finde es heraus: beobachte, probiere aus und merke dir, was du lernst.
@@ -46,7 +57,7 @@ const stand = (p) => ({ id: p.id, name: p.name, art: p.art, start: p.start, tag:
 
 // ---------- Anfragen ----------
 const senden = (antwort, code, inhalt, typ = "application/json") => { antwort.writeHead(code, { "content-type": `${typ}; charset=utf-8`, "cache-control": "no-store", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer" }); antwort.end(typ === "application/json" ? JSON.stringify(inhalt) : inhalt); };
-const seite = (antwort, html, code = 200) => senden(antwort, code, html, "text/html");
+const seite = (antwort, html, code = 200) => { const i = html.lastIndexOf("</body>"); senden(antwort, code, `${html.slice(0, i)}<script>{ const MUSIK = ${alsDaten(musik())};\n${skript("./musik.js")} }</script>\n${html.slice(i)}`, "text/html"); };
 async function koerper(anfrage, grenze = 300_000) {
   const teile = []; let n = 0; for await (const t of anfrage) { n += t.length; if (n > grenze) throw Object.assign(new Error("zu gross"), { code: 413 }); teile.push(t); }
   try { return JSON.parse(Buffer.concat(teile).toString("utf8") || "{}"); } catch { throw Object.assign(new Error("kein gültiges JSON"), { code: 400 }); }
@@ -71,6 +82,7 @@ async function bedienen(anfrage, antwort) {
   if (!/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host) || (herkunft && herkunft !== `http://${host}`)) return senden(antwort, 403, { fehler: "Nur vom eigenen Rechner aus." });
   const weg = new URL(anfrage.url, `http://${host}`).pathname, [, bereich, wer, was] = weg.split("/"), GET = anfrage.method === "GET", POST = anfrage.method === "POST";
   if (bereich === "mcp") { const p = nachSchluessel.get(wer); return p && p.art === "modell" && spielbar(p) ? mcp(anfrage, antwort, p) : senden(antwort, 404, { fehler: "Diese Partie gibt es nicht." }); }
+  if (bereich === "music" && (GET || anfrage.method === "HEAD")) { let n = ""; try { n = decodeURIComponent(wer ?? ""); } catch { /* bleibt leer */ } return musik().includes(n) ? tonSenden(anfrage, antwort, n) : senden(antwort, 404, { fehler: "Dieses Stück gibt es nicht." }); }
   if (GET && weg === "/") return menue(antwort, { ansicht: "start" });
   if (GET && weg === "/highscore") return menue(antwort, { ansicht: "highscore" });
   if (GET && weg === "/modell") return menue(antwort, { ansicht: "modell" });
