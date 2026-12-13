@@ -13,10 +13,9 @@ const ausRunde = (r) => {
 const zuege = PROTOKOLL.runden.flatMap(ausRunde);
 let fertig = PROTOKOLL.ende !== null || !LIVE;
 async function nachladen() {
-  try { const p = await (await fetch("protokoll")).json(); for (const r of p.runden.slice(PROTOKOLL.runden.length)) { PROTOKOLL.runden.push(r); zuege.push(...ausRunde(r)); } fertig = p.ende !== null; } catch { /* beim nächsten Mal wieder */ }
+  try { const p = await (await fetch("protokoll")).json(); for (const r of p.runden.slice(PROTOKOLL.runden.length)) { PROTOKOLL.runden.push(r); zuege.push(...ausRunde(r)); } if (fertig !== (p.ende !== null)) { fertig = true; druecken(); } } catch { /* beim nächsten Mal wieder */ }
   if (!fertig) setTimeout(nachladen, 2000);
 }
-if (!fertig) nachladen();
 let zugNr = 0; const notizen = [];
 // Zuschauen: spielt über dieselben Funktionen wie die Knöpfe und zeigt die Überlegung dazu.
 const leiste = el("section", undefined, "seite schau"), spruch = el("div", undefined, "gedanke"), reihe = el("div", undefined, "schauknoepfe");
@@ -28,41 +27,74 @@ function gedankeZeigen({ was, warum, versuch, fehl }) {
 }
 const BEREIT = { was: "Noch nichts, ich warte auf Start.", warum: `Dann siehst du die Partie von ${PROTOKOLL.modell}, mit seinen eigenen Worten.` };
 gedankeZeigen(BEREIT);
-let spielt = false, tempo = .55, wache = 0;
-const start = el("button", "▶ Start", "weiter"), tempi = [["Langsam", 1], ["Normal", .55], ["Schnell", .2]].map(([n, t]) => { const b = el("button", n); b.onclick = () => { tempo = t; druecken(); }; b.dataset.t = t; return b; }), neu = el("button", "Von vorne");
-function druecken() { tempi.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.t === tempo))); start.textContent = z.ende ? "Fertig" : spielt ? "❚❚ Pause" : "▶ " + (z.log.length > 1 ? "Weiter" : "Start"); }
-start.onclick = () => { if (z.ende) return; spielt = !spielt; druecken(); if (spielt) spielen(++wache); };
-neu.onclick = () => { spielt = false; wache++; z = neuesSpiel(PROTOKOLL.seed); zugNr = 0; notizen.length = 0; notizenZeigen(); pixelNeu(); zeigen(); gedankeZeigen(BEREIT); druecken(); };
-const warten = (s) => new Promise((f) => setTimeout(f, s * 1000 * tempo));
+// ---------- Tempo ----------
+// zeichen: so viele Zeichen liest man pro Sekunde. pausen: Faktor für alles ohne Text, auch für die Animationen.
+// Live wartet nicht auf den Leser, holt sofort auf und bleibt beim Modell. Das gibt es nur, solange die Partie läuft.
+const TEMPI = { Langsam: { zeichen: 10, pausen: 1.4 }, Normal: { zeichen: 15, pausen: 1 }, Schnell: { zeichen: 110, pausen: .35 }, Live: { live: true, pausen: .3 } };
+let spielt = false, tempo = TEMPI.Normal, wache = 0, laeuftSchon = false, weiterblaettern = false;
+const start = el("button", "▶ Start", "weiter"), schritt = el("button", "Nächster Schritt"), neu = el("button", "Von vorne");
+const tempi = Object.entries(TEMPI).map(([name, t]) => { const b = el("button", name); b.onclick = () => { tempo = t; if (t.live) spielt = true; druecken(); anwerfen(); }; b.wahl = t; return b; });
+function druecken() {
+  if (tempo.live && fertig && z.ende) tempo = TEMPI.Normal;
+  for (const b of tempi) { b.setAttribute("aria-pressed", String(b.wahl === tempo)); b.hidden = !!b.wahl.live && fertig && tempo !== b.wahl; }
+  start.textContent = z.ende ? "Fertig" : spielt ? "❚❚ Pause" : "▶ " + (z.log.length > 1 ? "Weiter" : "Start"); schritt.hidden = !!z.ende;
+}
+// Die Schleife läuft auch in der Pause weiter und wartet dort nur. So wirkt jeder Knopf sofort.
+function anwerfen() { if (laeuftSchon || z.ende) return; laeuftSchon = true; const nr = wache; spielen(nr).finally(() => { if (nr === wache) laeuftSchon = false; }); }
+start.onclick = () => { if (z.ende) return; spielt = !spielt; if (!spielt && tempo.live) tempo = TEMPI.Normal; druecken(); anwerfen(); };
+schritt.onclick = () => { weiterblaettern = true; anwerfen(); };
+neu.onclick = () => { spielt = false; weiterblaettern = false; laeuftSchon = false; wache++; if (tempo.live) tempo = TEMPI.Normal; z = neuesSpiel(PROTOKOLL.seed); zugNr = 0; notizen.length = 0; notizenZeigen(); pixelNeu(); zeigen(); gedankeZeigen(BEREIT); druecken(); };
+const rueckstand = () => zuege.length - zugNr;
+// Wartet, bis dauer() Sekunden im jetzigen Tempo vergangen sind. Ein Text (halt) bleibt in der Pause stehen, bis man weiterblättert.
+async function warten(nr, dauer, halt) {
+  if (halt) weiterblaettern = false;
+  for (let anteil = 0, vorher = performance.now(); nr === wache;) {
+    if (weiterblaettern) return true;
+    const jetzt = performance.now(), soll = tempo.live && rueckstand() > 8 ? 0 : dauer();
+    if (spielt) { anteil += soll > 0 ? (jetzt - vorher) / 1000 / soll : 1; if (anteil >= 1) return true; }
+    vorher = jetzt; await new Promise((f) => setTimeout(f, 40));
+  }
+  return false;
+}
+const pause = (nr, s) => warten(nr, () => s * tempo.pausen);
+const lesen = (nr, zeichen) => warten(nr, () => tempo.live ? .3 : 1.2 * tempo.pausen + zeichen / tempo.zeichen, true);
+const menueZu = () => { if (gewaehlt !== null) { gewaehlt = null; menueZeigen(); } };
 async function spielen(nr) {
-  const weiter = () => spielt && nr === wache;
-  while (weiter() && !z.ende) {
-    while (ablauf.length && weiter()) await new Promise((f) => setTimeout(f, 60));
-    if (!weiter()) break;
+  let atem = 0;
+  while (nr === wache && !z.ende) {
+    if (tempo.live && ++atem % 15 === 0) await new Promise((f) => setTimeout(f, 0));
+    if (tempo.live && rueckstand() > 8) ablauf = [];
+    while (ablauf.length && nr === wache && !(tempo.live && rueckstand() > 8)) await new Promise((f) => setTimeout(f, 60));
+    if (nr !== wache) return;
     const g = zuege[zugNr];
     if (!g) {
-      if (!fertig) { if (!spruch.textContent.includes("denkt gerade nach")) { if (gewaehlt !== null) { gewaehlt = null; menueZeigen(); } await warten(2.5); if (!weiter()) break; if (zugNr >= zuege.length && !fertig) gedankeZeigen({ was: "…", warum: `${PROTOKOLL.modell} denkt gerade nach. Du bist live dabei.` }); } await new Promise((f) => setTimeout(f, 500)); continue; }
+      if (!fertig) {
+        // Im Live-Tempo bleibt die letzte Überlegung stehen, bis die nächste kommt.
+        if (!tempo.live && !spruch.textContent.includes("denkt gerade nach")) { menueZu(); if (!await pause(nr, 1.5)) return; if (!tempo.live && zugNr >= zuege.length && !fertig) gedankeZeigen({ was: "…", warum: `${PROTOKOLL.modell} denkt gerade nach. Du bist live dabei.` }); }
+        await new Promise((f) => setTimeout(f, 300)); continue;
+      }
       spielt = false; druecken(); gedankeZeigen({ was: "Ende der Aufzeichnung", warum: `Das Modell hat an Tag ${z.tag} aufgehört, mit ${z.geld} Fr.` }); return;
     }
     if (g.zeit) {
-      if (gewaehlt !== null) { gewaehlt = null; menueZeigen(); } await warten(.4); if (!weiter()) break;
-      zugNr++; if (g.tagende) { pixelZeit(tagesende()); for (const a of ablauf) a.dauer *= .7 * Math.max(.3, tempo); zeigen(); }
-      if (z.geld !== g.danach.geld || z.tag !== g.danach.tag) { spielt = false; druecken(); gedankeZeigen({ was: "Angehalten", warum: "Die Wiederholung weicht vom Protokoll ab." }); return; }
+      menueZu(); if (!await pause(nr, .4)) return;
+      zugNr++; if (g.tagende) { pixelZeit(tagesende()); for (const a of ablauf) a.dauer *= .7 * tempo.pausen; zeigen(); }
+      if (z.geld !== g.danach.geld || z.tag !== g.danach.tag) { spielt = false; druecken(); gedankeZeigen({ was: "Angehalten", warum: "Die Wiederholung weicht vom Protokoll ab." }); wache++; laeuftSchon = false; return; }
     } else if (g.lesen) {
-      if (gewaehlt !== null) { gewaehlt = null; menueZeigen(); }
+      menueZu();
       gedankeZeigen({ was: g.was, warum: g.text, versuch: g.versuch, fehl: g.fehl }); if (g.notiz) { notizen.unshift([z.tag, g.notiz]); notizenZeigen(); }
-      const lang = g.text.length + g.fehl.length + (g.versuch?.length ?? 0) + (g.notiz?.length ?? 0); await warten(Math.min(14, 1.2 + lang / 22)); if (!weiter()) break; zugNr++;
+      if (!await lesen(nr, g.was.length + g.text.length + g.fehl.length + (g.versuch?.length ?? 0) + (g.notiz?.length ?? 0))) return; zugNr++;
     } else {
-      gedankeZeigen({ was: g.was, warum: g.text, versuch: g.versuch }); gewaehlt = g.i; menueZeigen();
-      await warten(1.2 + g.text.length / 45); if (!weiter()) break; g.tun(); zugNr++; zeigen(); await warten(.7);
+      if (!tempo.live) gedankeZeigen({ was: g.was, warum: g.text, versuch: g.versuch }); gewaehlt = g.i; menueZeigen();
+      if (!await lesen(nr, g.was.length + g.text.length)) return; g.tun(); zugNr++; zeigen(); if (!await pause(nr, .7)) return;
     }
   }
   if (z.ende && nr === wache) { spielt = false; gewaehlt = null; menueZeigen(); gedankeZeigen({ was: "Fertig", warum: z.ende === "pleite" ? `Pleite an Tag ${z.tag}.` : `${z.geld} Fr. nach 100 Tagen, mit ${besitz(z)} Feldern.`, versuch: undefined }); druecken(); }
 }
-reihe.append(start, ...tempi, neu); leiste.append(spruch, reihe); $("szene").before(leiste);
+reihe.append(start, schritt, ...tempi, neu); leiste.append(spruch, reihe); $("szene").before(leiste);
 const heft = el("section", undefined, "seite heft"), heftListe = el("ul"); heft.append(el("h2", "Sein Notizbuch"), heftListe); $("szene").after(heft);
 function notizenZeigen() { heftListe.replaceChildren(...(notizen.length ? notizen.map(([tag, text]) => el("li", `Tag ${tag}: ${text}`)) : PROTOKOLL.notizbuch ? [] : [el("li", "Noch leer.")]), ...(PROTOKOLL.notizbuch ?? "").split("\n").filter(Boolean).map((t) => el("li", t.replace(/^(- |## )/, "").replaceAll("**", ""), t.startsWith("## ") ? "kapitel" : ""))); }
 z = neuesSpiel(PROTOKOLL.seed); notizenZeigen();
 document.head.append(Object.assign(el("style"), { textContent: ".schau{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 auto 8px!important}.gedanke{flex:1 1 420px;min-height:104px}.gedanke h2{margin-bottom:5px}.gzeile{display:grid;grid-template-columns:132px 1fr;gap:8px;margin-bottom:2px}.gzeile span:first-child{color:#7a5545}.gzeile:nth-child(2) span:last-child{font-weight:700}.fehl{color:#a5341f}.heft ul{margin:6px 0 0;padding:0;list-style:none;max-height:130px;overflow:auto}.heft .kapitel{font-weight:700;color:#a3402f}.heft li{padding:3px 0;border-top:1px solid #dcc08c}.versuch{background:#fff0a8;box-shadow:0 0 0 3px #fff0a8}.schauknoepfe{display:flex;gap:6px;flex-wrap:wrap}.schauknoepfe [aria-pressed=true]{background:#33223b!important;color:#ffe27a;box-shadow:none}@media(max-width:899px){.pixel .schau{order:1}.pixel .heft{order:3}}.pixel .unten,.pixel .wechsel,.pixel .kopf .rechts{display:none}.pixel .kopf{padding:4px 16px}.pixel .haupt{margin-top:8px}.pixel .seite.schau{padding:8px 14px}.menue{display:none!important}@media(max-width:760px){.gedanke{flex-basis:100%}}" }));
 ansichtSetzen("pixel"); druecken();
+if (!fertig) nachladen();
 if (LIVE) start.click();
