@@ -54,3 +54,7 @@ Für einen fairen Vergleich gilt das auch für Modelle: Lass sie in einem leeren
 - `test/`: Tests für Regeln und Server, starten mit `npm test`
 
 Die Musik „Pixel Harvest“ ist mit [Suno](https://suno.com) entstanden, das Spiel zusammen mit [Claude Code](https://claude.com/claude-code).
+
+## Lizenz
+
+Der Code steht unter der [MIT-Lizenz](LICENSE). Ausgenommen ist die Musik im Ordner `music/`: Dafür gelten die Bedingungen von Suno.
