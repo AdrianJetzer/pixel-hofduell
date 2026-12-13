@@ -184,6 +184,7 @@ Seed 1, mit einem Traktor, 9 Stunden Ernte und Direktzahlungen, ohne Notizbuch. 
 
 - Seit 13. Dezember 2026: „Normal“ ist ein ruhiges Lesetempo (15 Zeichen pro Sekunde), „Langsam“ gemütlicher, „Schnell“ zum Überfliegen. Jeder Klick wirkt sofort, „Nächster Schritt“ blättert auch in der Pause.
 - „Live“ gibt es nur bei laufenden Partien: Es holt sofort auf und bleibt beim Modell.
+- Schreibt das Modell eine Notiz, erscheint sie als „Erkenntnis“ grün bei den Gedanken und weiterhin im Notizbuch. „Ging nicht“ ist die Meldung des Spiels zu abgelehnten Zügen und steht klein darunter. Das Modell bekommt dafür keine neue Anweisung.
 - Ältere Wiederholungen haben noch die alte Steuerung.
 
 ## Offen

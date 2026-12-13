@@ -20,10 +20,10 @@ let zugNr = 0; const notizen = [];
 // Zuschauen: spielt über dieselben Funktionen wie die Knöpfe und zeigt die Überlegung dazu.
 const leiste = el("section", undefined, "seite schau"), spruch = el("div", undefined, "gedanke"), reihe = el("div", undefined, "schauknoepfe");
 spruch.setAttribute("aria-live", "polite");
-// Ein Gedanke hat: was (der Zug), warum (die Begründung) und, wenn etwas ausprobiert wird, versuch (was es herausfinden will).
-function gedankeZeigen({ was, warum, versuch, fehl }) {
-  const zeilen = [["Was ich mache", was], ["Warum", warum], ["Ich probiere aus", versuch], ["Ging nicht", fehl]].filter(([, t]) => t);
-  spruch.replaceChildren(el("h2", "Was sich das Modell jetzt überlegt"), ...zeilen.map(([name, text]) => { const d = el("div", undefined, { "Ich probiere aus": "gzeile versuch", "Ging nicht": "gzeile fehl" }[name] ?? "gzeile"); d.append(el("span", name), el("span", text)); return d; }));
+// Ein Gedanke hat: was (der Zug), warum (die Begründung) und, wenn etwas ausprobiert wird, versuch (was es herausfinden will). Schreibt das Modell eine Notiz, ist das die Erkenntnis.
+function gedankeZeigen({ was, warum, versuch, notiz, fehl }) {
+  const zeilen = [["Was ich mache", was], ["Warum", warum], ["Ich probiere aus", versuch], ["Erkenntnis", notiz], ["Ging nicht", fehl]].filter(([, t]) => t);
+  spruch.replaceChildren(el("h2", "Was sich das Modell jetzt überlegt"), ...zeilen.map(([name, text]) => { const d = el("div", undefined, { "Ich probiere aus": "gzeile versuch", "Erkenntnis": "gzeile erkenntnis", "Ging nicht": "gzeile fehl" }[name] ?? "gzeile"); d.append(el("span", name), el("span", text)); return d; }));
 }
 const BEREIT = { was: "Noch nichts, ich warte auf Start.", warum: `Dann siehst du die Partie von ${PROTOKOLL.modell}, mit seinen eigenen Worten.` };
 gedankeZeigen(BEREIT);
@@ -81,7 +81,7 @@ async function spielen(nr) {
       if (z.geld !== g.danach.geld || z.tag !== g.danach.tag) { spielt = false; druecken(); gedankeZeigen({ was: "Angehalten", warum: "Die Wiederholung weicht vom Protokoll ab." }); wache++; laeuftSchon = false; return; }
     } else if (g.lesen) {
       menueZu();
-      gedankeZeigen({ was: g.was, warum: g.text, versuch: g.versuch, fehl: g.fehl }); if (g.notiz) { notizen.unshift([z.tag, g.notiz]); notizenZeigen(); }
+      gedankeZeigen({ was: g.was, warum: g.text, versuch: g.versuch, notiz: g.notiz, fehl: g.fehl }); if (g.notiz) { notizen.unshift([z.tag, g.notiz]); notizenZeigen(); }
       if (!await lesen(nr, g.was.length + g.text.length + g.fehl.length + (g.versuch?.length ?? 0) + (g.notiz?.length ?? 0))) return; zugNr++;
     } else {
       if (!tempo.live) gedankeZeigen({ was: g.was, warum: g.text, versuch: g.versuch }); gewaehlt = g.i; menueZeigen();
@@ -94,7 +94,7 @@ reihe.append(start, schritt, ...tempi, neu); leiste.append(spruch, reihe); $("sz
 const heft = el("section", undefined, "seite heft"), heftListe = el("ul"); heft.append(el("h2", "Sein Notizbuch"), heftListe); $("szene").after(heft);
 function notizenZeigen() { heftListe.replaceChildren(...(notizen.length ? notizen.map(([tag, text]) => el("li", `Tag ${tag}: ${text}`)) : PROTOKOLL.notizbuch ? [] : [el("li", "Noch leer.")]), ...(PROTOKOLL.notizbuch ?? "").split("\n").filter(Boolean).map((t) => el("li", t.replace(/^(- |## )/, "").replaceAll("**", ""), t.startsWith("## ") ? "kapitel" : ""))); }
 z = neuesSpiel(PROTOKOLL.seed); notizenZeigen();
-document.head.append(Object.assign(el("style"), { textContent: ".schau{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 auto 8px!important}.gedanke{flex:1 1 420px;min-height:104px}.gedanke h2{margin-bottom:5px}.gzeile{display:grid;grid-template-columns:132px 1fr;gap:8px;margin-bottom:2px}.gzeile span:first-child{color:#7a5545}.gzeile:nth-child(2) span:last-child{font-weight:700}.fehl{color:#a5341f}.heft ul{margin:6px 0 0;padding:0;list-style:none;max-height:130px;overflow:auto}.heft .kapitel{font-weight:700;color:#a3402f}.heft li{padding:3px 0;border-top:1px solid #dcc08c}.versuch{background:#fff0a8;box-shadow:0 0 0 3px #fff0a8}.schauknoepfe{display:flex;gap:6px;flex-wrap:wrap}.schauknoepfe [aria-pressed=true]{background:#33223b!important;color:#ffe27a;box-shadow:none}@media(max-width:899px){.pixel .schau{order:1}.pixel .heft{order:3}}.pixel .unten,.pixel .wechsel,.pixel .kopf .rechts{display:none}.pixel .kopf{padding:4px 16px}.pixel .haupt{margin-top:8px}.pixel .seite.schau{padding:8px 14px}.menue{display:none!important}@media(max-width:760px){.gedanke{flex-basis:100%}}" }));
+document.head.append(Object.assign(el("style"), { textContent: ".schau{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 auto 8px!important}.gedanke{flex:1 1 420px;min-height:104px}.gedanke h2{margin-bottom:5px}.gzeile{display:grid;grid-template-columns:144px 1fr;gap:8px;margin-bottom:2px}.gzeile span:first-child{color:#7a5545}.gzeile:nth-child(2) span:last-child{font-weight:700}.fehl{font-size:12px;color:#8a5545}.erkenntnis{background:#cfe8b4;box-shadow:0 0 0 3px #cfe8b4;margin:5px 0}.erkenntnis span:last-child{font-weight:700}.heft ul{margin:6px 0 0;padding:0;list-style:none;max-height:130px;overflow:auto}.heft .kapitel{font-weight:700;color:#a3402f}.heft li{padding:3px 0;border-top:1px solid #dcc08c}.versuch{background:#fff0a8;box-shadow:0 0 0 3px #fff0a8;margin:5px 0}.schauknoepfe{display:flex;gap:6px;flex-wrap:wrap}.schauknoepfe [aria-pressed=true]{background:#33223b!important;color:#ffe27a;box-shadow:none}@media(max-width:899px){.pixel .schau{order:1}.pixel .heft{order:3}}.pixel .unten,.pixel .wechsel,.pixel .kopf .rechts{display:none}.pixel .kopf{padding:4px 16px}.pixel .haupt{margin-top:8px}.pixel .seite.schau{padding:8px 14px}.menue{display:none!important}@media(max-width:760px){.gedanke{flex-basis:100%}}" }));
 ansichtSetzen("pixel"); druecken();
 if (!fertig) nachladen();
 if (LIVE) start.click();
