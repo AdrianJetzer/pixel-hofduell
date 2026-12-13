@@ -775,14 +775,17 @@ const POSTWEG = [[136, 296], [136, 164], [129, 164]], TUER = [66, 152];
 let post = null, brief = null; // post: der Bote unterwegs. brief: liegt vor der Tür, bis man ihn gelesen hat.
 function postKommt(text) {
   const posten = [...text.matchAll(/(\S+) (\d+) Fr/g)].map((m) => [m[1], +m[2]]);
-  brief = null; post = { posten, summe: posten.reduce((a, [, b]) => a + b, 0), art: "wartet", t: 0, x: POSTWEG[0][0], y: POSTWEG[0][1], ziel: 1, rechts: false };
+  brief = null; post = { posten, summe: posten.reduce((a, [, b]) => a + b, 0), art: "wartet", tag: ablauf[0]?.tag, t: 0, x: POSTWEG[0][0], y: POSTWEG[0][1], ziel: 1, rechts: false };
 }
 function briefLandet() {
   brief = { posten: post.posten, summe: post.summe, gelesen: false }; wirkung.push({ feld: null, text: "+" + post.summe, gut: true, t: 0, platz: 0 });
   briefknopf.tipp = { titel: "Brief vom Staat", was: brief.summe ? "Deine Direktzahlung. Das Geld ist schon in der Kasse." : "Diesmal gibt es leider nichts.", infos: [...brief.posten.map(([n, b]) => [n, `${b} Fr.`]), ["Zusammen", `${brief.summe} Fr.`]] }; briefknopf.hidden = false;
 }
 function postBewegen(d) {
-  if (!post) return; if (post.art === "wartet") { if (ablauf.length) return; if (ruhig) { briefLandet(); post = null; return; } post.art = "kommt"; }
+  if (!post) return; if (post.art === "wartet") {
+    // Er läuft los, sobald es hell wird. Wer schon vorher den nächsten Tag beendet, sieht ihn sofort.
+    const a = ablauf[0]; if (a && a.tag === post.tag && !(a.art === "nacht" && a.t / a.dauer > .86)) return; if (ruhig) { briefLandet(); post = null; return; } post.art = "kommt";
+  }
   post.t += d;
   if (post.art === "wirft") { if (post.t > 1 && !brief) briefLandet(); if (post.t > 1.7) { post.art = "geht"; post.t = 0; post.ziel = 1; } return; }
   const [zx, zy] = POSTWEG[post.ziel], dx = zx - post.x, dy = zy - post.y, l = Math.hypot(dx, dy), s = (post.art === "kommt" ? 58 : 120) * d; if (dx) post.rechts = dx > 0;
