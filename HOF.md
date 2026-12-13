@@ -214,6 +214,16 @@ Seed 1, gleiche Partie wie Haiku und Sonnet, ohne Notizbuch. Wiederholung: `hof-
 | Haiku 5.5 (low) | 517 Fr. | 40 Fr. | 5:44 Min. | 0.30 Dollar |
 | Sonnet 5.5 | 465 Fr. | 40 Fr. | 5:06 Min. | 1.32 Dollar |
 
+## Wie viel ist möglich? (13. Dezember 2026)
+
+Suchläufe mit rund zwei Millionen Partien, jede Spielweise kennt alle Regeln und wurde laufend verbessert. Das Skript war ein Wegwerf-Werkzeug und liegt nicht im Projekt.
+
+- **Seed 1, im Nachhinein optimiert:** 1475 Fr. (sieben Läufe zwischen 1400 und 1475). Das ist eine gefundene Partie, kein bewiesenes Maximum.
+- **Eine allgemeine Spielweise, die das Wetter nicht im Voraus kennt:** Mitte 979 Fr. über 200 andere Wetter, 10 % unter 759, 10 % über 1168. Auf Seed 1 bringt sie 1260 Fr.
+- **Vom Staat:** 370 von höchstens 400 Fr.
+- **Was den Unterschied macht:** drei Felder schon an Tag 1, jede Saat ohne müden Boden, ein Feld vor jedem Zahltag ruhen lassen, Gewächshäuser auf allen sechs Feldern ab Tag 41 und Tomaten erst verkaufen, wenn der Preis deutlich über dem normalen liegt.
+- Die früheren festen Spielweisen (bis 769 Fr. im Mittel) waren also weit von gutem Spiel entfernt.
+
 ## Zuschauen
 
 - **Nur zwei Knöpfe, rechts bei den Gedanken:** „Langsam“ zum Mitlesen (10 Zeichen pro Sekunde) und „Live“, das sofort aufholt und beim Modell bleibt. „Live“ gibt es nur bei laufenden Partien. Ein Klick auf den aktiven Knopf hält an, nach dem Ende beginnt „Langsam“ von vorne. Wiederholungen starten von selbst.
