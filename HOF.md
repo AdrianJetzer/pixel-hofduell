@@ -167,6 +167,25 @@ Seed 1, alle vier Schichten, ohne Notizbuch, also genau wie Haiku. Wiederholung:
 | Haiku 5.5 (low) | 244 Fr. | 4:45 Min. | 0.11 Dollar |
 | Fable 5.2 (high) | 789 Fr. | 19:30 Min. | 9.96 Dollar |
 
+## Haiku 5.5 (low), erste Partie mit Version 1 (13. Dezember 2026)
+
+Seed 1, mit einem Traktor, 9 Stunden Ernte und Direktzahlungen, ohne Notizbuch. Wiederholung: `hof-haiku-low-v1-partie1.html`.
+
+- **Ergebnis:** 517 Fr. nach 100 Tagen. Feste Spielweisen auf derselben Partie: Pestizid 485, Marienkäfer 521, mit Ruhe 709.
+- **Aufwand:** 5:44 Minuten, 0.30 Dollar Gegenwert.
+- **Traktor verstanden, aber spät:** Kauf an Tag 56 als ausdrücklicher Versuch, danach Säen und Ernten gemessen und „früh kaufen“ notiert.
+- **Läuse gemeistert:** alle fünf Befälle am ersten Morgen mit Marienkäfern gestoppt, nie Pestizid.
+- **Direktzahlung nicht erforscht:** Viermal 10 Fr. für Natur, nie Vielfalt oder Ruhe. Nach dem ersten Brief vermutete es die Marienkäfer als Grund und ging dem nie nach. An Tag 100 gab es nichts, weil alle Felder leer waren.
+- **Müden Boden nicht gefunden:** 20 von 28 Ernten waren Kartoffeln, oft mehrmals nacheinander auf demselben Feld, mit bis zu 58 % Verlust. Die lückigen Reihen erklärte es mit Trockenheit.
+- **Kälte nicht verstanden:** 61-mal wuchs ein Feld wegen Kälte nicht, kein Gewächshaus. Schwarze Blattränder hielt es für „Nährstoffmangel oder Kälte“.
+- **Vergleich:** Die 244 Fr. vom 12. Dezember spielte es mit anderen Regeln. Beides sind einzelne Partien.
+
+## Zuschauen
+
+- Seit 13. Dezember 2026: „Normal“ ist ein ruhiges Lesetempo (15 Zeichen pro Sekunde), „Langsam“ gemütlicher, „Schnell“ zum Überfliegen. Jeder Klick wirkt sofort, „Nächster Schritt“ blättert auch in der Pause.
+- „Live“ gibt es nur bei laufenden Partien: Es holt sofort auf und bleibt beim Modell.
+- Ältere Wiederholungen haben noch die alte Steuerung.
+
 ## Offen
 
 - Zeigen die Symptome, wie schwer ein Schaden ist (zum Beispiel „einige Blätter“ und „alle Blätter“)?
