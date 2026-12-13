@@ -68,6 +68,7 @@
   .kalt { background: #d8efff; color: #174a73; border-radius: 4px; padding: 0 5px; }
   .karte.fremd { background: #ebe6da; border-style: dashed; min-height: 0; }
   #log { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13px; max-height: 480px; overflow: auto; }
+  .seite > h2, .gedanke > h2 { padding-bottom: 4px; margin-bottom: 4px !important; border-bottom: 1px solid #e4dece; } .pixel .seite > h2, .pixel .gedanke > h2 { border-color: #dcc08c; } #log { margin-top: 0 !important; } .seite li:first-child { border-top: 0 !important; }
   #log li { padding: 4px 0; border-top: 1px solid #eee9dc; }
   #log .gut { color: #24692f; } #log .schlecht { color: #a5341f; } #log .tag { font-weight: 600; }
   #ende { background: #fff4cf; border: 1px solid #d9b84a; border-radius: 8px; padding: 12px 16px; margin-top: 14px; }
@@ -112,7 +113,7 @@
     .pixel .markt { margin: 0; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 5px; } .pixel .ware { padding-bottom: 4px; } .stand { height: clamp(36px, calc(33vh - 190px), 90px); object-fit: cover; object-position: 50% 60%; }
     .pixel .seite { padding: 7px 12px; } .pixel #maschinen { margin: 0; gap: 3px; } .pixel #maschinen h2 { display: none; } .pixel .maschine { gap: 1px; } .pixel .maschine + .maschine { padding-top: 4px; } .pixel .maschine .warenkopf .icon { width: 22px; height: 22px; } .pixel .maschine .wort small { display: inline; margin-left: 8px; } .pixel .maschine button { padding: 0 9px 2px; font-size: 13px; } .pixel .maschine button .icon { width: 20px; height: 20px; }
     .pixel .rand { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) auto; gap: 8px; margin: 8px 0 0; } .pixel .rand > .seite, .pixel .rand > .unten { height: 108px; overflow: hidden; } .pixel .rand h2 { font-size: 13px; } .pixel #log { max-height: 72px; margin-top: 2px; font-size: 12px; } .pixel #log li { padding: 1px 0; }
-    .pixel #staat { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 14px; align-content: start; } .pixel #staat h2 { grid-column: 1; white-space: nowrap; } .pixel #staat > .klein { grid-column: 2 / 4; text-align: right; font-size: 12px; white-space: nowrap; } .pixel .punkt { gap: 2px 4px; font-size: 12px; grid-template-columns: 14px minmax(0, 1fr); position: relative; } .pixel .punkt b { position: absolute; right: 0; top: 0; } .pixel .punkt small { font-size: 11px; line-height: 1.25; letter-spacing: -.3px; }
+    .pixel #staat { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 14px; align-content: start; } .pixel #staat { position: relative; } .pixel #staat h2 { grid-column: 1 / -1; white-space: nowrap; } .pixel #staat > .klein { position: absolute; right: 12px; top: 7px; font-size: 12px; white-space: nowrap; } .pixel .punkt { gap: 2px 4px; font-size: 12px; grid-template-columns: 14px minmax(0, 1fr); position: relative; } .pixel .punkt b { position: absolute; right: 0; top: 0; } .pixel .punkt small { font-size: 11px; line-height: 1.25; letter-spacing: -.3px; }
     .pixel .unten { margin: 0; display: grid; gap: 6px; align-content: start; } .pixel .unten #seed { display: none; } .pixel .unten button { padding: 2px 9px 4px; }
     .pixel .szene { width: 100%; }
     .pixel .menue { min-width: 278px; } .pixel main:has(#ende:not([hidden])) { --rest: 282px; }
@@ -1156,14 +1157,14 @@ gedankeZeigen(BEREIT);
 // Live wartet nicht auf den Leser, holt sofort auf und bleibt beim Modell. Das gibt es nur, solange die Partie läuft.
 const TEMPI = { Langsam: { zeichen: 10, pausen: 1.4 }, Normal: { zeichen: 15, pausen: 1 }, Schnell: { zeichen: 110, pausen: .35 }, Live: { live: true, pausen: .3 } };
 let spielt = false, tempo = TEMPI.Langsam, wache = 0, laeuftSchon = false, haelt = false, wunsch = false, eilt = false; // haelt: eine Überlegung steht da. eilt: unterwegs zur nächsten. wunsch: noch eine weiter.
-// Zu sehen sind Zurück, Pause und Vor und darunter das Tempo: Live oder Langsam. Normal und Schnell gehen nur über die Tastatur, siehe ganz unten.
-const SICHTBAR = ["Live", "Langsam"];
+// Zu sehen sind Zurück, Pause und Vor und zwei Tempi: bei laufenden Partien Live und Langsam, bei Wiederholungen Langsam und Schnell. Der Rest geht über die Tastatur, siehe ganz unten.
+const sichtbar = (name) => name === "Langsam" || name === (fertig ? "Schnell" : "Live");
 const zeichenknopf = (zeichen, name) => { const b = el("button", zeichen); b.title = name; b.setAttribute("aria-label", name); return b; };
 const zurueck = zeichenknopf("❙◀", "Zurück zur letzten Überlegung"), start = zeichenknopf("▶", "Abspielen"), vor = zeichenknopf("▶❙", "Vor zur nächsten Überlegung");
 const tempi = Object.entries(TEMPI).map(([name, t]) => { const b = el("button", name); b.onclick = () => { if (z.ende) springen(0); spielt = true; tempo = t; druecken(); anwerfen(); }; b.wahl = t; return b; });
 function druecken() {
   if (tempo.live && fertig && z.ende) tempo = TEMPI.Langsam;
-  for (const b of tempi) { b.setAttribute("aria-pressed", String(b.wahl === tempo)); b.hidden = !SICHTBAR.includes(b.textContent) || !!b.wahl.live && fertig && tempo !== b.wahl; }
+  for (const b of tempi) { b.setAttribute("aria-pressed", String(b.wahl === tempo)); b.hidden = !sichtbar(b.textContent) && !(tempo.live && b.wahl === tempo); }
   start.textContent = spielt ? "❚❚" : "▶"; start.title = spielt ? "Pause" : z.ende ? "Nochmals von vorne" : "Weiter abspielen"; start.setAttribute("aria-label", start.title); start.classList.toggle("weiter", !spielt);
   for (const [b, aus] of [[zurueck, vorige() < 0], [vor, !!z.ende]]) b.setAttribute("aria-disabled", String(aus));
 }
@@ -1196,7 +1197,7 @@ const pausen = () => infos || tempo.live ? tempo.pausen : Math.min(.7, tempo.pau
 const pause = (nr, s) => warten(nr, () => s * pausen());
 // Ohne Infos gibt es nichts zu lesen, dann geht es flüssig weiter.
 let infos = true;
-const lesen = (nr, zeichen, halt) => warten(nr, () => tempo.live ? .3 : !infos ? (halt ? .4 : .7) : 1.2 * tempo.pausen + zeichen / tempo.zeichen, halt);
+const lesen = (nr, zeichen, halt) => warten(nr, () => tempo.live ? .3 : !infos ? (halt ? .6 : 1) * pausen() : 1.2 * tempo.pausen + zeichen / tempo.zeichen, halt);
 const menueZu = () => { if (gewaehlt !== null) { gewaehlt = null; menueZeigen(); } };
 async function spielen(nr) {
   let atem = 0;
@@ -1234,7 +1235,7 @@ const schalter = el("div", undefined, "schalter"); schalter.append(zurueck, star
 const infoknopf = el("button", "Infos"); infoknopf.title = "Gedanken, Notizbuch, Direktzahlung und Verlauf ein- oder ausblenden";
 infoknopf.onclick = () => infosSetzen(!infos);
 function infosSetzen(an) { infos = an; document.body.classList.toggle("ohneinfos", !an); infoknopf.setAttribute("aria-pressed", String(an)); try { localStorage.setItem("hof-infos", an ? "an" : "aus"); } catch { /* dann eben ohne merken */ } }
-const tempowahl = el("div", undefined, "tempowahl"); tempowahl.append(...SICHTBAR.map((n) => tempi.find((b) => b.textContent === n)), infoknopf);
+const tempowahl = el("div", undefined, "tempowahl"); tempowahl.append(...["Live", "Langsam", "Schnell"].map((n) => tempi.find((b) => b.textContent === n)), infoknopf);
 const steuerung = el("section", undefined, "seite steuerung"); steuerung.setAttribute("aria-label", "Steuerung"); steuerung.append(schalter, tempowahl);
 // Kopf und Wetter gehören zusammen, damit die Steuerung rechts daneben Platz hat.
 const kopfwetter = el("div", undefined, "kopfwetter"); document.querySelector(".kopf").before(kopfwetter); kopfwetter.append(document.querySelector(".kopf"), $("wetter")); kopfwetter.after(steuerung);
@@ -1249,7 +1250,7 @@ document.head.append(Object.assign(el("style"), { textContent: `
   .pixel .unten, .pixel .wechsel, .pixel .kopf .rechts, .pixel .rand, .pixel .verkauf, .pixel .maschine button, .menue { display: none !important; }
   .gedanke h2 { margin-bottom: 5px; } .gzeile { display: grid; grid-template-columns: 144px 1fr; gap: 8px; margin-bottom: 2px; } .gzeile span:first-child { color: #7a5545; } .gzeile:nth-child(2) span:last-child { font-weight: 700; }
   .versuch { background: #fff0a8; box-shadow: 0 0 0 3px #fff0a8; margin: 5px 0; } .erkenntnis { background: #cfe8b4; box-shadow: 0 0 0 3px #cfe8b4; margin: 5px 0; } .erkenntnis span:last-child { font-weight: 700; } .fehl { font-size: 12px; color: #8a5545; }
-  .heft ul { margin: 6px 0 0; padding: 0; list-style: none; } .heft .kapitel { font-weight: 700; color: #a3402f; } .heft li { padding: 3px 0; border-top: 1px solid #dcc08c; }
+  .heft ul { margin: 0; padding: 0; list-style: none; } .heft .kapitel { font-weight: 700; color: #a3402f; } .heft li { padding: 3px 0; border-top: 1px solid #dcc08c; }
   .pixel .steuerung { display: grid; gap: 5px; padding: 8px 10px; margin: 0; align-content: center; } .schalter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; } .tempowahl { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; }
   .steuerung button { text-align: center; padding: 1px 4px 4px; white-space: nowrap; } .schalter button { font-family: system-ui, sans-serif; font-size: 12px; line-height: 21px; } .schalter [aria-disabled=true] { opacity: .45; cursor: default; } .pixel .steuerung button:focus-visible { outline: 2px solid #ffe27a; outline-offset: -5px; }
   .tempowahl [aria-pressed=true] { background: #33223b !important; color: #ffe27a; box-shadow: none; }
@@ -1264,10 +1265,10 @@ document.head.append(Object.assign(el("style"), { textContent: `
     .pixel:not(.ohneinfos) main { grid-template-columns: minmax(300px, 345px) minmax(0, max(440px, calc((100vh - var(--rest)) * 16 / 9))) minmax(236px, 250px); }
     .pixel:not(.ohneinfos) .oben, .pixel:not(.ohneinfos) #ende { grid-column: 1 / 4; } .pixel:not(.ohneinfos) .kopfwetter { display: contents; } .pixel:not(.ohneinfos) .haupt { grid-column: 2; } .pixel:not(.ohneinfos) .spalte { grid-column: 3; }
     .pixel:not(.ohneinfos) .kopf { gap: 4px 10px; padding: 8px 12px; } .pixel:not(.ohneinfos) .kopf strong { font-size: 17px; } .pixel:not(.ohneinfos) .tagesuhr { flex: 1; width: auto; }
-    .pixel:not(.ohneinfos) .lese { display: grid; gap: 8px; grid-column: 1; height: calc(100vh - var(--rest)); grid-template-columns: minmax(0, 1fr); grid-template-rows: fit-content(48%) minmax(84px, 1fr) auto 96px; min-width: 0; }
+    .pixel:not(.ohneinfos) .lese { display: grid; gap: 8px; grid-column: 1; height: calc(100vh - var(--rest)); grid-template-columns: minmax(0, 1fr); grid-template-rows: fit-content(56%) minmax(84px, 1fr) auto 96px; min-width: 0; }
     .pixel .lese > .seite { grid-column: 1; }
     .pixel .lese .seite { overflow: auto; } .pixel .lese .heft { max-height: none; } .pixel .lese #log { max-height: none; overflow: visible; } .lese .gzeile { grid-template-columns: minmax(0, 1fr); gap: 0; margin-bottom: 7px; } .lese .gedanke { min-height: 190px; }
-    .pixel .lese #staat { grid-template-columns: minmax(0, 1fr); gap: 1px; } .pixel .lese #staat > .klein { grid-column: 1; text-align: left; }
+    .pixel .lese #staat { grid-template-columns: minmax(0, 1fr); gap: 1px; } .pixel .lese #staat > .klein { position: static; }
   }
   @media (min-width: 900px) { .pixel.ohneinfos main { grid-template-columns: minmax(0, max(520px, calc((100vh - var(--rest)) * 16 / 9))) 272px; } }
   @media (min-width: 1200px) and (max-height: 770px) { .pixel .lese #staat small { display: none; } }

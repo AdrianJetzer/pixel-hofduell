@@ -32,14 +32,14 @@ gedankeZeigen(BEREIT);
 // Live wartet nicht auf den Leser, holt sofort auf und bleibt beim Modell. Das gibt es nur, solange die Partie läuft.
 const TEMPI = { Langsam: { zeichen: 10, pausen: 1.4 }, Normal: { zeichen: 15, pausen: 1 }, Schnell: { zeichen: 110, pausen: .35 }, Live: { live: true, pausen: .3 } };
 let spielt = false, tempo = TEMPI.Langsam, wache = 0, laeuftSchon = false, haelt = false, wunsch = false, eilt = false; // haelt: eine Überlegung steht da. eilt: unterwegs zur nächsten. wunsch: noch eine weiter.
-// Zu sehen sind Zurück, Pause und Vor und darunter das Tempo: Live oder Langsam. Normal und Schnell gehen nur über die Tastatur, siehe ganz unten.
-const SICHTBAR = ["Live", "Langsam"];
+// Zu sehen sind Zurück, Pause und Vor und zwei Tempi: bei laufenden Partien Live und Langsam, bei Wiederholungen Langsam und Schnell. Der Rest geht über die Tastatur, siehe ganz unten.
+const sichtbar = (name) => name === "Langsam" || name === (fertig ? "Schnell" : "Live");
 const zeichenknopf = (zeichen, name) => { const b = el("button", zeichen); b.title = name; b.setAttribute("aria-label", name); return b; };
 const zurueck = zeichenknopf("❙◀", "Zurück zur letzten Überlegung"), start = zeichenknopf("▶", "Abspielen"), vor = zeichenknopf("▶❙", "Vor zur nächsten Überlegung");
 const tempi = Object.entries(TEMPI).map(([name, t]) => { const b = el("button", name); b.onclick = () => { if (z.ende) springen(0); spielt = true; tempo = t; druecken(); anwerfen(); }; b.wahl = t; return b; });
 function druecken() {
   if (tempo.live && fertig && z.ende) tempo = TEMPI.Langsam;
-  for (const b of tempi) { b.setAttribute("aria-pressed", String(b.wahl === tempo)); b.hidden = !SICHTBAR.includes(b.textContent) || !!b.wahl.live && fertig && tempo !== b.wahl; }
+  for (const b of tempi) { b.setAttribute("aria-pressed", String(b.wahl === tempo)); b.hidden = !sichtbar(b.textContent) && !(tempo.live && b.wahl === tempo); }
   start.textContent = spielt ? "❚❚" : "▶"; start.title = spielt ? "Pause" : z.ende ? "Nochmals von vorne" : "Weiter abspielen"; start.setAttribute("aria-label", start.title); start.classList.toggle("weiter", !spielt);
   for (const [b, aus] of [[zurueck, vorige() < 0], [vor, !!z.ende]]) b.setAttribute("aria-disabled", String(aus));
 }
@@ -72,7 +72,7 @@ const pausen = () => infos || tempo.live ? tempo.pausen : Math.min(.7, tempo.pau
 const pause = (nr, s) => warten(nr, () => s * pausen());
 // Ohne Infos gibt es nichts zu lesen, dann geht es flüssig weiter.
 let infos = true;
-const lesen = (nr, zeichen, halt) => warten(nr, () => tempo.live ? .3 : !infos ? (halt ? .4 : .7) : 1.2 * tempo.pausen + zeichen / tempo.zeichen, halt);
+const lesen = (nr, zeichen, halt) => warten(nr, () => tempo.live ? .3 : !infos ? (halt ? .6 : 1) * pausen() : 1.2 * tempo.pausen + zeichen / tempo.zeichen, halt);
 const menueZu = () => { if (gewaehlt !== null) { gewaehlt = null; menueZeigen(); } };
 async function spielen(nr) {
   let atem = 0;
@@ -110,7 +110,7 @@ const schalter = el("div", undefined, "schalter"); schalter.append(zurueck, star
 const infoknopf = el("button", "Infos"); infoknopf.title = "Gedanken, Notizbuch, Direktzahlung und Verlauf ein- oder ausblenden";
 infoknopf.onclick = () => infosSetzen(!infos);
 function infosSetzen(an) { infos = an; document.body.classList.toggle("ohneinfos", !an); infoknopf.setAttribute("aria-pressed", String(an)); try { localStorage.setItem("hof-infos", an ? "an" : "aus"); } catch { /* dann eben ohne merken */ } }
-const tempowahl = el("div", undefined, "tempowahl"); tempowahl.append(...SICHTBAR.map((n) => tempi.find((b) => b.textContent === n)), infoknopf);
+const tempowahl = el("div", undefined, "tempowahl"); tempowahl.append(...["Live", "Langsam", "Schnell"].map((n) => tempi.find((b) => b.textContent === n)), infoknopf);
 const steuerung = el("section", undefined, "seite steuerung"); steuerung.setAttribute("aria-label", "Steuerung"); steuerung.append(schalter, tempowahl);
 // Kopf und Wetter gehören zusammen, damit die Steuerung rechts daneben Platz hat.
 const kopfwetter = el("div", undefined, "kopfwetter"); document.querySelector(".kopf").before(kopfwetter); kopfwetter.append(document.querySelector(".kopf"), $("wetter")); kopfwetter.after(steuerung);
@@ -125,7 +125,7 @@ document.head.append(Object.assign(el("style"), { textContent: `
   .pixel .unten, .pixel .wechsel, .pixel .kopf .rechts, .pixel .rand, .pixel .verkauf, .pixel .maschine button, .menue { display: none !important; }
   .gedanke h2 { margin-bottom: 5px; } .gzeile { display: grid; grid-template-columns: 144px 1fr; gap: 8px; margin-bottom: 2px; } .gzeile span:first-child { color: #7a5545; } .gzeile:nth-child(2) span:last-child { font-weight: 700; }
   .versuch { background: #fff0a8; box-shadow: 0 0 0 3px #fff0a8; margin: 5px 0; } .erkenntnis { background: #cfe8b4; box-shadow: 0 0 0 3px #cfe8b4; margin: 5px 0; } .erkenntnis span:last-child { font-weight: 700; } .fehl { font-size: 12px; color: #8a5545; }
-  .heft ul { margin: 6px 0 0; padding: 0; list-style: none; } .heft .kapitel { font-weight: 700; color: #a3402f; } .heft li { padding: 3px 0; border-top: 1px solid #dcc08c; }
+  .heft ul { margin: 0; padding: 0; list-style: none; } .heft .kapitel { font-weight: 700; color: #a3402f; } .heft li { padding: 3px 0; border-top: 1px solid #dcc08c; }
   .pixel .steuerung { display: grid; gap: 5px; padding: 8px 10px; margin: 0; align-content: center; } .schalter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; } .tempowahl { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; }
   .steuerung button { text-align: center; padding: 1px 4px 4px; white-space: nowrap; } .schalter button { font-family: system-ui, sans-serif; font-size: 12px; line-height: 21px; } .schalter [aria-disabled=true] { opacity: .45; cursor: default; } .pixel .steuerung button:focus-visible { outline: 2px solid #ffe27a; outline-offset: -5px; }
   .tempowahl [aria-pressed=true] { background: #33223b !important; color: #ffe27a; box-shadow: none; }
@@ -140,10 +140,10 @@ document.head.append(Object.assign(el("style"), { textContent: `
     .pixel:not(.ohneinfos) main { grid-template-columns: minmax(300px, 345px) minmax(0, max(440px, calc((100vh - var(--rest)) * 16 / 9))) minmax(236px, 250px); }
     .pixel:not(.ohneinfos) .oben, .pixel:not(.ohneinfos) #ende { grid-column: 1 / 4; } .pixel:not(.ohneinfos) .kopfwetter { display: contents; } .pixel:not(.ohneinfos) .haupt { grid-column: 2; } .pixel:not(.ohneinfos) .spalte { grid-column: 3; }
     .pixel:not(.ohneinfos) .kopf { gap: 4px 10px; padding: 8px 12px; } .pixel:not(.ohneinfos) .kopf strong { font-size: 17px; } .pixel:not(.ohneinfos) .tagesuhr { flex: 1; width: auto; }
-    .pixel:not(.ohneinfos) .lese { display: grid; gap: 8px; grid-column: 1; height: calc(100vh - var(--rest)); grid-template-columns: minmax(0, 1fr); grid-template-rows: fit-content(48%) minmax(84px, 1fr) auto 96px; min-width: 0; }
+    .pixel:not(.ohneinfos) .lese { display: grid; gap: 8px; grid-column: 1; height: calc(100vh - var(--rest)); grid-template-columns: minmax(0, 1fr); grid-template-rows: fit-content(56%) minmax(84px, 1fr) auto 96px; min-width: 0; }
     .pixel .lese > .seite { grid-column: 1; }
     .pixel .lese .seite { overflow: auto; } .pixel .lese .heft { max-height: none; } .pixel .lese #log { max-height: none; overflow: visible; } .lese .gzeile { grid-template-columns: minmax(0, 1fr); gap: 0; margin-bottom: 7px; } .lese .gedanke { min-height: 190px; }
-    .pixel .lese #staat { grid-template-columns: minmax(0, 1fr); gap: 1px; } .pixel .lese #staat > .klein { grid-column: 1; text-align: left; }
+    .pixel .lese #staat { grid-template-columns: minmax(0, 1fr); gap: 1px; } .pixel .lese #staat > .klein { position: static; }
   }
   @media (min-width: 900px) { .pixel.ohneinfos main { grid-template-columns: minmax(0, max(520px, calc((100vh - var(--rest)) * 16 / 9))) 272px; } }
   @media (min-width: 1200px) and (max-height: 770px) { .pixel .lese #staat small { display: none; } }
