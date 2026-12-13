@@ -79,8 +79,9 @@
   .szene { position: relative; width: 100%; margin: 0 auto; border: 4px solid #33223b; }
   .bildflaeche { position: relative; }
   .szene canvas { display: block; width: 100%; image-rendering: pixelated; }
-  .feldknopf, .feldknopf:hover:not([aria-disabled="true"]) { position: absolute; background: transparent !important; border: 0 !important; padding: 0; box-shadow: none !important; }
-  .feldknopf:hover { outline: 3px solid #ffe27a88; }
+  .feldknopf, .warnknopf, .feldknopf:hover:not([aria-disabled="true"]), .warnknopf:hover:not([aria-disabled="true"]) { position: absolute; background: transparent !important; border: 0 !important; padding: 0; box-shadow: none !important; }
+  @media (pointer: coarse) { .warnknopf::after { content: ""; position: absolute; inset: -9px; } } /* auf dem Handy leichter zu treffen */
+  .feldknopf:hover, .warnknopf:hover { outline: 3px solid #ffe27a88; }
   .menue { position: absolute; left: 8px; bottom: 8px; width: 25.5%; min-width: 258px; max-height: calc(100% - 16px); overflow: auto; z-index: 2; }
   .menue .zu { position: absolute; right: 8px; top: 8px; padding: 0 8px; z-index: 1; }
   .pixel { background: #4d7f3c; color: #4a2f28; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; }
@@ -431,7 +432,7 @@ function beschriften(b, name, text, preis, tipp) {
   b.innerHTML = icon(name); b.append(el("span", text, "wort")); if (preis) b.append(el("span", preis, "preis" + (preis[0] === "+" ? " plus" : "")));
   b.classList.add("mitIcon"); b.tipp = { titel: text, ...tipp };
   // Beim ersten Mal kommt das Fragezeichen dazu. Zurück kommt der Rahmen, in dem beide liegen.
-  if (!b.hilfe) { const d = el("div", undefined, "knopf"), h = b.hilfe = el("button", undefined, "hilfe"); b.replaceWith(d); h.append(el("span", "?")); h.onclick = () => tippZeigen(tippKnopf === b ? null : b); h.onpointerleave = (e) => { if (e.pointerType !== "touch" && tippKnopf === b) tippZeigen(null); }; d.append(b, h); }
+  if (!b.hilfe) { const d = el("div", undefined, "knopf"), h = b.hilfe = el("button", undefined, "hilfe"); b.replaceWith(d); h.append(el("span", "?")); hilfeKnopf(h, b); d.append(b, h); }
   b.hilfe.setAttribute("aria-label", `Hilfe: ${text}`); b.hilfe.setAttribute("aria-expanded", "false"); return b.parentNode;
 }
 const stunden = (n) => n === 1 ? "1 Stunde" : `${n} Stunden`, naechte = (n) => n === 1 ? "1 Nacht" : `${n} Nächte`, tageText = (n) => n === 1 ? "1 Tag" : `${n} Tage`;
@@ -444,10 +445,12 @@ function knopf(k) {
 // ---------- Hilfe: öffnet sich nur beim Klick auf das Fragezeichen ----------
 const tipp = el("div", undefined, "tipp"); tipp.id = "tipp"; tipp.setAttribute("role", "status"); tipp.hidden = true; document.body.append(tipp);
 let tippKnopf = null;
+// h öffnet und schliesst die Hilfe von b, und sie geht zu, sobald die Maus h verlässt.
+function hilfeKnopf(h, b) { b.hilfe = h; h.onclick = () => tippZeigen(tippKnopf === b ? null : b); h.onpointerleave = (e) => { if (e.pointerType !== "touch" && tippKnopf === b) tippZeigen(null); }; }
 function tippZeigen(b) {
   tippKnopf?.hilfe.setAttribute("aria-expanded", "false"); tippKnopf = b; tipp.hidden = !b; if (!b) return;
   const { titel, was, infos = [], warum } = b.tipp, dl = el("dl"); for (const [n, w] of infos) dl.append(el("dt", n), el("dd", w));
-  tipp.replaceChildren(el("b", titel), el("p", was)); if (infos.length) tipp.append(dl); if (warum) tipp.append(el("div", warum, "warum"));
+  tipp.replaceChildren(el("b", titel), ...[was].flat().map((w) => el("p", w))); if (infos.length) tipp.append(dl); if (warum) tipp.append(el("div", warum, "warum"));
   b.hilfe.setAttribute("aria-expanded", "true");
   // Am liebsten neben dem Knopf, damit die anderen Knöpfe frei bleiben. Sonst darüber oder darunter.
   const k = b.getBoundingClientRect(), w = tipp.offsetWidth, h = tipp.offsetHeight, klemmen = (n, gross, platz) => Math.max(8, Math.min(platz - gross - 8, n));
@@ -531,7 +534,8 @@ function feldKarte(f, i) {
     const s = R.sorten[f.sorte];
     k.append(...gesundheitsBalken(f));
     k.append(balken("Reife", f.alter / s.tage * 100, reif(f) ? "reif" : `${f.alter}/${s.tage}`, "#c9962b"));
-    k.append(...warnungen(z, f).map((w) => el("div", w, "warnung")));
+    // In der Pixel-Ansicht stehen die Warnungen hinter dem Ausrufezeichen über dem Feld.
+    if (ansicht !== "pixel") k.append(...warnungen(z, f).map((w) => el("div", w, "warnung")));
     if (reif(f)) tun.append(knopf({ icon: "ernten", text: "Ernten", a: aufwand(z, "ernten"), tun: () => ernten(z, i), was: "Bringt die Ware ins Lager. Geld gibt es erst, wenn du sie auf dem Markt verkaufst.", infos: [["Ertrag", `${kisten(f)} Kisten`], ["Haltbar", tageText(s.haltbar)]] }));
   } else for (const [n, s] of Object.entries(R.sorten)) tun.append(knopf({ icon: n, text: `${n} säen`, a: aufwand(z, "saeen", n), tun: () => saeen(z, i, n), was: f.muede[n] ? `Der Boden ist müde von ${n}, der Ertrag ist kleiner. Eine andere Sorte erholt ihn.` : "Säen, giessen, wachsen lassen, ernten und dann verkaufen.", infos: [["Wächst", tageText(s.tage)], ["Ertrag, wenn gesund", `${kisten(f, n, 100)} Kisten`], ["Wert beim heutigen Preis", `${Math.floor(verkaufswert(z, n, kisten(f, n, 100), false))} Fr.`], ["Durst", s.durst < 1 ? "wenig" : s.durst > 1 ? "viel" : "mittel"], ["Haltbar im Lager", tageText(s.haltbar)]] }));
   if (f.kaefer) k.append(el("div", `Marienkäfer noch ${f.kaefer} ${f.kaefer === 1 ? "Nacht" : "Nächte"}`, "klein"));
@@ -802,6 +806,7 @@ function gewaechshausMalen(p) {
   for (let x = 0; x <= p.w + 3; x += 19) { const s = Math.min(x, p.w + 3); r(g, "#f4ffff", p.x - 2 + s, oben, 1, p.h + 11); } r(g, "#5f7f8a", p.x - 3, p.y + p.h, p.w + 6, 1); r(g, "#b9d3d9", p.x - 3, p.y + p.h - 2, p.w + 6, 2);
 }
 function blase(x, y, t, malen) { y += Math.floor(t * 2.5) % 2; r(g, DUNKEL, x, y, 13, 13); r(g, "#fffaf0", x + 1, y + 1, 11, 11); r(g, DUNKEL, x + 5, y + 13, 3, 2); r(g, "#fffaf0", x + 6, y + 12, 1, 2); malen(x + 1, y + 1); }
+const warnX = (p, f) => p.x + p.w - (reif(f) ? 31 : 16); // links neben dem Zeichen für reif
 function feldMalen(i, f, wasser, t, still) {
   const p = PLOTS[i];
   if (!f.gekauft) { g.drawImage(brach[i], p.x, p.y); const preis = String(naechsterPreis(z)), x = p.x + 38, y = p.y + 16; r(g, DUNKEL, x + 15, y + 14, 5, 17); r(g, "#94603f", x + 16, y + 14, 3, 16); r(g, DUNKEL, x - 1, y - 1, 37, 17); r(g, "#dca066", x, y, 35, 15); r(g, "#f7d09a", x, y, 35, 2); r(g, "#b87a4a", x, y + 13, 35, 2); schrift(g, preis + " Fr.", x + 18 - (preis.length + 4) * 2, y + 5, "#5a2f28"); return; }
@@ -824,7 +829,7 @@ function feldMalen(i, f, wasser, t, still) {
   if (f.sorte) { const x = p.x + 57; r(g, "#e2453c", x, y, 2, 2); r(g, "#e2453c", x + 3, y, 2, 2); r(g, "#e2453c", x, y + 1, 5, 2); r(g, "#e2453c", x + 1, y + 3, 3, 1); r(g, "#e2453c", x + 2, y + 4, 1, 1); r(g, DUNKEL, x + 6, y - 1, 47, 6); r(g, "#5d4a58", x + 7, y, 45, 4); let a = x + 7; for (const [n, farbe] of [[f.gesundheit, "#66b84f"], ...Object.entries(URSACHEN).map(([u, [, c]]) => [f.schaeden[u], c])]) { const b = Math.round(n * .45); if (b > 0) { r(g, farbe, a, y, b, 4); a += b; } } r(g, "#ffffff55", x + 7, y, Math.round(f.gesundheit * .45), 1); }
   if (still || !f.sorte) return;
   if (reif(f)) { const farbe = { Salat: "#86c84b", Kartoffeln: "#d19c58", Tomaten: "#dd3c38" }[f.sorte]; blase(p.x + p.w - 16, p.y - 15, t, (a, b) => { scheibe(g, farbe, a + 5, b + 6, 3); r(g, "#ffffff", a + 3, b + 4, 2, 1); r(g, "#2f6f35", a + 4, b + 1, 3, 2); }); for (let n = 0; n < 5; n++) if (Math.sin(t * 3 + n * 2) > .6) { const x = p.x + 8 + (n * 41) % 96, y = p.y + 4 + (n * 23) % 44; r(g, "#fff6c0", x, y - 1, 1, 3); r(g, "#fff6c0", x - 1, y, 3, 1); } }
-  if (warnungen(z, f).length) blase(p.x + p.w - (reif(f) ? 31 : 16), p.y - 15, t + .2, (a, b) => { r(g, "#d8352c", a + 4, b + 2, 3, 5); r(g, "#d8352c", a + 4, b + 8, 3, 2); });
+  if (warnungen(z, f).length) blase(warnX(p, f), p.y - 15, t + .2, (a, b) => { r(g, "#d8352c", a + 4, b + 2, 3, 5); r(g, "#d8352c", a + 4, b + 8, 3, 2); });
 }
 const WARENFARBE = { Salat: ["#86c84b", "#c8ec7c"], Kartoffeln: ["#c98f4d", "#f3cf94"], Tomaten: ["#dd3c38", "#ff9377"] };
 function kistenMalen() {
@@ -932,6 +937,11 @@ pixelStand = (n, menge) => {
 
 // ---------- Bedienung ----------
 const knoepfe = PLOTS.map((p, i) => { const b = el("button", undefined, "feldknopf"); Object.assign(b.style, { left: p.x / B * 100 + "%", top: (p.y - 10) / H * 100 + "%", width: p.w / B * 100 + "%", height: (p.h + 24) / H * 100 + "%" }); b.onclick = () => { gewaehlt = gewaehlt === i ? null : i; menueZeigen(); }; $("bildflaeche").append(b); return b; });
+// Das Ausrufezeichen über dem Feld: Ein Klick darauf zeigt, was los ist.
+const warnknoepfe = PLOTS.map((p) => { const b = el("button", undefined, "warnknopf"); Object.assign(b.style, { top: (p.y - 18) / H * 100 + "%", width: 19 / B * 100 + "%", height: 21 / H * 100 + "%" }); hilfeKnopf(b, b); $("bildflaeche").append(b); return b; });
+function warnknoepfeZeigen() {
+  warnknoepfe.forEach((b, i) => { const f = z.felder[i], liste = warnungen(z, f); b.hidden = !liste.length; b.style.left = (warnX(PLOTS[i], f) - 3) / B * 100 + "%"; b.tipp = { titel: `Achtung, Feld ${i + 1}`, was: liste }; b.setAttribute("aria-label", `Warnung zu Feld ${i + 1}`); b.setAttribute("aria-expanded", "false"); });
+}
 function menueZeigen() {
   const m = $("menue"); m.hidden = gewaehlt === null; if (gewaehlt === null) { m.replaceChildren(); return; }
   const zu = el("button", "×", "zu"); zu.setAttribute("aria-label", "Schliessen"); zu.onclick = () => { knoepfe[gewaehlt].focus(); gewaehlt = null; menueZeigen(); };
@@ -940,7 +950,7 @@ function menueZeigen() {
 // Ein Klick ausserhalb schliesst das Feld-Menü, auch auf „Tag beenden“. Ein anderes Feld öffnet gleich sein eigenes.
 document.addEventListener("click", (e) => { if (gewaehlt !== null && !$("menue").contains(e.target) && !tipp.contains(e.target) && !e.target.closest(".feldknopf")) { gewaehlt = null; menueZeigen(); } }, true);
 addEventListener("keydown", (e) => { if (e.key === "Escape" && ansicht === "pixel" && gewaehlt !== null) { gewaehlt = null; menueZeigen(); } });
-pixelZeigen = () => { ereignisse(); knoepfe.forEach((b, i) => { const f = z.felder[i]; b.setAttribute("aria-label", `Feld ${i + 1}, ${!f.gekauft ? "zu kaufen" : f.sorte ?? "leer"}`); }); menueZeigen(); };
+pixelZeigen = () => { ereignisse(); knoepfe.forEach((b, i) => { const f = z.felder[i]; b.setAttribute("aria-label", `Feld ${i + 1}, ${!f.gekauft ? "zu kaufen" : f.sorte ?? "leer"}`); }); warnknoepfeZeigen(); menueZeigen(); };
 pixelZeit = (schritte) => { ablauf = ruhig ? [] : schritte.map((s) => ({ ...s, t: 0, dauer: s.art === "tag" ? .5 + (R.stunden - s.von) * .2 : 2.2 })); };
 pixelNeu = () => { ablauf = []; auftraege = []; wirkung = []; gewaehlt = null; logStand = z.log.length; };
 function ansichtSetzen(a) {
