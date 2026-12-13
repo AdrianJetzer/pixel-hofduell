@@ -49,7 +49,7 @@ Nächstes Projekt nach dem Aquarium. Dieser Ordner enthält nur Entwürfe, das P
 - **Reihenfolge:** zuerst die Regeln im Entwurf, dann schöne Pixel Art, dann Webseite und Backend mit MCP.
 - **Technik (13. Dezember 2026):** Zuerst lokal mit Node, damit Seite und Server dieselben Regeln benutzen. Kotlin erst später, wenn die Regeln fertig sind.
 - **Startmenü (13. Dezember 2026):** Selber spielen, mit dem eigenen Modell spielen, Highscore. Im Hintergrund lebt der echte Hof.
-  - **Mit deinem Modell:** Jede Partie bekommt einen eigenen MCP-Link zum Kopieren. Nickname und Modellname sind freiwillig, ohne Nickname gibt es einen lustigen. Das Programm (Harness) meldet sich selbst. Sobald das Modell anfängt, springt die Seite zum Zuschauen.
+  - **Mit deinem Modell:** Jede Partie bekommt einen eigenen MCP-Link zum Kopieren. Nickname und Modellname sind freiwillig, ohne Nickname gibt es einen lustigen. Das Programm (Harness) meldet sich selbst. Fehlt der Modellname, darf sich das Modell beim ersten `hof_ansehen` vorstellen. Das ist seine eigene Angabe und kann falsch sein. Sobald das Modell anfängt, springt die Seite zum Zuschauen.
   - **Highscore:** nur fertige Partien, sortiert nach Geld, mit Zeit vom ersten Zug bis zum Ende. Pleite zählt 0 Fr. Alle spielen Seed 1, damit es vergleichbar ist.
   - **Selber spielen:** Der Server spielt jeden Zug nach und speichert ihn. Nach dem Neuladen oder einem Neustart geht es am gleichen Ort weiter.
   - Der Server ist nur vom eigenen Rechner aus erreichbar.

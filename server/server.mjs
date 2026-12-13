@@ -14,7 +14,7 @@ const skript = (n) => fs.readFileSync(new URL(n, import.meta.url), "utf8");
 
 const ANLEITUNG = `Du führst 100 Tage lang einen kleinen Bauernhof. Dein Ziel: möglichst viel Geld in der Kasse, wenn die 100 Tage vorbei sind. Felder, Gewächshäuser, Geräte und Ware im Lager zählen am Schluss nicht.
 Wie der Hof funktioniert, sagt dir niemand. Finde es heraus: beobachte, probiere aus und merke dir, was du lernst.
-Schau dir mit hof_ansehen zuerst alles an. Danach spielst du mit dem Werkzeug spielen, bis es meldet, dass die Partie vorbei ist. Hör nicht vorher auf. Schreib deine Überlegungen auf Deutsch in die Felder des Werkzeugs, Menschen lesen sie beim Zuschauen mit.`;
+Schau dir mit hof_ansehen zuerst alles an und sag dabei, welches Modell du bist. Danach spielst du mit dem Werkzeug spielen, bis es meldet, dass die Partie vorbei ist. Hör nicht vorher auf. Schreib deine Überlegungen auf Deutsch in die Felder des Werkzeugs, Menschen lesen sie beim Zuschauen mit.`;
 
 // ---------- Partien ----------
 const nachSchluessel = new Map(), nachId = new Map();
@@ -39,7 +39,7 @@ const anfangen = (p) => { if (!p.start) { p.start = Date.now(); speichern(p); } 
 const womit = (p) => p.art === "mensch" ? "Mensch" : [p.modell, p.harness].filter(Boolean).join(" · ") || "Modell";
 const spielbar = (p) => p.regeln === REGELN;
 function highscore() {
-  return [...nachId.values()].filter((p) => p.protokoll.ende && spielbar(p)).map((p) => ({ id: p.id, name: p.name, art: p.art, womit: womit(p), geld: p.protokoll.ende === "pleite" ? 0 : p.protokoll.geld, ende: p.protokoll.ende, tag: p.protokoll.tag, dauer: p.schluss - p.start, schluss: p.schluss }))
+  return [...nachId.values()].filter((p) => p.protokoll.ende && spielbar(p)).map((p) => ({ id: p.id, name: p.name, art: p.art, womit: womit(p), selbstGesagt: !!p.selbstGesagt, geld: p.protokoll.ende === "pleite" ? 0 : p.protokoll.geld, ende: p.protokoll.ende, tag: p.protokoll.tag, dauer: p.schluss - p.start, schluss: p.schluss }))
     .sort((a, b) => b.geld - a.geld || b.tag - a.tag || a.dauer - b.dauer);
 }
 const stand = (p) => ({ id: p.id, name: p.name, art: p.art, start: p.start, tag: p.protokoll.tag, geld: p.protokoll.geld, ende: p.protokoll.ende, womit: womit(p), dauer: p.schluss ? p.schluss - p.start : null, platz: p.protokoll.ende ? highscore().findIndex((h) => h.id === p.id) + 1 : null });
@@ -60,7 +60,7 @@ async function mcp(anfrage, antwort, p) {
     if (m?.method === "initialize") { const n = sauber(m.params?.clientInfo?.name, 32); if (n && n !== p.harness && !p.start) { p.harness = n; speichern(p); } }
     if (m?.method === "tools/call") anfangen(p);
   }
-  const server = spielVon(p).mcpServer(ANLEITUNG), weg = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
+  const server = spielVon(p).mcpServer(ANLEITUNG, p.modell ? undefined : (m) => { const n = sauber(m, 32); if (n && !p.modell) { p.modell = n; p.selbstGesagt = true; speichern(p); } }), weg = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   antwort.on("close", () => { weg.close(); server.close(); });
   await server.connect(weg); await weg.handleRequest(anfrage, antwort, inhalt);
 }

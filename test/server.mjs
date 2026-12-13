@@ -18,7 +18,8 @@ try {
   const [, m] = await senden("/api/partie", { art: "modell", name: "  Test\u0000‮Name  ", modell: "Testmodell" }), [, m2] = await senden("/api/partie", { art: "modell" });
   ok(`Name wird gesäubert, sonst gibt es einen lustigen: ${m.name}, ${m2.name}`, m.name === "Test Name" && /^\S+ \S+ \d+$/.test(m2.name)); ok("jede Partie hat ihren eigenen Link", m.schluessel !== m2.schluessel && m.schluessel.length === 32);
   let [c, rufe] = await modell(m.schluessel); ok("vor dem ersten Zug läuft keine Zeit", (await senden(`/api/partie/${m.schluessel}`))[1].start === null);
-  ok("am Anfang steht das Ziel dabei", /möglichst viel Geld/.test(await rufe("hof_ansehen"))); ok("mit dem ersten Zug beginnt die Zeit", (await senden(`/api/partie/${m.schluessel}`))[1].start > 0);
+  ok("am Anfang steht das Ziel dabei", /möglichst viel Geld/.test(await rufe("hof_ansehen")));
+  { const [d, r2] = await modell(m2.schluessel); await r2("hof_ansehen", { modell: "Claude\u0000 Test 1" }); await r2("hof_ansehen", { modell: "Anderes" }); await d.close(); ok("ein Modell darf sich einmal vorstellen", (await senden(`/api/partie/${m2.schluessel}`))[1].womit === "Claude Test 1 · testprogramm"); } ok("mit dem ersten Zug beginnt die Zeit", (await senden(`/api/partie/${m.schluessel}`))[1].start > 0);
   await rufe("spielen", tag([{ art: "feld_kaufen", feld: 1 }, { art: "saeen", feld: 1, sorte: "Salat" }])); await c.close();
   const [, h] = await senden("/api/partie", { art: "mensch", name: "Mensch" }), zug = (aktion, nr) => senden(`/api/zug/${h.schluessel}`, { aktion, nr });
   ok("ein Mensch kann Züge schicken", (await zug({ art: "feld_kaufen", feld: 2 }, 0))[0] === 200); ok("unmögliche Züge lehnt der Server ab", (await zug({ art: "ernten", feld: 2 }, 1))[0] === 400 && (await zug({ art: "geld_drucken" }, 1))[0] === 400); ok("derselbe Zug zählt nicht doppelt", (await zug({ art: "feld_kaufen", feld: 3 }, 0))[0] === 409);

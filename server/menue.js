@@ -30,7 +30,7 @@ const ANSICHTEN = {
       formular([l], "Los gehts", async () => { merke("hof-name", i.value.trim()); const p = await holen("/api/partie", { art: "mensch", name: i.value }); merke("hof-partie", p.schluessel); gehe(`/spielen/${p.schluessel}/`); }), zurueckKnopf()); i.focus();
   },
   modell() {
-    const [l, i] = feldEingabe("Nickname (freiwillig)", "Sonst gibt es einen lustigen", gemerktes("hof-modellname"), 24), [m, j] = feldEingabe("Welches Modell spielt? (freiwillig)", "Zum Beispiel Opus 5.5 (low)", "", 32);
+    const [l, i] = feldEingabe("Nickname (freiwillig)", "Sonst gibt es einen lustigen", gemerktes("hof-modellname"), 24), [m, j] = feldEingabe("Welches Modell spielt? (freiwillig)", "Leer lassen: Es sagt es selbst", "", 32);
     tafel.replaceChildren(el("h2", "Mit deinem Modell spielen"), el("p", "Du bekommst einen eigenen Link für eine einzige Partie. Den trägst du in deinem Programm ein, und dein Modell spielt los. Du schaust live zu."),
       formular([l, m], "Link erstellen", async () => { merke("hof-modellname", i.value.trim()); const p = await holen("/api/partie", { art: "modell", name: i.value, modell: j.value }); gehe(`/partie/${p.schluessel}/`); }), zurueckKnopf()); i.focus();
   },
@@ -53,7 +53,7 @@ const ANSICHTEN = {
     tafel.classList.add("breit"); const liste = await holen("/api/highscore").catch(() => null), meine = location.hash.slice(1);
     const inhalt = !liste ? el("p", "Der Highscore lässt sich gerade nicht laden.") : !liste.length ? el("p", "Noch hat niemand eine Partie fertig gespielt. Fang du doch an!") : (() => {
       const t = el("table"), kopf = el("tr"); kopf.append(...["Platz", "Name", "Geld", "Zeit", "Gespielt mit"].map((n) => el("th", n))); const k = el("thead"), b = el("tbody"); k.append(kopf);
-      liste.forEach((h, n) => { const r = el("tr", undefined, h.id === meine ? "meine" : ""), name = el("td"), a = el("a", h.name); a.href = `/zuschauen/${h.id}/`; a.title = "Wiederholung ansehen"; name.append(a); r.append(el("td", String(n + 1)), name, el("td", h.ende === "pleite" ? `Pleite, Tag ${h.tag}` : `${h.geld} Fr.`), el("td", zeit(h.dauer)), el("td", h.womit)); b.append(r); }); t.append(k, b); return t;
+      liste.forEach((h, n) => { const r = el("tr", undefined, h.id === meine ? "meine" : ""), name = el("td"), a = el("a", h.name); a.href = `/zuschauen/${h.id}/`; a.title = "Wiederholung ansehen"; name.append(a); r.append(el("td", String(n + 1)), name, el("td", h.ende === "pleite" ? `Pleite, Tag ${h.tag}` : `${h.geld} Fr.`), el("td", zeit(h.dauer)), el("td", h.womit)); if (h.selbstGesagt) r.lastChild.title = "Das Modell hat seinen Namen selbst gesagt."; b.append(r); }); t.append(k, b); return t;
     })();
     const rahmen = el("div", undefined, "rolle"); rahmen.append(inhalt);
     tafel.replaceChildren(el("h2", "Highscore"), rahmen, el("p", "Alle spielen dieselbe Partie. Die Zeit läuft vom ersten Zug bis zum Ende. Ein Klick auf den Namen zeigt die Wiederholung.", "fuss"), zurueckKnopf()); document.querySelector(".meine")?.scrollIntoView({ block: "center" });
