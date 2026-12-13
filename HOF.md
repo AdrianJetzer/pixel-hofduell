@@ -285,9 +285,9 @@ Suchläufe mit rund zwei Millionen Partien, jede Spielweise kennt alle Regeln un
 ## Zuschauen
 
 - **Knöpfe bei den Gedanken:** Zurück, Pause und Vor, darunter das Tempo. Vor und Zurück springen zur nächsten oder letzten Überlegung und halten dort an. Zurück geht, weil sich jede Partie exakt nachspielen lässt. „Langsam“ ist zum Mitlesen (10 Zeichen pro Sekunde), „Live“ holt sofort auf und bleibt beim Modell, es erscheint nur bei laufenden Partien und ist dort von Anfang an gewählt. Bei Wiederholungen steht dort stattdessen „Schnell“. Nach dem Ende beginnt Abspielen von vorne.
-- **Knopf „Infos“ (13. Dezember 2026):** Ausgeschaltet sieht man nur das Spielfeld, gross, mit Wetter, Markt und Steuerung, und es läuft flüssig weiter, weil es nichts zu lesen gibt. Eingeschaltet stehen Gedanken, Notizbuch, Direktzahlung und Verlauf in einer Spalte links. Zu Beginn sind die Infos immer eingeschaltet. Die Steuerung steht immer oben rechts. Die Kaufen- und Verkaufen-Knöpfe sind beim Zuschauen ausgeblendet.
+- **Knopf „Infos“ (13. Dezember 2026):** Ausgeschaltet sieht man nur das Spielfeld, gross, mit Wetter, Markt und Steuerung, und es läuft flüssig weiter, weil es nichts zu lesen gibt. Eingeschaltet stehen links Gedanken und Erkenntnisse, unter dem Feld Direktzahlung und Verlauf. Zu Beginn sind die Infos immer eingeschaltet. Die Steuerung steht immer oben rechts. Die Kaufen- und Verkaufen-Knöpfe sind beim Zuschauen ausgeblendet.
 - **Tastatur:** Leertaste Pause, Pfeile links und rechts zurück und vor, N normal, S schnell, I Infos, Pos1 (am Mac Fn und Pfeil links) von vorne.
-- Schreibt das Modell eine Notiz, erscheint sie als „Erkenntnis“ grün bei den Gedanken und weiterhin im Notizbuch. „Ging nicht“ ist die Meldung des Spiels zu abgelehnten Zügen und steht klein darunter. Das Modell bekommt dafür keine neue Anweisung.
+- Schreibt das Modell eine Notiz, erscheint sie in der grünen Box „Erkenntnisse“. Dort bleibt sie stehen, das Neuste oben, zum Scrollen. Wiederholt es sich wörtlich, zählt der Eintrag nur mit. „Ging nicht“ ist die Meldung des Spiels zu abgelehnten Zügen und steht klein darunter. Das Modell bekommt dafür keine neue Anweisung.
 - Ältere Wiederholungen haben noch die alte Steuerung.
 
 ## Offen
