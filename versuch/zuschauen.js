@@ -110,7 +110,7 @@ async function spielen(nr) {
 const schalter = el("div", undefined, "schalter"); schalter.append(zurueck, start, vor);
 const infoknopf = el("button", "Infos"); infoknopf.title = "Gedanken, Notizbuch, Direktzahlung und Verlauf ein- oder ausblenden";
 infoknopf.onclick = () => infosSetzen(!infos);
-function infosSetzen(an) { infos = an; document.body.classList.toggle("ohneinfos", !an); infoknopf.setAttribute("aria-pressed", String(an)); try { localStorage.setItem("hof-infos", an ? "an" : "aus"); } catch { /* dann eben ohne merken */ } }
+function infosSetzen(an) { infos = an; document.body.classList.toggle("ohneinfos", !an); infoknopf.setAttribute("aria-pressed", String(an)); }
 const tempowahl = el("div", undefined, "tempowahl"); tempowahl.append(...["Live", "Langsam", "Schnell"].map((n) => tempi.find((b) => b.textContent === n)), infoknopf);
 const steuerung = el("section", undefined, "seite steuerung"); steuerung.setAttribute("aria-label", "Steuerung"); steuerung.append(schalter, tempowahl);
 // Kopf und Wetter gehören zusammen, damit die Steuerung rechts daneben Platz hat.
@@ -151,8 +151,8 @@ document.head.append(Object.assign(el("style"), { textContent: `
   @media (max-width: 899px) { .lese, .kopfwetter { display: contents; } .pixel .steuerung { order: 1; } .pixel .schau { order: 1; } .pixel .heft, .pixel #staat, .pixel .verlauf { order: 5; } .gedanke { min-height: 104px; } }
   @media (max-width: 760px) { .gzeile { grid-template-columns: minmax(0, 1fr); gap: 0; margin-bottom: 5px; } }
 ` }));
-let infosGemerkt = null; try { infosGemerkt = localStorage.getItem("hof-infos"); } catch { /* siehe oben */ }
-ansichtSetzen("pixel"); infosSetzen(infosGemerkt !== "aus"); druecken();
+// Die Infos sind zu Beginn immer eingeschaltet, auch wenn man sie beim letzten Mal ausgeblendet hat.
+ansichtSetzen("pixel"); infosSetzen(true); druecken();
 if (!fertig) nachladen();
 addEventListener("keydown", (e) => { const tun = { " ": () => start.click(), ArrowRight: () => vor.click(), ArrowLeft: () => zurueck.click(), Home: () => springen(0), i: () => infoknopf.click(), n: () => tempi[1].click(), s: () => tempi[2].click() }[e.key]; if (!tun || e.target.closest?.("button") && e.key === " ") return; e.preventDefault(); tun(); });
 start.click();
