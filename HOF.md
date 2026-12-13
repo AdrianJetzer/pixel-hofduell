@@ -180,6 +180,24 @@ Seed 1, mit einem Traktor, 9 Stunden Ernte und Direktzahlungen, ohne Notizbuch. 
 - **Kälte nicht verstanden:** 61-mal wuchs ein Feld wegen Kälte nicht, kein Gewächshaus. Schwarze Blattränder hielt es für „Nährstoffmangel oder Kälte“.
 - **Vergleich:** Die 244 Fr. vom 12. Dezember spielte es mit anderen Regeln. Beides sind einzelne Partien.
 
+## Sonnet 5.5, erste Partie mit Version 1 (13. Dezember 2026)
+
+Seed 1, gleiche Partie wie Haiku, normale Denkstufe, ohne Notizbuch. Wiederholung: `hof-sonnet-v1-partie1.html`.
+
+- **Ergebnis:** 465 Fr. nach 100 Tagen, 52 Fr. weniger als Haiku 5.5 (low).
+- **Aufwand:** 5:06 Minuten, 1.32 Dollar Gegenwert, gut viermal so viel wie Haiku.
+- **Direktzahlung richtig vermutet, nicht genutzt:** Schon an Tag 21 schrieb es „Natur-Prämie vermutlich wegen Marienkäfer/kein Gift; Vielfalt wohl für mehrere Sorten“. An keinem Besuch wuchsen aber alle drei Sorten. Es holte viermal Natur, nie Vielfalt oder Ruhe. Im Schlusswort nennt es das selbst als Fehler.
+- **Kälte verstanden:** Versuch mit einem Gewächshaus an Tag 47, danach zwei weitere an Tag 67.
+- **Sorten gewechselt:** deshalb kaum müder Boden, die Regel dahinter hat es nie erwähnt.
+- **Zu trocken:** 29 Trockenschäden. An Tag 19 gingen Tomaten ein, ein anderes Feld kam mit 32 Gesundheit zur Ernte.
+- **Zu langsam gewachsen:** vier Felder ab Tag 44, Traktor an Tag 62, nie ein sechstes Feld. 23 Ernten gegen 28 bei Haiku.
+- **Keine einzige Notiz:** Die Angabe ist freiwillig, darum zeigt die Wiederholung keine „Erkenntnis“, und ein Notizbuch für eine nächste Partie hätte nur das Schlusswort.
+
+| Version 1, Seed 1, ohne Notizbuch | Ergebnis | Dauer | Gegenwert |
+|---|---|---|---|
+| Haiku 5.5 (low) | 517 Fr. | 5:44 Min. | 0.30 Dollar |
+| Sonnet 5.5 | 465 Fr. | 5:06 Min. | 1.32 Dollar |
+
 ## Zuschauen
 
 - Seit 13. Dezember 2026: „Normal“ ist ein ruhiges Lesetempo (15 Zeichen pro Sekunde), „Langsam“ gemütlicher, „Schnell“ zum Überfliegen. Jeder Klick wirkt sofort, „Nächster Schritt“ blättert auch in der Pause.
@@ -189,6 +207,7 @@ Seed 1, mit einem Traktor, 9 Stunden Ernte und Direktzahlungen, ohne Notizbuch. 
 
 ## Offen
 
+- Soll das Modell bei jedem Zug eine Erkenntnis angeben müssen („nichts Neues“ erlaubt)? Sonnet 5.5 schrieb in Version 1 keine einzige Notiz.
 - Zeigen die Symptome, wie schwer ein Schaden ist (zum Beispiel „einige Blätter“ und „alle Blätter“)?
 - Darf das Modell sein wachsendes Notizbuch auch aufräumen und Falsches streichen?
 - Sind die Regeln für Version 1 mit den fünf Schichten fertig? Idee für später: gute Nachbarn (manche Sorten nebeneinander geben mehr Ertrag). Eine Pacht ist vorerst verworfen.
