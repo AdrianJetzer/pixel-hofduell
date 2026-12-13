@@ -20,10 +20,10 @@ let zugNr = 0; const notizen = [];
 // Zuschauen: spielt über dieselben Funktionen wie die Knöpfe und zeigt die Überlegung dazu.
 const leiste = el("section", undefined, "seite schau"), spruch = el("div", undefined, "gedanke");
 spruch.setAttribute("aria-live", "polite");
-// Ein Gedanke hat: was (der Zug), warum (die Begründung) und, wenn etwas ausprobiert wird, versuch (was es herausfinden will). Schreibt das Modell eine Notiz, ist das die Erkenntnis.
-function gedankeZeigen({ was, warum, versuch, notiz, fehl }) {
-  const zeilen = [["Was ich mache", was], ["Warum", warum], ["Ich probiere aus", versuch], ["Erkenntnis", notiz], ["Ging nicht", fehl]].filter(([, t]) => t);
-  spruch.replaceChildren(el("h2", PROTOKOLL.mensch ? `Was ${PROTOKOLL.modell} macht` : "Was sich das Modell jetzt überlegt"), ...zeilen.map(([name, text]) => { const d = el("div", undefined, { "Ich probiere aus": "gzeile versuch", "Erkenntnis": "gzeile erkenntnis", "Ging nicht": "gzeile fehl" }[name] ?? "gzeile"); d.append(el("span", name), el("span", text)); return d; }));
+// Ein Gedanke hat: was (der Zug), warum (die Begründung) und, wenn etwas ausprobiert wird, versuch (was es herausfinden will). Notizen des Modells stehen als Erkenntnisse in ihrer eigenen Box.
+function gedankeZeigen({ was, warum, versuch, fehl }) {
+  const zeilen = [["Was ich mache", was], ["Warum", warum], ["Ich probiere aus", versuch], ["Ging nicht", fehl]].filter(([, t]) => t);
+  spruch.replaceChildren(el("h2", PROTOKOLL.mensch ? `Was ${PROTOKOLL.modell} macht` : "Was sich das Modell jetzt überlegt"), ...zeilen.map(([name, text]) => { const d = el("div", undefined, { "Ich probiere aus": "gzeile versuch", "Ging nicht": "gzeile fehl" }[name] ?? "gzeile"); d.append(el("span", name), el("span", text)); return d; }));
 }
 const BEREIT = { was: "Noch nichts, ich warte auf Start.", warum: `Dann siehst du die Partie von ${PROTOKOLL.modell}${PROTOKOLL.mensch ? "" : ", mit seinen eigenen Worten"}.` };
 gedankeZeigen(BEREIT);
@@ -97,7 +97,7 @@ async function spielen(nr) {
       if (z.geld !== g.danach.geld || z.tag !== g.danach.tag) { spielt = false; druecken(); gedankeZeigen({ was: "Angehalten", warum: "Die Wiederholung weicht vom Protokoll ab." }); wache++; laeuftSchon = false; return; }
     } else if (g.lesen) {
       menueZu(); druecken();
-      gedankeZeigen({ was: g.was, warum: g.text, versuch: g.versuch, notiz: g.notiz, fehl: g.fehl }); if (g.notiz) { notizen.unshift([z.tag, g.notiz]); notizenZeigen(); }
+      gedankeZeigen({ was: g.was, warum: g.text, versuch: g.versuch, fehl: g.fehl }); if (g.notiz) { notizen.unshift([z.tag, g.notiz]); notizenZeigen(true); }
       if (!await lesen(nr, g.was.length + g.text.length + g.fehl.length + (g.versuch?.length ?? 0) + (g.notiz?.length ?? 0), true)) return; zugNr++;
     } else {
       if (!tempo.live) gedankeZeigen({ was: g.was, warum: g.text, versuch: g.versuch }); gewaehlt = g.i; menueZeigen();
@@ -108,7 +108,7 @@ async function spielen(nr) {
 }
 // Oben rechts steht immer die Steuerung: Zurück, Pause, Vor, das Tempo und der Schalter für die Infos.
 const schalter = el("div", undefined, "schalter"); schalter.append(zurueck, start, vor);
-const infoknopf = el("button", "Infos"); infoknopf.title = "Gedanken, Notizbuch, Direktzahlung und Verlauf ein- oder ausblenden";
+const infoknopf = el("button", "Infos"); infoknopf.title = "Gedanken, Erkenntnisse, Direktzahlung und Verlauf ein- oder ausblenden";
 infoknopf.onclick = () => infosSetzen(!infos);
 function infosSetzen(an) { infos = an; document.body.classList.toggle("ohneinfos", !an); infoknopf.setAttribute("aria-pressed", String(an)); }
 const tempowahl = el("div", undefined, "tempowahl"); tempowahl.append(...["Live", "Langsam", "Schnell"].map((n) => tempi.find((b) => b.textContent === n)), infoknopf);
@@ -116,39 +116,53 @@ const steuerung = el("section", undefined, "seite steuerung"); steuerung.setAttr
 // Kopf und Wetter gehören zusammen, damit die Steuerung rechts daneben Platz hat.
 const kopfwetter = el("div", undefined, "kopfwetter"); document.querySelector(".kopf").before(kopfwetter); kopfwetter.append(document.querySelector(".kopf"), $("wetter")); kopfwetter.after(steuerung);
 leiste.append(spruch);
-const heft = el("section", undefined, "seite heft"), heftListe = el("ul"); heft.append(el("h2", "Sein Notizbuch"), heftListe);
-// Alle Infos stehen in einer Spalte links neben dem Feld.
+const heft = el("section", undefined, "seite heft"), heftTitel = el("h2"), heftListe = el("ul"); heft.append(heftTitel, heftListe); heft.hidden = !!PROTOKOLL.mensch; // Menschen schreiben keine Notizen.
+// Links neben dem Feld stehen Gedanken und Erkenntnisse, unter dem Feld Direktzahlung und Verlauf.
 const verlauf = document.querySelector(".rand aside"); verlauf.classList.add("verlauf");
-const lese = el("div", undefined, "lese"); lese.append(leiste, heft, $("staat"), verlauf); $("ende").after(lese);
-function notizenZeigen() { heftListe.replaceChildren(...(notizen.length ? notizen.map(([tag, text]) => el("li", `Tag ${tag}: ${text}`)) : PROTOKOLL.notizbuch ? [] : [el("li", "Noch leer.")]), ...(PROTOKOLL.notizbuch ?? "").split("\n").filter(Boolean).map((t) => el("li", t.replace(/^(- |## )/, "").replaceAll("**", ""), t.startsWith("## ") ? "kapitel" : ""))); }
+const lese = el("div", undefined, "lese"); lese.append(leiste, heft); $("ende").after(lese);
+const nebenbei = el("div", undefined, "nebenbei"); nebenbei.append($("staat"), verlauf); document.querySelector(".szene").after(nebenbei);
+// Das Neuste steht oben. Schreibt das Modell mehrmals das Gleiche, bleibt es ein einziger Eintrag, der mitzählt.
+function notizenZeigen(neu) {
+  const alle = new Map(); for (const [tag, text] of [...notizen].reverse()) { const e = alle.get(text); if (e) { e.mal++; e.zuletzt = tag; } else alle.set(text, { tag, text, mal: 1, zuletzt: tag }); }
+  const oben = heftListe.scrollTop, hoch = heftListe.scrollHeight;
+  heftTitel.textContent = alle.size ? `Erkenntnisse (${alle.size})` : "Erkenntnisse";
+  heftListe.replaceChildren(
+    ...[...alle.values()].reverse().map(({ tag, text, mal, zuletzt }) => { const li = el("li", undefined, neu && text === notizen[0][1] ? "neu" : ""), b = el("b", mal > 1 ? `Tag ${tag}, ${mal}-mal notiert` : `Tag ${tag}`); if (mal > 1) b.title = `Zuletzt an Tag ${zuletzt}`; li.append(b, el("span", text)); return li; }),
+    ...(alle.size || PROTOKOLL.notizbuch ? [] : [el("li", "Noch keine. Sobald das Modell etwas lernt und aufschreibt, steht es hier.", "leer")]),
+    ...(PROTOKOLL.notizbuch ?? "").split("\n").filter(Boolean).map((t) => el("li", t.replace(/^(- |## )/, "").replaceAll("**", ""), t.startsWith("## ") ? "kapitel" : "")));
+  if (oben > 4) heftListe.scrollTop = oben + heftListe.scrollHeight - hoch; // Wer gerade weiter unten liest, bleibt dort.
+}
 z = neuesSpiel(PROTOKOLL.seed); notizenZeigen();
 document.head.append(Object.assign(el("style"), { textContent: `
   .pixel .unten, .pixel .wechsel, .pixel .kopf .rechts, .pixel .rand, .pixel .verkauf, .pixel .maschine button, .menue { display: none !important; }
   .gedanke h2 { margin-bottom: 5px; } .gzeile { display: grid; grid-template-columns: 144px 1fr; gap: 8px; margin-bottom: 2px; } .gzeile span:first-child { color: #7a5545; } .gzeile:nth-child(2) span:last-child { font-weight: 700; }
-  .versuch { background: #fff0a8; box-shadow: 0 0 0 3px #fff0a8; margin: 5px 0; } .erkenntnis { background: #cfe8b4; box-shadow: 0 0 0 3px #cfe8b4; margin: 5px 0; } .erkenntnis span:last-child { font-weight: 700; } .fehl { font-size: 12px; color: #8a5545; }
-  .heft ul { margin: 0; padding: 0; list-style: none; } .heft .kapitel { font-weight: 700; color: #a3402f; } .heft li { padding: 3px 0; border-top: 1px solid #dcc08c; }
+  .versuch { background: #fff0a8; box-shadow: 0 0 0 3px #fff0a8; margin: 5px 0; } .fehl { font-size: 12px; color: #8a5545; }
+  .pixel .heft { display: flex; flex-direction: column; background: #dcecc0; box-shadow: inset 0 0 0 3px #7fae58; } .pixel .heft > h2 { border-color: #a9c888; }
+  .heft ul { margin: 0 -6px 0 0; padding: 0 6px 0 0; list-style: none; overflow: auto; overscroll-behavior: contain; min-height: 0; flex: 1; scrollbar-width: thin; scrollbar-color: #7fae58 transparent; } .heft li { padding: 5px 0; border-top: 1px solid #a9c888; overflow-wrap: anywhere; } .heft li b { display: block; font-size: 12px; color: #3f6b2a; } .heft .kapitel { font-weight: 700; color: #a3402f; } .heft .leer { color: #5d6b4a; }
+  .heft .neu { animation: neu 2.5s ease-out; } @keyframes neu { from { background: #fff0a8; box-shadow: 0 0 0 4px #fff0a8; } } @media (prefers-reduced-motion: reduce) { .heft .neu { animation: none; } }
   .pixel .steuerung { display: grid; gap: 5px; padding: 8px 10px; margin: 0; align-content: center; } .schalter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; } .tempowahl { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; }
   .steuerung button { text-align: center; padding: 1px 4px 4px; white-space: nowrap; } .schalter button { font-family: system-ui, sans-serif; font-size: 12px; line-height: 21px; } .schalter [aria-disabled=true] { opacity: .45; cursor: default; } .pixel .steuerung button:focus-visible { outline: 2px solid #ffe27a; outline-offset: -5px; }
   .tempowahl [aria-pressed=true] { background: #33223b !important; color: #ffe27a; box-shadow: none; }
-  .pixel .lese .seite { margin: 0; } .pixel .haupt { margin: 0; } .ohneinfos .lese > * { display: none !important; }
-  .pixel .kopf { padding: 8px 14px; } .pixel .ware { padding-bottom: 6px; }
+  .pixel .lese .seite { margin: 0; } .pixel .haupt { margin: 0; } .ohneinfos .lese > *, .ohneinfos .nebenbei { display: none !important; }
+  .pixel .kopf { padding: 8px 14px; } .pixel .ware { padding-bottom: 6px; } .pixel .maschine .wort small { white-space: normal; }
   @media (min-width: 900px) {
     .pixel main { --rest: 134px !important; } .pixel main:has(#ende:not([hidden])) { --rest: 170px !important; }
     .pixel .oben { container-type: normal; grid-template-columns: subgrid !important; } .kopfwetter { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; min-width: 0; } .pixel .reihe > div { display: block !important; } .pixel .stand { height: auto; }
-    .lese { display: contents; } .schau { grid-column: 1 / 3; } .pixel .heft { grid-column: 1 / 3; max-height: 190px; overflow: auto; }
+    .lese { display: contents; } .schau { grid-column: 1 / 3; } .pixel .heft { grid-column: 1 / 3; max-height: 190px; }
+    .nebenbei { display: grid; gap: 8px; margin-top: 8px; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } .pixel .nebenbei > .seite { margin: 0; height: 108px; overflow: hidden; } .nebenbei h2 { font-size: 13px; }
   }
   @media (min-width: 1200px) {
-    .pixel:not(.ohneinfos) main { grid-template-columns: minmax(300px, 345px) minmax(0, max(440px, calc((100vh - var(--rest)) * 16 / 9))) minmax(236px, 250px); }
+    .pixel:not(.ohneinfos) main { grid-template-columns: minmax(300px, 345px) minmax(0, max(440px, calc((100vh - var(--rest) - 116px) * 16 / 9))) minmax(236px, 250px); }
     .pixel:not(.ohneinfos) .oben, .pixel:not(.ohneinfos) #ende { grid-column: 1 / 4; } .pixel:not(.ohneinfos) .kopfwetter { display: contents; } .pixel:not(.ohneinfos) .haupt { grid-column: 2; } .pixel:not(.ohneinfos) .spalte { grid-column: 3; }
     .pixel:not(.ohneinfos) .kopf { gap: 4px 10px; padding: 8px 12px; } .pixel:not(.ohneinfos) .kopf strong { font-size: 17px; } .pixel:not(.ohneinfos) .tagesuhr { flex: 1; width: auto; }
-    .pixel:not(.ohneinfos) .lese { display: grid; gap: 8px; grid-column: 1; height: calc(100vh - var(--rest)); grid-template-columns: minmax(0, 1fr); grid-template-rows: fit-content(56%) minmax(84px, 1fr) auto 96px; min-width: 0; }
+    .pixel:not(.ohneinfos) .lese { display: grid; gap: 8px; grid-column: 1; height: calc(100vh - var(--rest)); grid-template-columns: minmax(0, 1fr); grid-template-rows: fit-content(55%) minmax(120px, 1fr); min-width: 0; }
     .pixel .lese > .seite { grid-column: 1; }
-    .pixel .lese .seite { overflow: auto; } .pixel .lese .heft { max-height: none; } .pixel .lese #log { max-height: none; overflow: visible; } .lese .gzeile { grid-template-columns: minmax(0, 1fr); gap: 0; margin-bottom: 7px; } .lese .gedanke { min-height: 190px; }
-    .pixel .lese #staat { grid-template-columns: minmax(0, 1fr); gap: 1px; } .pixel .lese #staat > .klein { position: static; }
+    .pixel .lese .schau { overflow: auto; } .pixel .lese .heft { max-height: none; } .lese .gzeile { grid-template-columns: minmax(0, 1fr); gap: 0; margin-bottom: 7px; } .lese .gedanke { min-height: 190px; }
   }
   @media (min-width: 900px) { .pixel.ohneinfos main { grid-template-columns: minmax(0, max(520px, calc((100vh - var(--rest)) * 16 / 9))) 272px; } }
-  @media (min-width: 1200px) and (max-height: 770px) { .pixel .lese #staat small { display: none; } }
-  @media (max-width: 899px) { .lese, .kopfwetter { display: contents; } .pixel .steuerung { order: 1; } .pixel .schau { order: 1; } .pixel .heft, .pixel #staat, .pixel .verlauf { order: 5; } .gedanke { min-height: 104px; } }
+  @media (min-width: 1200px) and (max-width: 1400px) { .nebenbei { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); } }
+  @media (min-width: 900px) and (max-width: 1199px) { .nebenbei { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 899px) { .lese, .kopfwetter, .nebenbei { display: contents; } .pixel .steuerung { order: 1; } .pixel .schau { order: 1; } .pixel .heft { order: 3; max-height: 260px; } .pixel #staat, .pixel .verlauf { order: 5; margin: 0; } .gedanke { min-height: 104px; } }
   @media (max-width: 760px) { .gzeile { grid-template-columns: minmax(0, 1fr); gap: 0; margin-bottom: 5px; } }
 ` }));
 // Die Infos sind zu Beginn immer eingeschaltet, auch wenn man sie beim letzten Mal ausgeblendet hat.
