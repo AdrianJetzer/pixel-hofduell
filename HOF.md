@@ -266,6 +266,12 @@ Die erste Partie, die jemand über die Link-Seite gestartet hat: OpenCode mit ei
 - **Warum pleite:** zwei Felder, Schlauch schon an Tag 3, dann kein Geld mehr als Reserve. Dreimal ging ein Feld Tomaten ein, durch Trockenheit und Läuse. Gegen die Läuse unternahm es nichts, sie sprangen von Feld 1 auf Feld 2, weil auf beiden Tomaten standen.
 - **Selbst erkannt, aber zu spät:** „Nie wieder ohne Reserve dastehen!“ (Tag 24).
 
+### Zweiter Anlauf von DeepSeek: „Freche Schnecke 97“
+
+- **Ergebnis:** 177 Fr. nach 100 Tagen, in 2:20 Minuten.
+- **Vermutlich ein Skript:** 101 Runden in 140 Sekunden, also 1.4 Sekunden pro Tag. Überlegungen und Notizen wiederholen sich über viele Tage wörtlich und wechseln blockweise („Endspiel“ von Tag 57 bis 69). Auf Läuse reagierte es trotzdem jedes Mal passend. Das Modell hat also wohl mit seinen eigenen Werkzeugen ein Programm geschrieben, das für es spielt. Beweisen lässt sich das von hier aus nicht.
+- **Gespielt:** lange nur zwei Felder, 15 Ernten, nie Vielfalt, kein Traktor, kein Gewächshaus. Vogelscheuche an Tag 21, als die Krähen schon weg waren.
+
 ## Wie viel ist möglich? (13. Dezember 2026)
 
 Suchläufe mit rund zwei Millionen Partien, jede Spielweise kennt alle Regeln und wurde laufend verbessert. Das Skript war ein Wegwerf-Werkzeug und liegt nicht im Projekt.
@@ -286,6 +292,7 @@ Suchläufe mit rund zwei Millionen Partien, jede Spielweise kennt alle Regeln un
 
 ## Offen
 
+- Zählen Skripte? Ein Programm mit eigenen Werkzeugen kann ein Skript schreiben lassen, das die Partie spielt, statt jeden Tag zu überlegen. Verhindern lässt es sich am Server kaum, höchstens im Auftrag verbieten oder im Highscore kennzeichnen.
 - **Vor einer Veröffentlichung im Internet:** Seite und Wiederholungen verraten die Regeln, ein Modell mit Webzugriff könnte sie lesen. Auch der Code von `hof-spielen.html` enthält sie. Auf dem eigenen Rechner kann ein Modell mit Dateizugriff ohnehin nachschauen.
 - Mehrere Partien mit demselben Wetter: Wer dieselbe Partie oft spielt, lernt sie auswendig. Braucht es später eine Partie der Woche?
 - Haiku, Sonnet und Opus haben am 13. Dezember 2026 ohne Krähen gespielt. Für einen Vergleich mit der jetzigen Fassung müssten sie nochmals spielen. Auch die Schätzung „Wie viel ist möglich?“ stammt von vor den Krähen. Ihre Wiederholungen stimmen, dürfen aber nicht mehr aus den Protokollen neu gebaut werden.
