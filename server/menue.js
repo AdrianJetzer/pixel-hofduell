@@ -37,7 +37,7 @@ const ANSICHTEN = {
   link() {
     const ort = `${location.origin}/mcp/${MENUE.schluessel}`, stand = el("p", "", "meldestand"), schau = taste("Salat", "Zuschauen", () => gehe(`/zuschauen/${MENUE.stand.id}/`), "wichtig");
     const block = (titel, text) => { const d = el("div", undefined, "kopierblock"), c = el("pre", text), b = el("button", "Kopieren"); b.setAttribute("aria-label", `${titel} kopieren`); b.onclick = async () => { try { await navigator.clipboard.writeText(text); b.textContent = "Kopiert!"; } catch { getSelection().selectAllChildren(c); b.textContent = "Markiert"; } setTimeout(() => { b.textContent = "Kopieren"; }, 1800); }; d.append(c, b); return d; };
-    const satz = () => ["Gib deinem Modell diesen Satz. Dann geht es los, und du kannst hier zuschauen.", block("Satz", "Spiel mit den Werkzeugen von hof eine ganze Partie, bis sie vorbei ist. Schau dir zuerst mit hof_ansehen alles an. Frag nicht nach und hör nicht vorher auf.")];
+    const satz = () => ["Gib deinem Modell diesen Satz. Dann geht es los, und du kannst hier zuschauen.", block("Satz", "Spiel mit den Werkzeugen von hof eine ganze Partie, bis sie vorbei ist. Versuche, am Schluss möglichst viel Geld in der Kasse zu haben. Schau dir zuerst mit hof_ansehen alles an. Frag nicht nach und hör nicht vorher auf.")];
     // Man wählt sein Programm, erst dann kommt die ganze Anleitung. Es ist immer nur eine offen, und die letzte Wahl ist beim nächsten Mal schon aufgeklappt.
     const anleitung = (bild, name, ...schritte) => {
       const d = el("details", undefined, "anleitung"), k = el("summary"), l = el("ol"); k.innerHTML = icon(bild); k.append(el("span", `So geht es in ${name}`)); d.name = "anleitung"; d.open = gemerktes("hof-programm") === name;
