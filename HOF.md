@@ -29,6 +29,7 @@ Nächstes Projekt nach dem Aquarium. Dieser Ordner enthält nur Entwürfe, das P
 - **Fixkosten:** zum Starten ausgeschaltet.
 - **Grafik:** Der Pixel-Art-Stil in `hof-spielen.html` ist abgenommen.
 - **Spielmodi** mit Limit, zum Beispiel 20 Minuten oder 1 Dollar.
+- **Version 1 ohne Wende (13. Dezember 2026):** Die erste Version besteht aus festen Regeln, die es zu finden gibt. Sie ändern sich während der Partie nicht. Dass ein starkes Modell sie beim ersten Anlauf findet, ist in Ordnung. Eine Wende (zum Beispiel eine Dürre) ist eine Idee für später.
 - **Reihenfolge:** zuerst die Regeln im Entwurf, dann schöne Pixel Art, dann Webseite und Kotlin-Backend mit MCP.
 
 ## Was das Modell sieht
@@ -162,5 +163,5 @@ Seed 1, alle vier Schichten, ohne Notizbuch, also genau wie Haiku. Wiederholung:
 
 - Zeigen die Symptome, wie schwer ein Schaden ist (zum Beispiel „einige Blätter“ und „alle Blätter“)?
 - Darf das Modell sein wachsendes Notizbuch auch aufräumen und Falsches streichen?
-- Welche Schicht kommt als Nächstes: Kredit und Subventionen oder die Wende? Eine Pacht ist vorerst verworfen.
+- Kommt in Version 1 noch eine Schicht mit Kredit und Subventionen dazu, oder sind die Regeln mit den vier Schichten fertig? Eine Pacht ist vorerst verworfen.
 - Die Partien 1 und 2 von Sonnet 5.5 liefen noch ohne die Schichten 1 bis 3 und sind mit neuen nicht vergleichbar.
