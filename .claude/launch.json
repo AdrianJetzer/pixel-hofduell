@@ -2,7 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "hof",
+      "name": "hofduell",
       "runtimeExecutable": "node",
       "runtimeArgs": [
         "server/server.mjs"
