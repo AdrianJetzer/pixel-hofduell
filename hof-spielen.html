@@ -566,8 +566,9 @@ function maschinenTafel() {
   $("maschinen").replaceChildren(el("h2", "Maschinen"), teil("traktor", (m) => m.saeen === m.ernten ? `Säen und ernten: je ${std(m.saeen)}` : `Säen: ${m.saeen}, ernten: ${std(m.ernten)}`, (a, b) => ({ was: "Damit säst und erntest du auf allen Feldern schneller. Er gehört dir bis zum Schluss.", infos: [["Säen pro Feld", `${a.saeen} → ${dauer(b.saeen)}`], ["Ernten pro Feld", `${a.ernten} → ${dauer(b.ernten)}`]] })), teil("bewaesserung", (m) => `Giessen: ${std(m.std)}`, (a, b) => ({ was: b.std ? "Damit giesst du auf allen Feldern schneller." : "Giessen kostet damit keine Zeit mehr. Drücken musst du den Knopf pro Feld weiterhin selbst.", infos: [["Giessen pro Feld", `${a.std} → ${dauer(b.std)}`]] })));
 }
 function staatTafel() {
-  const ok = staatErfuellt(z), tage = tageBisStaat(z), leer = Math.max(0, ...z.felder.map((f) => f.leer)), soll = R.staat.leereNaechte;
-  const wie = { Vielfalt: "alle drei Sorten wachsen", Natur: "kein Pestizid seit dem letzten Besuch", Ruhe: leer >= soll ? `ein Feld lag ${soll} Nächte leer` : `ein Feld liegt leer, ${leer} von ${soll} Nächten` };
+  const ok = staatErfuellt(z), tage = tageBisStaat(z), leer = Math.max(0, ...z.felder.map((f) => f.leer)), soll = R.staat.leereNaechte, lebt = z.felder.some((f) => f.sorte);
+  // Ist die Ruhe geschafft, zählt nichts mehr weiter. Das muss dastehen, sonst sieht es aus, als bliebe der Zähler stecken.
+  const wie = { Vielfalt: "alle drei Sorten wachsen", Natur: lebt ? "kein Pestizid seit dem letzten Besuch" : "es muss etwas wachsen", Ruhe: leer >= soll ? (lebt ? `geschafft, ${soll} Nächte leer` : `${soll} Nächte geschafft, aber es muss etwas wachsen`) : `ein Feld liegt leer, ${leer} von ${soll} Nächten` };
   $("staat").replaceChildren(el("h2", "Direktzahlung"), el("div", z.ende ? "Die Partie ist vorbei" : `Nächster Besuch: ${tage ? `in ${tage} ${tage === 1 ? "Tag" : "Tagen"}` : "heute Abend"}`, "klein"), ...Object.entries(R.staat.betrag).map(([n, b]) => {
     const d = el("div", undefined, "punkt" + (ok[n] ? " ok" : "")), w = el("span", n); w.append(el("small", wie[n])); d.append(el("i", ok[n] ? "✓" : "✗"), w, el("b", `${b} Fr.`)); return d;
   }));
